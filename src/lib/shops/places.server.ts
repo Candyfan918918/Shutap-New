@@ -51,14 +51,15 @@ function toMatch(p: any): ShopMatch | null {
   return { place_id, name, address: clean(p?.formattedAddress, 200), kind: clean(p?.primaryTypeDisplayName?.text, 60) || null }
 }
 
-/** Up to five shops matching a name and city, for the owner to pick from. */
-export async function searchShops(q: { name: string; city: string; country: Country }, deps: Deps = {}): Promise<SearchResult> {
-  const name = clean(q.name, 120)
+/** Up to five shops matching what the owner typed, for them to pick from. The
+ *  city and country are optional: one box ("Sunny Cafe Austin") is enough. */
+export async function searchShops(q: { name: string; city?: string; country?: Country }, deps: Deps = {}): Promise<SearchResult> {
+  const name = clean(q.name, 160)
   const city = clean(q.city, 80)
-  if (name.length < 2 || !city) return { ok: false, reason: 'bad_input' }
+  if (name.length < 2) return { ok: false, reason: 'bad_input' }
   const key = keyOf(deps)
   if (!key) return { ok: false, reason: 'no_key' }
-  const region = REGION[q.country]
+  const region = q.country ? REGION[q.country] : undefined
   try {
     const res = await (deps.fetch ?? fetch)(SEARCH_URL, {
       method: 'POST',
@@ -67,7 +68,7 @@ export async function searchShops(q: { name: string; city: string; country: Coun
         'X-Goog-Api-Key': key,
         'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.primaryTypeDisplayName',
       },
-      body: JSON.stringify({ textQuery: `${name}, ${city}`, pageSize: MAX_MATCHES, ...(region ? { regionCode: region } : {}) }),
+      body: JSON.stringify({ textQuery: city ? `${name}, ${city}` : name, pageSize: MAX_MATCHES, ...(region ? { regionCode: region } : {}) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (!res.ok) {

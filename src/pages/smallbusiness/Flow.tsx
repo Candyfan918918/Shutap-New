@@ -19,7 +19,7 @@ import { trackEvent } from '@/lib/tracking'
 import { anonSessionId } from '@/pages/home/joke/jokeClient'
 import { LoadingDots, SignInButtons, SignInLegal } from '@/components/signin/SignIn'
 import { countCodeWord, deleteMyVideo, findMyShop, getMyWeek, setShopReminder, getMyCreations, getMyShop, getMySkits, keepSkitLine, pickMyShop, pickMySkit, saveMyShop, touchMySkitLine, writeMySkits, type Creation, type MyWeek, type Shop, type SkitSet } from '@/lib/shops.functions'
-import { WEEK_GOAL, BUSINESS_TYPES, CAMERAS, COUNTRIES, DEFAULT_LENGTH, LENGTHS, OFFERS, VOICES, type BusinessType, type Camera, type Country, type Length, type Offer, type Voice } from '@/lib/shops/shop'
+import { WEEK_GOAL, BUSINESS_TYPES, CAMERAS, COUNTRIES, DEFAULT_LENGTH, LENGTHS, OFFERS, VOICES, type BusinessType, type Camera, type Country, type Length, type Offer, type Voice, placeOf, countryOfLocale } from '@/lib/shops/shop'
 import { SOURCE_LABEL, skitLines, type LineKey } from '@/lib/shops/skit'
 import type { ShopMatch } from '@/lib/shops/places.server'
 import type { ShopUsage } from '@/lib/shops/allowance'
@@ -142,6 +142,10 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
   const [loaded, setLoaded] = useState(false)
   const [shop, setShop] = useState<Shop | null>(null)
   const [matches, setMatches] = useState<ShopMatch[]>([])
+  /** the one box on "Find your business": a name, with the city if they add it */
+  const [query, setQuery] = useState('')
+  /** the two typed-in fields, shown when Google has no listing or the owner asks */
+  const [manual, setManual] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
   const [chip, setChip] = useState('')
@@ -233,15 +237,26 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
   const line = lines[Math.min(li, Math.max(0, lines.length - 1))]
 
   async function find() {
-    if (!d.country || d.name.trim().length < 2 || !d.city.trim()) return
+    const q = query.trim()
+    if (q.length < 3) return
     setBusy('Looking for your business…')
-    const r = await findMyShop({ data: { name: d.name, city: d.city, country: d.country, anon_session_id: anonSessionId() } }).catch(() => null)
+    const r = await findMyShop({ data: { name: q, anon_session_id: anonSessionId() } }).catch(() => null)
     setBusy(null)
     ev('sb_lookup', { ok: !!r?.ok, reason: r && !r.ok ? r.reason : null })
     if (r?.ok) { setMatches(r.matches); go('which'); return }
-    patch({ place_id: null, address: null, kind: null })
+    // not listed, or the lookup is down: the same screen opens two short fields
+    if (!d.name.trim()) patch({ name: q })
+    setManual(true)
+    setNote('We couldn’t find it on Google. No problem: type the name and city here.')
+  }
+
+  /** The owner typed the business in: no listing, so no address or kind. */
+  function typedIn() {
+    if (d.name.trim().length < 2 || !d.city.trim()) return
+    patch({ place_id: null, address: null, kind: null, country: d.country ?? countryOfLocale(typeof navigator !== 'undefined' ? navigator.language : null) })
+    setNote(null)
+    ev('sb_typed_in')
     go('confirm')
-    setNote('We couldn’t find it. No problem: lots of businesses aren’t listed. Tell us about it yourself.')
   }
 
   async function choose(m: ShopMatch) {
@@ -252,7 +267,8 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
     const s = r?.ok ? r.shop : { ...m, website: null }
     // what the listing and its reviews mention goes in as a start; the owner removes what is wrong
     const known = [...d.known_for, ...(r?.ok ? r.suggested : [])].filter((k, i, a) => a.findIndex((x) => x.toLowerCase() === k.toLowerCase()) === i).slice(0, 12)
-    patch({ place_id: s.place_id, name: s.name, address: s.address, kind: s.kind, website: d.website || s.website || '', known_for: known })
+    const at = placeOf(s.address)
+    patch({ place_id: s.place_id, name: s.name, address: s.address, kind: s.kind, city: at.city || d.city, country: at.country, website: d.website || s.website || '', known_for: known })
     go('confirm')
   }
 
@@ -462,12 +478,17 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
           busy === WRITING ? <SkitWait /> : <div className="sb-screen"><div className="sb-mid" style={{ alignItems: 'center' }}><LoadingDots label={busy} /><p className="sb-small">{busy}</p></div></div>
         ) : step === 'welcome' ? (
           <div className="sb-screen">
-            <div className="sb-hero"><RisingIcons variant="hero" /></div>
-            <div className="sb-sheet">
+            <div className="sb-demo">
+              <video src="/home/sb/barista-smile.mp4" autoPlay muted loop playsInline aria-hidden="true" />
+              <span className="tag">Example video</span>
+              <p className="cap">Be honest… is this matcha half-coffee on weekends?</p>
+            </div>
+            <div className="sb-sheet sb-w-sheet">
               <p className="sb-eyebrow">SAY IT FUNNIER</p>
-              <h1 className="sb-h1" style={{ marginBottom: 26 }}>The <b>creative team</b> your small business doesn’t have.</h1>
+              <h1 className="sb-h1">The <b>creative team</b> your small business doesn’t have.</h1>
+              <ol className="sb-3"><li>Say what happened</li><li>Pick a skit</li><li>Film 3 clips</li></ol>
               <button type="button" className="sb-btn" style={{ alignSelf: 'stretch' }} onClick={() => go('type')}>Make my first video</button>
-              <p className="sb-note" style={{ marginTop: 16 }}>First 3 videos free · <a href="#how" className="sb-link" onClick={() => ev('sb_how_link')}>how it works</a></p>
+              <p className="sb-note" style={{ marginTop: 14 }}>First 3 videos free · no card · <a href="#how" className="sb-link" onClick={() => ev('sb_how_link')}>how it works</a></p>
             </div>
           </div>
         ) : step === 'type' ? (
@@ -477,14 +498,33 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
           </div>
         ) : step === 'where' ? (
           <div className="sb-screen">
-            <div className="sb-head"><h1 className="sb-h1">Where is <b>your business?</b></h1></div>
-            <div className="sb-mid">
-              <label className="sb-label">Business name<input className="sb-input" value={d.name} maxLength={120} onChange={(e) => patch({ name: e.target.value })} autoComplete="organization" /></label>
-              <label className="sb-label">City<input className="sb-input" value={d.city} maxLength={80} onChange={(e) => patch({ city: e.target.value })} autoComplete="address-level2" /></label>
-              <div className="sb-label">Country<div className="sb-pills">{COUNTRIES.map((c) => <button key={c.key} type="button" className="sb-pill" aria-pressed={d.country === c.key} onClick={() => patch({ country: c.key })}>{c.name}</button>)}</div></div>
-              <label className="sb-label">Website (optional)<input className="sb-input" type="url" inputMode="url" value={d.website} maxLength={300} placeholder="yourbusiness.com" onChange={(e) => patch({ website: e.target.value })} /></label>
-            </div>
-            <div className="sb-foot"><button type="button" className="sb-btn" disabled={!d.country || d.name.trim().length < 2 || !d.city.trim()} onClick={() => void find()}>{d.country ? 'Find my business' : 'Pick your country'}</button></div>
+            <div className="sb-head"><h1 className="sb-h1">Find <b>your business</b></h1><p className="sb-sub">{manual ? note ?? 'Type the name and city.' : 'We pull your name, address and logo from Google, so you don’t type them.'}</p></div>
+            {manual ? (
+              <>
+                <div className="sb-mid top">
+                  <label className="sb-label">Business name<input className="sb-input" value={d.name} maxLength={120} onChange={(e) => patch({ name: e.target.value })} autoComplete="organization" /></label>
+                  <label className="sb-label">City<input className="sb-input" value={d.city} maxLength={80} onChange={(e) => patch({ city: e.target.value })} autoComplete="address-level2" /></label>
+                </div>
+                <div className="sb-foot">
+                  <button type="button" className="sb-btn" disabled={d.name.trim().length < 2 || !d.city.trim()} onClick={typedIn}>Continue</button>
+                  <button type="button" className="sb-quiet" onClick={() => { setManual(false); setNote(null) }}>Search Google again</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <form className="sb-mid top" onSubmit={(e) => { e.preventDefault(); void find() }}>
+                  <div className="sb-find">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.6-3.6" /></svg>
+                    <input value={query} maxLength={160} placeholder="Business name and city" aria-label="Business name and city" enterKeyHint="search" autoComplete="off" onChange={(e) => setQuery(e.target.value)} />
+                  </div>
+                  <p className="sb-note" style={{ textAlign: 'left' }}>For example: Sunny Cafe Austin</p>
+                  <button type="submit" className="sb-btn" style={{ marginTop: 8 }} disabled={query.trim().length < 3}>Find my business</button>
+                </form>
+                <div className="sb-foot">
+                  <button type="button" className="sb-quiet" onClick={() => { setManual(true); setNote(null); ev('sb_type_it_in') }}>Not on Google? Type it in</button>
+                </div>
+              </>
+            )}
           </div>
         ) : step === 'which' ? (
           <div className="sb-screen">
@@ -493,7 +533,7 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
               {matches.slice(0, 4).map((m) => <button key={m.place_id} type="button" className="sb-card" onClick={() => void choose(m)}><b>{m.name}</b><span>{[m.kind, m.address].filter(Boolean).join(' · ')}</span></button>)}
               <p className="sb-note" style={{ fontSize: 13 }}>Business details from Google</p>
             </div>
-            <div className="sb-foot"><button type="button" className="sb-quiet" onClick={() => { patch({ place_id: null, address: null, kind: null }); go('confirm') }}>None of these, I’ll type it in</button></div>
+            <div className="sb-foot"><button type="button" className="sb-quiet" onClick={() => { if (!d.name.trim()) patch({ name: query.trim() }); setManual(true); setNote(null); go('where') }}>None of these, I’ll type it in</button></div>
           </div>
         ) : step === 'confirm' ? (
           <div className="sb-screen">

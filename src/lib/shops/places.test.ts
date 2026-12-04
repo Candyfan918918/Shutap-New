@@ -16,9 +16,13 @@ test('no key: the lookup says so and never calls Google', async () => {
   assert.deepEqual(await searchShops({ name: 'Little Fern', city: 'Menlo Park', country: 'us' }, { key: '', fetch: fake(200, {}, calls) }), { ok: false, reason: 'no_key' })
   assert.equal(calls.length, 0)
 })
-test('a name and a city are both needed', async () => {
+test('a name is needed; the city can ride in the same box', async () => {
   assert.deepEqual(await searchShops({ name: 'L', city: 'Menlo Park', country: 'us' }, { key: 'k', fetch: fake(200, {}) }), { ok: false, reason: 'bad_input' })
-  assert.deepEqual(await searchShops({ name: 'Little Fern', city: ' ', country: 'us' }, { key: 'k', fetch: fake(200, {}) }), { ok: false, reason: 'bad_input' })
+  const calls: Call[] = []
+  await searchShops({ name: 'Little Fern Menlo Park' }, { key: 'k', fetch: fake(200, { places: [PLACE] }, calls) })
+  const body = JSON.parse(calls[0]!.init.body as string)
+  assert.equal(body.textQuery, 'Little Fern Menlo Park')
+  assert.equal(body.regionCode, undefined)
 })
 test('the list asks only for name, address and kind, in the owner’s country', async () => {
   const calls: Call[] = []
