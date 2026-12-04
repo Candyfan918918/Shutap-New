@@ -28,7 +28,23 @@ function screens(html: string): string[] {
   return out
 }
 
-export const SB_DEMO_SCREENS: string[] = screens(SB_HOME_HTML)
+/** The end of every video: the owner's logo, name and place on their logo's
+ *  colour, with the code word if they chose one. Drawn for the "puts it
+ *  together" screen so it does not repeat the "is ready" screen's picture. The
+ *  business is made up. */
+const END_CARD = '<div class="x-lcam" style="background:linear-gradient(160deg,#2f6b52 0%,#1f4a39 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center">'
+  + '<span style="width:132px;height:132px;border-radius:999px;background:#fff;box-shadow:0 0 0 8px rgba(255,255,255,.22);display:grid;place-items:center;font:700 50px/1 Sora,sans-serif;letter-spacing:-.03em;color:#2f6b52">LF</span>'
+  + '<span style="margin-top:14px;font:700 40px/1.1 Sora,sans-serif;letter-spacing:-.02em;color:#fff">Little Fern</span>'
+  + '<span style="font:500 20px/1.35 Inter,sans-serif;color:rgba(255,255,255,.86)">Café · Palo Alto, California</span>'
+  + '<span style="margin-top:18px;padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.16);font:600 19px/1.2 Inter,sans-serif;color:#fff">Say “just tea” at the counter</span>'
+  + '</div>'
+
+/** Screen 5 shows the end card being added, not the same clip as screen 6. */
+function withEndCard(all: string[]): string[] {
+  return all.map((html, i) => i === 4 ? html.replace(/<div class="x-lcam">[\s\S]*?<\/div>\s*(?=<div class="x-lbar">)/, END_CARD + '\n') : html)
+}
+
+export const SB_DEMO_SCREENS: string[] = withEndCard(screens(SB_HOME_HTML))
 
 /** What each screen is, in the order an owner meets them. */
 export const SB_DEMO_STEPS = ['Find your business', 'Pick today’s skit', 'Change any line', 'Film it, shot by shot', 'Shutap puts it together', 'Save it and post it'] as const
