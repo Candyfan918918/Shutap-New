@@ -7,7 +7,7 @@ import { Link } from '@tanstack/react-router'
 import { trackEvent } from '@/lib/tracking'
 import { PLANS, usd } from '@/lib/pricing'
 import { SHOP_VIDEO_CAPS } from '@/lib/entitlements'
-import { SB_ABOUT, SB_FAQ, SB_GET, SB_SOURCES, SB_STEPS, SB_VIEWS, SB_VIEWS_INTRO } from '@/lib/shops/page-copy'
+import { SB_ABOUT, SB_FAQ, SB_GET, SB_REAL, SB_REAL_INTRO, SB_REAL_NOTE, SB_REAL_SOURCES, SB_SOURCES, SB_STEPS, SB_VIEWS, SB_VIEWS_INTRO } from '@/lib/shops/page-copy'
 
 const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEvent(name, { product: 'smallbusiness', ...props }) }
 
@@ -22,6 +22,16 @@ export function SmallBusinessInfo({ onStart }: { onStart: () => void }) {
           {SB_STEPS.map((s, i) => <li key={s.title}><b aria-hidden>{i + 1}</b><div><h3>{s.title}</h3><p>{s.body}</p></div></li>)}
         </ol>
         <button type="button" className="sbi-btn" onClick={() => start('how')}>Make my first video</button>
+      </section>
+
+      <section id="real" aria-labelledby="sbi-real">
+        <p className="sbi-eye">REAL, NOT AI-MADE</p>
+        <h2 id="sbi-real">Why you film it yourself</h2>
+        <p className="sbi-lead">{SB_REAL_INTRO}</p>
+        <div className="sbi-cards">
+          {SB_REAL.map((v) => <article key={v.title}><h3>{v.title}</h3><p>{v.says}</p><p className="so">{v.so}</p></article>)}
+        </div>
+        <p className="sbi-src">{SB_REAL_NOTE} Sources: {SB_REAL_SOURCES.map((x, i) => <span key={x.href}>{i > 0 && '; '}<a href={x.href} target="_blank" rel="noopener noreferrer">{x.name}</a> ({x.date})</span>)}.</p>
       </section>
 
       <section aria-labelledby="sbi-get">

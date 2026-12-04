@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { SB_ABOUT, SB_DESCRIPTION, SB_FAQ, SB_GET, SB_SOURCES, SB_STEPS, SB_TITLE, SB_VIEWS, SB_VIEWS_INTRO } from './page-copy'
+import { SB_ABOUT, SB_DESCRIPTION, SB_FAQ, SB_GET, SB_REAL, SB_REAL_INTRO, SB_REAL_LINE, SB_REAL_NOTE, SB_REAL_SOURCES, SB_SOURCES, SB_STEPS, SB_TITLE, SB_VIEWS, SB_VIEWS_INTRO } from './page-copy'
 
-const all = [SB_TITLE, SB_DESCRIPTION, SB_VIEWS_INTRO, ...SB_ABOUT, ...SB_GET, ...SB_STEPS.flatMap((s) => [s.title, s.body]), ...SB_VIEWS.flatMap((v) => [v.title, v.says, v.so]), ...SB_FAQ.flatMap((x) => [x.q, x.a])].join('\n')
+const all = [SB_TITLE, SB_DESCRIPTION, SB_VIEWS_INTRO, ...SB_ABOUT, ...SB_GET, ...SB_STEPS.flatMap((s) => [s.title, s.body]), ...SB_VIEWS.flatMap((v) => [v.title, v.says, v.so]), ...SB_FAQ.flatMap((x) => [x.q, x.a]), SB_REAL_LINE, SB_REAL_INTRO, SB_REAL_NOTE, ...SB_REAL.flatMap((v) => [v.title, v.says, v.so])].join('\n')
 
 test('no word the site never uses', () => {
   for (const w of ['generator', 'joke card', 'anonymous', 'safe space', 'community', 'therapy', 'support', 'positive', 'silver lining', 'reframe', 'resilience', 'mindset', 'the stream', 'writes your', 'writes it for you'])
@@ -25,4 +25,13 @@ test('what the platforms do is said only with their own pages listed', () => {
 test('search title and description fit', () => {
   assert.ok(SB_TITLE.length <= 70, String(SB_TITLE.length))
   assert.ok(SB_DESCRIPTION.length <= 190, String(SB_DESCRIPTION.length))
+})
+
+test('filming it yourself is argued from sources, never from a views claim', () => {
+  assert.ok(SB_REAL_SOURCES.some((s) => s.href.includes('newsroom.tiktok.com')))
+  assert.ok(SB_REAL_SOURCES.some((s) => /animoto/i.test(s.name)))
+  const real = [SB_REAL_LINE, SB_REAL_INTRO, ...SB_REAL.flatMap((v) => [v.says, v.so])].join('\n').toLowerCase()
+  for (const w of ['more views', 'more traffic', 'more followers', 'outperform', 'no ai.']) assert.ok(!real.includes(w), `"${w}" is claimed for filmed video`)
+  // Shutap drafts with AI, so the page says "No AI actors", never a flat "no AI"
+  assert.match(SB_REAL_LINE, /No AI actors/)
 })

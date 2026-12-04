@@ -53,6 +53,24 @@ export const SB_SOURCES: { name: string; href: string; date: string }[] = [
   { name: 'Instagram, “Instagram Ranking Explained” by Adam Mosseri', href: 'https://about.instagram.com/blog/announcements/instagram-ranking-explained', date: 'published May 31, 2023; read Nov 21, 2026' },
 ]
 
+/** Why the owner films it: what sets this apart from tools that make the
+ *  whole video with AI. Platform and survey facts are sourced in
+ *  SB_REAL_SOURCES; nothing here says filmed video gets more views, because
+ *  no platform publishes that (Candy asked for the claim Dec 4 2026; it has
+ *  no source, so it is not made). */
+export const SB_REAL_LINE = 'Your story, your face, your phone. No AI actors: you or your team film it.'
+export const SB_REAL_INTRO = 'AI video tools make the whole video for you: a face that is not yours, a voice that is not yours, a counter that does not exist. Shutap goes the other way. It helps with the idea and the lines, and the video is you, your team and your own counter, filmed on your phone.'
+export const SB_REAL: { title: string; says: string; so: string }[] = [
+  { title: 'People can turn AI-made video down', says: 'TikTok requires realistic AI-made content to carry a label and says it has labelled over 1.3 billion videos. In November 2025 it said it would test a setting that lets people choose how much AI-made content shows in their For You feed.', so: 'What you film is real footage of real people. There is nothing AI-made in the picture or the sound to label.' },
+  { title: 'Customers say real people are what they trust', says: 'In a 2025 survey by the video company Animoto of over 450 US consumers and marketers, 36% of consumers said an AI-made video would lower their opinion of the brand, and nearly 68% named real people in the video as what makes it feel authentic.', so: 'Your regulars know your face. Seeing it is the point.' },
+  { title: 'The story is yours too', says: 'Every skit starts from what you said happened today. Shutap never makes up a price, an offer or a fact about your business, and you can change any line before you film.', so: 'It is your day, in your words, with a funnier last line.' },
+]
+export const SB_REAL_NOTE = 'No platform publishes how filmed video does against AI-made video, so we will not give you a number for it.'
+export const SB_REAL_SOURCES: { name: string; href: string; date: string }[] = [
+  { name: 'TikTok Newsroom, “More ways to spot, shape and understand AI-generated content”', href: 'https://newsroom.tiktok.com/more-ways-to-spot-shape-and-understand-ai-generated-content?lang=en-GB', date: 'published Nov 24, 2025; read Dec 4, 2026' },
+  { name: 'Animoto, 2026 State of Video Report (press release)', href: 'https://www.businesswire.com/news/home/20260121875037/en', date: 'published Jan 21, 2026; read Dec 4, 2026' },
+]
+
 export const SB_ABOUT: string[] = [
   'Shutap for small business is for owners with a phone and no creative team: coffee shops, restaurants, salons, barber shops, car shops, gyms, stores and any other small business with something happening at the counter.',
   'It is funny only. You pick the kind of funny: dry, warm, sassy or big and goofy. Shutap drafts the skits; you choose one, change what you like and film it. The joke is about the situation, never about a person, and Shutap never makes up a price, an offer or a fact about your business.',
@@ -61,6 +79,8 @@ export const SB_ABOUT: string[] = [
 
 export const SB_FAQ: { q: string; a: string }[] = [
   { q: 'What is Shutap for small business?', a: 'A way to make a short funny video about your own business on your phone. You say one thing that happened today, Shutap drafts three skits about your business, you pick one and change any line, film three short clips, and your phone puts them together into one video with the words on screen.' },
+  { q: 'Is my video made by AI?', a: 'No. Shutap uses AI to draft the three skits from what you said happened. The video itself is filmed by you on your phone: your face or your team’s, your voice, your business. There are no AI actors, AI voices or AI footage in it.' },
+  { q: 'How is Shutap different from AI video tools?', a: 'AI video tools make the picture and the voice for you. Shutap makes neither. It drafts the skit, shows you what to say and film for each shot, and joins your three clips with the words on screen. What people see is really you and really your business.' },
   { q: 'How much does it cost?', a: `Your first ${SHOP_VIDEO_CAPS.free} videos are free. After that, Basic is ${BASIC} a month for ${SHOP_VIDEO_CAPS.basic} new video every day for one business. An unused day does not carry over. Cancel anytime.` },
   { q: 'Will it get me more views?', a: 'Nobody can promise that, and we do not. What TikTok and Instagram say they look at is whether people watch to the end and share. A short skit with the turn on the last line is built for both. See “How a small business gets more views on its videos” on this page for what the platforms say, with their own pages linked.' },
   { q: 'Do I need to be funny?', a: 'No. You say what happened in your own words. Shutap drafts three skits and you pick. On any line you can tap “Funnier” to see three other ways to say it, or edit it yourself.' },

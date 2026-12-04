@@ -28,8 +28,7 @@ import { RisingIcons } from './RisingIcons'
 import { Film, fileName, give } from './Film'
 import { DeskGate, isDesk } from './Desk'
 import { amIAdmin } from '@/lib/admin.functions'
-import { SB_DEMO_SCREENS, SB_DEMO_STEPS } from '@/pages/home/sb/demoScreens'
-import '@/pages/home/sb/sbHome.css'
+import { DemoWalk } from './DemoWalk'
 import './smallbusiness.css'
 
 type Step = 'welcome' | 'type' | 'where' | 'which' | 'confirm' | 'signin' | 'funny' | 'look' | 'code' | 'day' | 'promote' | 'pick' | 'lines' | 'film' | 'done' | 'creations' | 'week' | 'limit' | 'crisis'
@@ -113,43 +112,7 @@ const WAIT_SECONDS = 30
  *  people leave here): what is happening now, how long it usually takes, and
  *  a bar that moves. The bar is an honest estimate from the clock, and never
  *  reaches the end before the skits do. */
-export /** The first screen's demo: the product's own screens, one at a time, in the
- *  order an owner meets them. Sized to whatever room the phone leaves. */
-function DemoWalk() {
-  const box = useRef<HTMLDivElement>(null)
-  const [at, setAt] = useState(0)
-  const [k, setK] = useState(0.7)
-  useEffect(() => {
-    const el = box.current
-    if (!el) return
-    const fit = () => setK(Math.max(0.36, Math.min(1, (el.clientHeight - 40) / 492)))
-    fit()
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null
-    ro?.observe(el)
-    return () => ro?.disconnect()
-  }, [])
-  useEffect(() => {
-    // one second a screen (Candy, Dec 4): quick enough that an owner sees the whole path before deciding
-    const t = window.setTimeout(() => setAt((i) => (i + 1) % SB_DEMO_SCREENS.length), 1000)
-    box.current?.querySelectorAll<HTMLElement>('.sb-walk-one').forEach((one, i) => one.querySelectorAll('video').forEach((v) => { v.muted = true; if (i === at) void v.play().catch(() => {}); else v.pause() }))
-    return () => window.clearTimeout(t)
-  }, [at])
-  return (
-    <div className="sb-walk shp-home" ref={box} aria-label="How it works, screen by screen">
-      <div className="sb-walk-stage x-sbrow" style={{ width: 236 * k, height: 492 * k }}>
-        {SB_DEMO_SCREENS.map((html, i) => {
-          // the showing screen sits in the middle, the one before it has slid off to the left, the rest wait on the right
-          const d = (i - at + SB_DEMO_SCREENS.length) % SB_DEMO_SCREENS.length
-          const x = d === 0 ? 0 : d === SB_DEMO_SCREENS.length - 1 ? -420 : 420
-          return <div key={i} className="sb-walk-one" data-on={d === 0} data-off={d === SB_DEMO_SCREENS.length - 1} style={{ transform: `translateX(${x}px) scale(${k})` }} dangerouslySetInnerHTML={{ __html: html }} />
-        })}
-      </div>
-      <div className="sb-walk-cap"><b>{at + 1}</b>{SB_DEMO_STEPS[at]}<span className="dots" aria-hidden="true">{SB_DEMO_SCREENS.map((_, i) => <i key={i} data-on={i === at} />)}</span></div>
-    </div>
-  )
-}
-
-function SkitWait() {
+export function SkitWait() {
   const [s, setS] = useState(0)
   useEffect(() => { const t0 = Date.now(); const id = window.setInterval(() => setS((Date.now() - t0) / 1000), 250); return () => window.clearInterval(id) }, [])
   const part = Math.min(0.94, 1 - Math.exp(-s / (WAIT_SECONDS / 2.6)))
