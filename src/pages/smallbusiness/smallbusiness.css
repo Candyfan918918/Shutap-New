@@ -310,3 +310,9 @@ textarea.sb-input { font-size: 20px; line-height: 1.4; border-radius: 24px; padd
 .sb .sb-walk .x-dev { width: 236px; padding: 8px; border-radius: 38px; }
 .sb .sb-walk .x-lp { width: 220px; height: 476px; border-radius: 31px; }
 .sb .sb-walk .x-lp-in { transform: scale(.5641); }
+/* The demo screens are drawn with looping animations that start empty (lines
+ * fade in, text types itself). Shown for one second each, or as a still beside
+ * an instruction, a screen can be caught blank, so here every loop is held at
+ * a moment where its content is on screen. */
+.sb .sb-walk *, .sb .sb-walk *::before, .sb .sb-walk *::after,
+.sbd .sbd-shot *, .sbd .sbd-shot *::before, .sbd .sbd-shot *::after { animation-play-state: paused !important; animation-delay: -6s !important; }
