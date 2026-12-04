@@ -71,6 +71,44 @@ export const SB_REAL_SOURCES: { name: string; href: string; date: string }[] = [
   { name: 'Animoto, 2026 State of Video Report (press release)', href: 'https://www.businesswire.com/news/home/20260121875037/en', date: 'published Jan 21, 2026; read Dec 4, 2026' },
 ]
 
+/** The six screens an owner meets, in order: what to do on each. Shown on a
+ *  computer beside a picture of each screen. Only what the screens do today. */
+export const SB_SCREENS: { title: string; body: string }[] = [
+  { title: 'Find your business', body: 'Type your business name and city in one box. Shutap pulls your name, address and logo from Google, and you add what you are known for.' },
+  { title: 'Pick today’s skit', body: 'Say or type one thing that happened today. Shutap drafts three short skits about it. Pick the one that sounds like you.' },
+  { title: 'Change any line', body: 'Every line of the video is on one screen. Tap “Funnier” for three other ways to say a line, or edit it yourself.' },
+  { title: 'Film it, shot by shot', body: 'Three short clips. The screen shows what to say and what to film for each one, like a teleprompter. Redo any shot you do not like.' },
+  { title: 'Shutap puts it together', body: 'Your phone joins the clips, puts the words on screen and ends on your logo, name and address. Keep the screen open while it works.' },
+  { title: 'Save it and post it', body: 'Save the video to your phone and post it on TikTok, Instagram or anywhere else. Shutap does not post for you.' },
+]
+
+/** AI video tools against Shutap, row by row. */
+export const SB_VERSUS: { what: string; ai: string; us: string }[] = [
+  { what: 'Who is on screen', ai: 'A face made by AI', us: 'You or your team' },
+  { what: 'The voice', ai: 'A voice made by AI', us: 'Your own, recorded with the clips' },
+  { what: 'The place', ai: 'A set that does not exist', us: 'Your real counter, kitchen or chair' },
+  { what: 'The story', ai: 'Whatever was typed into a prompt', us: 'Something that happened at your business today' },
+  { what: 'What AI does', ai: 'Makes the whole video', us: 'Drafts the skit. You pick, change and film it' },
+  { what: 'On TikTok', ai: 'Realistic AI-made content must carry a label', us: 'Real footage, so nothing to label' },
+]
+
+/** Three numbers from the sources in SB_REAL_SOURCES, with what each one counts. */
+export const SB_REAL_STATS: { n: string; what: string; from: string }[] = [
+  { n: '36%', what: 'of consumers said an AI-made video would lower their opinion of the brand', from: 'Animoto survey, 2025' },
+  { n: '68%', what: 'named real people in the video as what makes it feel authentic', from: 'Animoto survey, 2025' },
+  { n: '1.3 billion', what: 'videos TikTok says it has labelled as AI-made', from: 'TikTok Newsroom, Nov 2025' },
+]
+
+/** What an owner can count on. Each line is something the product does today. */
+export const SB_COUNT_ON: { title: string; body: string }[] = [
+  { title: 'Free to start', body: `Your first ${SHOP_VIDEO_CAPS.free} videos are free, with no card. After that Basic is ${BASIC} a month for one business. Cancel anytime.` },
+  { title: 'Your videos stay yours', body: `Only you can see them. A finished video is kept privately for ${KEEP_DAYS} days so you can download it again, then deleted. You can delete it sooner.` },
+  { title: 'Never used to train AI', body: 'Shutap staff do not watch your videos or read your stories. They are never used to train AI and never published.' },
+  { title: 'No Shutap mark on your video', body: 'On any plan. The video ends on your own logo, name and address.' },
+  { title: 'Nothing made up about you', body: 'A price, a discount or the word “free” appears only if you typed it. Shutap does not make up hours, awards, products or staff.' },
+  { title: 'A person you can write to', body: 'Shutap is made in Menlo Park, California. Founder: Candy Fan. Write to hello@shutap.com.' },
+]
+
 export const SB_ABOUT: string[] = [
   'Shutap for small business is for owners with a phone and no creative team: coffee shops, restaurants, salons, barber shops, car shops, gyms, stores and any other small business with something happening at the counter.',
   'It is funny only. You pick the kind of funny: dry, warm, sassy or big and goofy. Shutap drafts the skits; you choose one, change what you like and film it. The joke is about the situation, never about a person, and Shutap never makes up a price, an offer or a fact about your business.',

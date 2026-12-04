@@ -11,10 +11,12 @@ import { SB_ABOUT, SB_FAQ, SB_GET, SB_REAL, SB_REAL_INTRO, SB_REAL_NOTE, SB_REAL
 
 const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEvent(name, { product: 'smallbusiness', ...props }) }
 
-export function SmallBusinessInfo({ onStart }: { onStart: () => void }) {
+export function SmallBusinessInfo({ onStart, desk = false }: { onStart: () => void; desk?: boolean }) {
   const start = (where: string) => { ev('sb_info_cta', { where }); onStart() }
   return (
-    <div className="sbi">
+    <div className={desk ? 'sbi sbi-desk' : 'sbi'}>
+      {/* a computer shows these two as full sections of its own, above */}
+      {!desk && <>
       <section id="how" aria-labelledby="sbi-how">
         <p className="sbi-eye">HOW TO USE IT</p>
         <h2 id="sbi-how">From “something happened” to a video, in three steps</h2>
@@ -33,6 +35,7 @@ export function SmallBusinessInfo({ onStart }: { onStart: () => void }) {
         </div>
         <p className="sbi-src">{SB_REAL_NOTE} Sources: {SB_REAL_SOURCES.map((x, i) => <span key={x.href}>{i > 0 && '; '}<a href={x.href} target="_blank" rel="noopener noreferrer">{x.name}</a> ({x.date})</span>)}.</p>
       </section>
+      </>}
 
       <section aria-labelledby="sbi-get">
         <p className="sbi-eye">WHAT YOU GET</p>

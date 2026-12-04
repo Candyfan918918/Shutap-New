@@ -33,7 +33,7 @@ export function SmallBusinessPage() {
           </div>
         </div>
       )}
-      {(at === 'welcome' || at === 'desk') && <SmallBusinessInfo onStart={toTop} />}
+      {(at === 'welcome' || at === 'desk') && <SmallBusinessInfo onStart={toTop} desk={at === 'desk'} />}
     </>
   )
 }

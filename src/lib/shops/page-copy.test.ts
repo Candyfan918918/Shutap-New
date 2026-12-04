@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { SB_ABOUT, SB_DESCRIPTION, SB_FAQ, SB_GET, SB_REAL, SB_REAL_INTRO, SB_REAL_LINE, SB_REAL_NOTE, SB_REAL_SOURCES, SB_SOURCES, SB_STEPS, SB_TITLE, SB_VIEWS, SB_VIEWS_INTRO } from './page-copy'
+import { SB_ABOUT, SB_DESCRIPTION, SB_FAQ, SB_GET, SB_REAL, SB_REAL_INTRO, SB_REAL_LINE, SB_REAL_NOTE, SB_REAL_SOURCES, SB_REAL_STATS, SB_SCREENS, SB_VERSUS, SB_COUNT_ON, SB_SOURCES, SB_STEPS, SB_TITLE, SB_VIEWS, SB_VIEWS_INTRO } from './page-copy'
 
-const all = [SB_TITLE, SB_DESCRIPTION, SB_VIEWS_INTRO, ...SB_ABOUT, ...SB_GET, ...SB_STEPS.flatMap((s) => [s.title, s.body]), ...SB_VIEWS.flatMap((v) => [v.title, v.says, v.so]), ...SB_FAQ.flatMap((x) => [x.q, x.a]), SB_REAL_LINE, SB_REAL_INTRO, SB_REAL_NOTE, ...SB_REAL.flatMap((v) => [v.title, v.says, v.so])].join('\n')
+const all = [SB_TITLE, SB_DESCRIPTION, SB_VIEWS_INTRO, ...SB_ABOUT, ...SB_GET, ...SB_STEPS.flatMap((s) => [s.title, s.body]), ...SB_VIEWS.flatMap((v) => [v.title, v.says, v.so]), ...SB_FAQ.flatMap((x) => [x.q, x.a]), SB_REAL_LINE, SB_REAL_INTRO, SB_REAL_NOTE, ...SB_REAL.flatMap((v) => [v.title, v.says, v.so]), ...SB_SCREENS.flatMap((v) => [v.title, v.body]), ...SB_VERSUS.flatMap((v) => [v.what, v.ai, v.us]), ...SB_REAL_STATS.flatMap((v) => [v.what, v.from]), ...SB_COUNT_ON.flatMap((v) => [v.title, v.body])].join('\n')
 
 test('no word the site never uses', () => {
   for (const w of ['generator', 'joke card', 'anonymous', 'safe space', 'community', 'therapy', 'support', 'positive', 'silver lining', 'reframe', 'resilience', 'mindset', 'the stream', 'writes your', 'writes it for you'])
