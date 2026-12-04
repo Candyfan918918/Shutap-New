@@ -129,15 +129,20 @@ function DemoWalk() {
     return () => ro?.disconnect()
   }, [])
   useEffect(() => {
-    // the filming screen stays a little longer: it is the one with a person in it
-    const t = window.setTimeout(() => setAt((i) => (i + 1) % SB_DEMO_SCREENS.length), at === 3 ? 4200 : 2800)
+    // one second a screen (Candy, Dec 4): quick enough that an owner sees the whole path before deciding
+    const t = window.setTimeout(() => setAt((i) => (i + 1) % SB_DEMO_SCREENS.length), 1000)
     box.current?.querySelectorAll<HTMLElement>('.sb-walk-one').forEach((one, i) => one.querySelectorAll('video').forEach((v) => { v.muted = true; if (i === at) void v.play().catch(() => {}); else v.pause() }))
     return () => window.clearTimeout(t)
   }, [at])
   return (
     <div className="sb-walk shp-home" ref={box} aria-label="How it works, screen by screen">
       <div className="sb-walk-stage x-sbrow" style={{ width: 236 * k, height: 492 * k }}>
-        {SB_DEMO_SCREENS.map((html, i) => <div key={i} className="sb-walk-one" data-on={i === at} style={{ transform: `scale(${k})` }} dangerouslySetInnerHTML={{ __html: html }} />)}
+        {SB_DEMO_SCREENS.map((html, i) => {
+          // the showing screen sits in the middle, the one before it has slid off to the left, the rest wait on the right
+          const d = (i - at + SB_DEMO_SCREENS.length) % SB_DEMO_SCREENS.length
+          const x = d === 0 ? 0 : d === SB_DEMO_SCREENS.length - 1 ? -420 : 420
+          return <div key={i} className="sb-walk-one" data-on={d === 0} data-off={d === SB_DEMO_SCREENS.length - 1} style={{ transform: `translateX(${x}px) scale(${k})` }} dangerouslySetInnerHTML={{ __html: html }} />
+        })}
       </div>
       <div className="sb-walk-cap"><b>{at + 1}</b>{SB_DEMO_STEPS[at]}<span className="dots" aria-hidden="true">{SB_DEMO_SCREENS.map((_, i) => <i key={i} data-on={i === at} />)}</span></div>
     </div>
