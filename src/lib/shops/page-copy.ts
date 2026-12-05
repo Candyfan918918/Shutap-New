@@ -74,12 +74,12 @@ export const SB_REAL_SOURCES: { name: string; href: string; date: string }[] = [
 /** The six screens an owner meets, in order: what to do on each. Shown on a
  *  computer beside a picture of each screen. Only what the screens do today. */
 export const SB_SCREENS: { title: string; body: string }[] = [
-  { title: 'Find your business', body: 'Type your business name and city in one box. Shutap pulls your name, address and logo from Google, and you add what you are known for.' },
-  { title: 'Pick today’s skit', body: 'Say or type one thing that happened today. Shutap drafts three short skits about it. Pick the one that sounds like you.' },
+  { title: 'Confirm your business', body: 'Type your business name and city in one box. Shutap finds it on Google with its address and logo. Confirm it and add what you are known for. You do this once.' },
+  { title: 'Say what happened today', body: 'Tap the mic and talk, or type one sentence: a funny customer, a weird order, the thing everyone asked for. Nothing happened? Tap “Surprise me”.' },
+  { title: 'Pick today’s skit', body: 'Shutap drafts three short skits about your business. Open each one to see its hook and its three shots, and pick the one that sounds like you.' },
   { title: 'Change any line', body: 'Every line of the video is on one screen. Tap “Funnier” for three other ways to say a line, or edit it yourself.' },
   { title: 'Film it, shot by shot', body: 'Three short clips. The screen shows what to say and what to film for each one, like a teleprompter. Redo any shot you do not like.' },
-  { title: 'Shutap puts it together', body: 'Your phone joins the clips, puts the words on screen and ends on your logo, name and address. Keep the screen open while it works.' },
-  { title: 'Save it and post it', body: 'Save the video to your phone and post it on TikTok, Instagram or anywhere else. Shutap does not post for you.' },
+  { title: 'Save it and post it', body: 'Your phone joins the clips with the words on screen and ends on your logo, name and address. Save the video and post it on TikTok, Instagram or anywhere else. Shutap does not post for you.' },
 ]
 
 /** AI video tools against Shutap, row by row. */
