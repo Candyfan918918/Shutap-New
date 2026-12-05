@@ -10,6 +10,7 @@ import { PLANS, usd } from '@/lib/pricing'
 import { SHOP_VIDEO_CAPS } from '@/lib/entitlements'
 import { SB_ABOUT, SB_FAQ, SB_GET, SB_GET_SHORT, SB_HEADS, SB_REAL_NOTE, SB_REAL_SHORT, SB_REAL_SOURCES, SB_REAL_STATS, SB_SCREENS, SB_SOURCES, SB_VERSUS, SB_VIEWS, SB_VIEWS_INTRO, SB_VIEWS_SHORT } from '@/lib/shops/page-copy'
 import { SB_DEMO_SCREENS } from '@/pages/home/sb/demoScreens'
+import { SB_BA_HTML, SB_UP_HTML } from '@/pages/home/sb/sbMoved'
 import '@/pages/home/sb/sbHome.css'
 import { Benefits } from './Benefits'
 
@@ -23,7 +24,7 @@ export function SmallBusinessInfo({ onStart }: { onStart: () => void }) {
   const start = (where: string) => { ev('sb_info_cta', { where }); onStart() }
   const root = useRef<HTMLDivElement>(null)
   // the screens drawn in the how-to row play their clips, muted
-  useEffect(() => { root.current?.querySelectorAll<HTMLVideoElement>('.sbi-shot video').forEach((v) => { v.muted = true; v.loop = true; void v.play().catch(() => {}) }) }, [])
+  useEffect(() => { root.current?.querySelectorAll<HTMLVideoElement>('.sbi-shot video, .sbi-x video').forEach((v) => { v.muted = true; v.loop = true; void v.play().catch(() => {}) }) }, [])
   const opened = (what: string) => (e: SyntheticEvent<HTMLDetailsElement>) => { if (e.currentTarget.open) ev('sb_info_open', { what }) }
   const faq = (x: { q: string; a: string }) => (
     <details key={x.q} onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) ev('sb_info_faq', { q: x.q.slice(0, 60) }) }}>
@@ -74,11 +75,21 @@ export function SmallBusinessInfo({ onStart }: { onStart: () => void }) {
       <section aria-labelledby="sbi-get">
         <p className="sbi-eye">WHAT YOU GET</p>
         <h2 id="sbi-get">{SB_HEADS.get}</h2>
+        <p className="sbi-lead">One vertical video: your three shots with the words on screen, ready to post. Here’s a shot from today’s skit “Saturday Energy”, with the words added on screen.</p>
+        <div className="shp-home sbi-x" dangerouslySetInnerHTML={{ __html: SB_UP_HTML }} />
         <ul className="sbi-chips">{SB_GET_SHORT.map((g) => <li key={g}><i><Tick /></i>{g}</li>)}</ul>
         <details className="sbi-more" onToggle={opened('get')}>
           <summary>See the details<span aria-hidden>+</span></summary>
           <ul className="sbi-list">{SB_GET.map((g) => <li key={g}>{g}</li>)}</ul>
         </details>
+      </section>
+
+      <section id="pocket" aria-labelledby="sbi-pocket">
+        <p className="sbi-eye">WITHOUT AND WITH SHUTAP</p>
+        <h2 id="sbi-pocket">A creative team, in your pocket.</h2>
+        <p className="sbi-lead">Big brands have writers, a film crew and an editor. Now you have Shutap.</p>
+        <div className="shp-home sbi-x" dangerouslySetInnerHTML={{ __html: SB_BA_HTML }} />
+        <button type="button" className="sbi-btn" onClick={() => start('pocket')}>Make my first video</button>
       </section>
 
       <section id="views" aria-labelledby="sbi-views">
