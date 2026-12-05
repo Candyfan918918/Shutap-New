@@ -260,7 +260,7 @@ export function GlobalHeader() {
         </Link>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <style>{`@media (max-width: 640px){[data-gh-nav] a,[data-gh-nav] button{padding:6px 5px !important;font-size:13px !important}}@media (max-width: 420px){[data-gh-nav] a,[data-gh-nav] button{padding:6px 3px !important;font-size:12.5px !important}}@media (max-width: 420px){[data-gh-pill]{padding:7px 12px !important}}@media (max-width: 520px){[data-gh-wide]{display:none !important}}@media (max-width: 360px){[data-gh-mid]{display:none !important}}@media (max-width: 340px){[data-gh-nav] a,[data-gh-nav] button{padding:6px 2px !important;font-size:12px !important}[data-gh-pill]{padding:6px 10px !important}[data-gh-logo]{height:20px !important}}`}</style>
+          <style>{`@media (max-width: 640px){[data-gh-nav] a,[data-gh-nav] button{padding:6px 5px !important;font-size:13px !important}}@media (max-width: 420px){[data-gh-nav] a,[data-gh-nav] button{padding:6px 3px !important;font-size:12.5px !important}}@media (max-width: 420px){[data-gh-pill]{padding:7px 12px !important}}@media (max-width: 520px){[data-gh-wide]{display:none !important}}@media (max-width: 389px){[data-gh-mid]{display:none !important}}@media (max-width: 340px){[data-gh-nav] a,[data-gh-nav] button{padding:6px 2px !important;font-size:12px !important}[data-gh-pill]{padding:6px 10px !important}[data-gh-logo]{height:20px !important}}`}</style>
           <span data-gh-nav="" style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             {flags.newnav ? (
               <div ref={productsRef} style={{ position: 'relative' }}>
