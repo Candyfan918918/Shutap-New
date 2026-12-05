@@ -631,3 +631,8 @@
 /* Videos inside a drawn phone screen fill that screen at every width. The
  * narrow-screen size for a bare video in a phone frame must not reach them. */
 .shp-home .x-dev .x-lp .x-fr video,.shp-home .x-dev .x-lp.x-rc video,.shp-home .x-dev .x-lp .x-lcam video{position:absolute;inset:0;width:100%;height:100%;border-radius:30px;object-fit:cover;object-position:top}
+/* The hero phone shows the filming screen (Dec 4 2026), drawn at 390 wide and
+ * scaled to the big phone's glass, like the six screens in the row below. */
+.shp-home .x-dev.x-big .x-lp{width:318px;height:688px;border-radius:42px}
+.shp-home .x-dev.x-big .x-lp-in{transform:scale(.8154)}
+@media (max-width: 1100px){.shp-home .x-dev.x-big .x-lp{width:278px;height:602px;border-radius:38px}.shp-home .x-dev.x-big .x-lp-in{transform:scale(.7128)}}
