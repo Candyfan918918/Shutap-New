@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { LaunchBadges } from "@/components/site/LaunchBadges";
 import type { ReactNode } from "react";
 
 /**
@@ -33,7 +32,7 @@ export function SeoPage({ children }: { children: ReactNode }) {
             <Link to="/business" style={footLink}>Enterprise</Link>
             <Link to="/contact" style={footLink}>Contact</Link>
           </div>
-          <LaunchBadges />
+          <span style={{ fontFamily: "'Sora',sans-serif", fontSize: 12, color: '#443c42' }}>© {new Date().getFullYear()} Shutap. All rights reserved.</span>
         </div>
       </footer>
     </div>

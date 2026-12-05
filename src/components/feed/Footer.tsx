@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { LaunchBadges } from '@/components/site/LaunchBadges'
 import { useSmallBusinessOpen } from '@/hooks/use-smallbusiness-open'
 import './feed.css'
 
@@ -42,7 +41,7 @@ export function Footer() {
         <span className="fd-faint" data-nosnippet>
           18+ · jokes at the situation, never a person · not therapy or advice · emergency: call or text 988 (US)
         </span>
-        <LaunchBadges align="center" />
+        <span className="fd-faint">© {new Date().getFullYear()} Shutap. All rights reserved.</span>
       </div>
     </footer>
   )
