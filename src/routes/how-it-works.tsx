@@ -1,4 +1,4 @@
-import { SB_STEPS } from "@/lib/shops/page-copy";
+import { SB_SCREENS } from "@/lib/shops/page-copy";
 import { useSmallBusinessOpen } from "@/hooks/use-smallbusiness-open";
 import { createFileRoute } from "@tanstack/react-router";
 import { ogImageMeta } from "@/lib/seo/meta";
@@ -83,7 +83,7 @@ export const Route = createFileRoute("/how-it-works")({
 
 /** Shutap for small business (Nov 21 2026): added only for someone who can
  *  open it (launched, or an admin while it is hidden), before Realtor kits. */
-const SB_SECTION = { heading: "Small business: say what happened, film it on your phone", body: SB_STEPS.map((x, i) => `${i + 1}. ${x.title}. ${x.body}`).join(" ") };
+const SB_SECTION = { heading: "Small business: say what happened, film it on your phone", body: SB_SCREENS.map((x, i) => `${i + 1}. ${x.title}. ${x.body}`).join(" ") + " You or your team are on camera: no AI actors." };
 
 function HowItWorksPage() {
   const sbOpen = useSmallBusinessOpen();

@@ -6,15 +6,15 @@ import { SITE_URL } from "@/lib/site";
 import { breadcrumbScript } from "@/lib/seo/breadcrumbs";
 
 const PATH = "/about";
-const TITLE = "About Shutap — Story-Based Jokes, Toasts & Listing Scripts";
+const TITLE = "About Shutap — Funny Videos for Small Business, Toasts & More";
 const DESCRIPTION =
-  "Meet Shutap: turn your stories into jokes, toasts and listing scripts. Learn how its products work, what makes its approach different and who makes it.";
+  "Meet Shutap: funny videos for your small business from your real stories, plus toasts, listing scripts and bits. How it works, what makes it different, who makes it.";
 const CAPSULE =
-  "Shutap helps people say it funnier on the occasions that matter, with three products: Bits for funnier short videos, filming and acting, Kits for realtors, and Toasts for special occasions. You bring what you want to say; Shutap makes it funnier; you decide what stays. Your stories and words stay yours.";
+  "Shutap helps people say it funnier on the occasions that matter, with four products: Shutap for small business for funny videos about your own business, filmed by you with no AI actors; Bits for funnier short videos, filming and acting; Kits for realtors; and Toasts for special occasions. You bring what you want to say; Shutap makes it funnier; you decide what stays. Your stories and words stay yours.";
 const SECTIONS = [
   {
     heading: "What Shutap is",
-    body: "People who use humor well get listened to. Shutap amplifies the humor you already have, when you need it: a post, a listing, a toast. Bits are for funnier short videos, filming and acting, Kits are for realtors, and Toasts are for weddings, holidays, birthdays and every other occasion with a glass raised. Enterprise brings it to company presentations. Shutap works from your material; you decide what stays. Stay funny, stay human.",
+    body: "People who use humor well get listened to. Shutap amplifies the humor you already have, when you need it: a video about your business, a post, a listing, a toast. Shutap for small business turns something that happened at your business today into a funny video you film yourself. Bits are for funnier short videos, filming and acting, Kits are for realtors, and Toasts are for weddings, holidays, birthdays and every other occasion with a glass raised. Enterprise brings it to company presentations. Shutap works from your material; you decide what stays. Stay funny, stay human.",
   },
   {
     heading: "Bits: your bit, funnier",
@@ -34,7 +34,7 @@ const SECTIONS = [
   },
   {
     heading: "Why Shutap is different",
-    body: "Most AI tools write for you. Shutap starts from what only you have (your story, your listing, your memories of the person) and builds from it, so the result couldn't belong to anyone else. Every line draws on the Lab's in-house dataset, which the Shutap team writes, selects and rates, never from users.",
+    body: "Most AI tools write for you. Shutap starts from what only you have (your story, your listing, your memories of the person) and builds from it, so the result couldn't belong to anyone else. For small-business videos, Shutap drafts the skit and guides the shoot with a prompt on screen, and the people on camera are you and your team, never AI. Every line draws on the Lab's in-house dataset, which the Shutap team writes, selects and rates, never from users.",
   },
   {
     heading: "The Shutap Humor Amplifier Lab",
@@ -66,7 +66,7 @@ const SECTIONS = [
   },
   {
     heading: "Free to start",
-    body: "A free account (one tap with Google or Apple) gets 3 free bits, your first realtor kit and your first toast, each marked \"— shutap.com\". Basic is $19.99 a month: 3 bits a day with rewrites, 20 realtor kits and 1 toast a month, no watermark. Pro is $49.99 a month: unlimited bits, kits and toasts, plus the Mirror. One kit or one toast on its own is $12.99. You pay to make something, never to use it.",
+    body: "A free account (one tap with Google or Apple) gets your first 3 small-business videos with no Shutap mark, 3 free bits, your first realtor kit and your first toast, the last three marked \"— shutap.com\". Basic is $19.99 a month: 1 new small-business video every day, 3 bits a day with rewrites, 20 realtor kits and 1 toast a month, no watermark. Pro is $49.99 a month: unlimited bits, kits and toasts, plus the Mirror. One kit or one toast on its own is $12.99. You pay to make something, never to use it.",
   },
   {
     heading: "Who makes Shutap",
@@ -127,8 +127,8 @@ export const Route = createFileRoute("/about")({
 /** Shutap for small business (Nov 21 2026): shown only to someone who can
  *  open it (launched, or an admin while it is hidden), after the toasts. */
 const SB_SECTION = {
-  heading: "Small business: your day, funnier",
-  body: "Say one thing that happened at your business today, or tap “Surprise me”. Shutap drafts three short skits about your own business; you pick one, change any line, and film three short clips on your phone with the line to say on screen. Your phone puts them together into one vertical video with the words on it and your business’s name at the end, ready to save and post. Free covers your first 3 videos; Basic is 1 new video every day. It works on a phone, not on a computer.",
+  heading: "Small business: funny videos from your real stories",
+  body: "Say one thing that happened at your business today, or tap “Surprise me”. Shutap drafts three short skits about it in your own tone; you pick one, change any line, and film three short clips on your phone with a prompt on screen that tells you what to say and film. Your phone puts them together into one vertical video with the words on it and your logo, name and address at the end, ready to save and post. You or your team are on camera: there are no AI actors, AI voices or AI footage. Free covers your first 3 videos; Basic is 1 new video every day. It works on a phone, not on a computer.",
 };
 
 function AboutPage() {
