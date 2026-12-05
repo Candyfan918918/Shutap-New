@@ -150,3 +150,25 @@ export function deleteLabel(madeDay: string, today: string): { text: string; soo
   const [, m, d] = due.split('-').map(Number) as [number, number, number]
   return { text: `Deletes ${MONTHS[m - 1]} ${d}`, soon: false }
 }
+
+/** The city and country in a Google address ("12 Oak St, Menlo Park, CA 94025,
+ *  USA"), so the owner is not asked for them again. A guess the owner can fix
+ *  on the next screen; '' when the address gives no city. */
+export function placeOf(address: string | null | undefined): { city: string; country: Country } {
+  const parts = (address ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+  const last = (parts[parts.length - 1] ?? '').toLowerCase()
+  const country: Country = /^(usa|united states)/.test(last) ? 'us' : last === 'canada' ? 'ca' : /^(uk|united kingdom)$/.test(last) ? 'uk' : last === 'australia' ? 'au' : 'other'
+  const n = parts.length
+  let city = ''
+  if ((country === 'us' || country === 'ca') && n >= 3) city = parts[n - 3]
+  else if (n >= 2) city = parts[n - 2]
+  // a postcode or state code riding with the city ("London SW1A 1AA", "Sydney NSW 2000", "1100-148 Lisboa")
+  city = city.replace(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/g, '').replace(/\b[A-Z]{2,3}\s+\d{4}\b/g, '').replace(/\b\d[\d-]{2,}\b/g, '').replace(/\s+/g, ' ').trim()
+  return { city: city.slice(0, 80), country }
+}
+
+/** A country guess from the browser's language ("en-GB"), for an owner who types the business in. */
+export function countryOfLocale(locale: string | null | undefined): Country {
+  const r = (locale ?? '').split('-')[1]?.toUpperCase()
+  return r === 'CA' ? 'ca' : r === 'GB' ? 'uk' : r === 'AU' ? 'au' : !r || r === 'US' ? 'us' : 'other'
+}

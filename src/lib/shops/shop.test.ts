@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cameraTip, codeWordLine, defaultFacing, deleteDay, deleteLabel, lineCount, weekStart, weekStatus } from './shop'
+import { cameraTip, codeWordLine, defaultFacing, deleteDay, deleteLabel, lineCount, weekStart, weekStatus, placeOf, countryOfLocale } from './shop'
 
 test('"Me" opens on the front camera; team and no-faces on the back', () => {
   assert.equal(defaultFacing('me'), 'front')
@@ -50,4 +50,19 @@ test('My creations says when each video goes', () => {
   assert.deepEqual(deleteLabel('2026-10-23', '2026-11-21'), { text: 'Deletes tomorrow', soon: true })
   assert.deepEqual(deleteLabel('2026-10-22', '2026-11-21'), { text: 'Deletes today', soon: true })
   assert.deepEqual(deleteLabel('2026-10-01', '2026-11-21'), { text: 'Deletes today', soon: true })
+})
+
+test('the city and country come out of a Google address', () => {
+  assert.deepEqual(placeOf('12 Oak St, Menlo Park, CA 94025, USA'), { city: 'Menlo Park', country: 'us' })
+  assert.deepEqual(placeOf('123 King St W, Toronto, ON M5V 2T6, Canada'), { city: 'Toronto', country: 'ca' })
+  assert.deepEqual(placeOf('12 High St, London SW1A 1AA, UK'), { city: 'London', country: 'uk' })
+  assert.deepEqual(placeOf('12 King St, Sydney NSW 2000, Australia'), { city: 'Sydney', country: 'au' })
+  assert.deepEqual(placeOf('Rua Augusta 12, 1100-148 Lisboa, Portugal'), { city: 'Lisboa', country: 'other' })
+  assert.deepEqual(placeOf(''), { city: '', country: 'other' })
+})
+
+test('a typed-in business gets a country from the browser language', () => {
+  assert.equal(countryOfLocale('en-GB'), 'uk')
+  assert.equal(countryOfLocale('en'), 'us')
+  assert.equal(countryOfLocale('pt-PT'), 'other')
 })

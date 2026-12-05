@@ -16,10 +16,22 @@ import { SHOP_VIDEO_CAPS } from '../entitlements'
 import { PLANS, usd } from '../pricing'
 
 export const SB_PATH = '/smallbusiness'
-export const SB_TITLE = 'Funny Videos for Your Small Business, Made on Your Phone | Shutap'
-export const SB_DESCRIPTION = `Want more views on your business videos? Say one thing that happened today, pick one of three funny skits about your own business, and film it on your phone. First ${SHOP_VIDEO_CAPS.free} videos free.`
+export const SB_TITLE = 'Make Funny Videos for Your Small Business or Shop | Shutap'
+export const SB_DESCRIPTION = `Want more views on your business videos? Make funny videos for your business or shop: Shutap drafts the script with AI, you film it yourself and stay authentic. First ${SHOP_VIDEO_CAPS.free} videos free.`
 
 const BASIC = usd(PLANS.basic.amount)
+
+/** The headings on the page. Each says what the section is in the words
+ *  owners search with (Candy, Dec 4 2026: funny videos for your business or
+ *  shop, more views, staying authentic, an AI-drafted script). */
+export const SB_HEADS = {
+  how: 'How to make funny videos for your business',
+  real: 'Stay authentic: you film it yourself',
+  get: 'One finished video for your business, ready to post',
+  views: 'How to get more views on your business videos',
+  about: 'The creative team your small business or shop doesn’t have',
+  faq: 'Questions about funny videos for your business',
+}
 
 export const SB_STEPS: { title: string; body: string }[] = [
   { title: 'Say what happened', body: 'Talk or type one sentence about your day at work: a funny customer, a weird order, the thing everyone asked for. Nothing happened? Tap “Surprise me”.' },
@@ -53,6 +65,67 @@ export const SB_SOURCES: { name: string; href: string; date: string }[] = [
   { name: 'Instagram, “Instagram Ranking Explained” by Adam Mosseri', href: 'https://about.instagram.com/blog/announcements/instagram-ranking-explained', date: 'published May 31, 2023; read Nov 21, 2026' },
 ]
 
+/** Why the owner films it: what sets this apart from tools that make the
+ *  whole video with AI. Platform and survey facts are sourced in
+ *  SB_REAL_SOURCES; nothing here says filmed video gets more views, because
+ *  no platform publishes that (Candy asked for the claim Dec 4 2026; it has
+ *  no source, so it is not made). */
+export const SB_REAL_LINE = 'Your story, your face, your phone. No AI actors: you or your team film it.'
+export const SB_REAL_INTRO = 'AI video tools make the whole video for you: a face that is not yours, a voice that is not yours, a counter that does not exist. Shutap goes the other way. It helps with the idea and the lines, and the video is you, your team and your own counter, filmed on your phone.'
+export const SB_REAL: { title: string; says: string; so: string }[] = [
+  { title: 'People can turn AI-made video down', says: 'TikTok requires realistic AI-made content to carry a label and says it has labelled over 1.3 billion videos. In November 2025 it said it would test a setting that lets people choose how much AI-made content shows in their For You feed.', so: 'What you film is real footage of real people. There is nothing AI-made in the picture or the sound to label.' },
+  { title: 'Customers say real people are what they trust', says: 'In a 2025 survey by the video company Animoto of over 450 US consumers and marketers, 36% of consumers said an AI-made video would lower their opinion of the brand, and nearly 68% named real people in the video as what makes it feel authentic.', so: 'Your regulars know your face. Seeing it is the point.' },
+  { title: 'The story is yours too', says: 'Every skit starts from what you said happened today. Shutap never makes up a price, an offer or a fact about your business, and you can change any line before you film.', so: 'It is your day, in your words, with a funnier last line.' },
+]
+export const SB_REAL_NOTE = 'No platform publishes how filmed video does against AI-made video, so we will not give you a number for it.'
+export const SB_REAL_SOURCES: { name: string; href: string; date: string }[] = [
+  { name: 'TikTok Newsroom, “More ways to spot, shape and understand AI-generated content”', href: 'https://newsroom.tiktok.com/more-ways-to-spot-shape-and-understand-ai-generated-content?lang=en-GB', date: 'published Nov 24, 2025; read Dec 4, 2026' },
+  { name: 'Animoto, 2026 State of Video Report (press release)', href: 'https://www.businesswire.com/news/home/20260121875037/en', date: 'published Jan 21, 2026; read Dec 4, 2026' },
+]
+
+/** The six screens an owner meets, in order: what to do on each. Shown on a
+ *  computer beside a picture of each screen. Only what the screens do today. */
+export const SB_SCREENS: { title: string; short: string; body: string }[] = [
+  { title: 'Confirm your business', short: 'Find it on Google. Confirm it once.', body: 'Type your business name and city in one box. Shutap finds it on Google with its address and logo. Confirm it and add what you are known for. You do this once.' },
+  { title: 'Say what happened today', short: 'Talk or type one sentence.', body: 'Tap the mic and talk, or type one sentence: a funny customer, a weird order, the thing everyone asked for. Nothing happened? Tap “Surprise me”.' },
+  { title: 'Pick today’s skit', short: 'Three skits. Pick one.', body: 'Shutap drafts three short skits about your business. Open each one to see its hook and its three shots, and pick the one that sounds like you.' },
+  { title: 'Change any line', short: 'Tap “Funnier”, or edit it.', body: 'Every line of the video is on one screen. Tap “Funnier” for three other ways to say a line, or edit it yourself.' },
+  { title: 'Film it, shot by shot', short: 'Three clips, the line on screen.', body: 'Three short clips. The screen shows what to say and what to film for each one, like a teleprompter. Redo any shot you do not like.' },
+  { title: 'Save it and post it', short: 'Save it. Post it anywhere.', body: 'Your phone joins the clips with the words on screen and ends on your logo, name and address. Save the video and post it on TikTok, Instagram or anywhere else. Shutap does not post for you.' },
+]
+
+/** AI video tools against Shutap, row by row. */
+export const SB_VERSUS: { what: string; ai: string; us: string }[] = [
+  { what: 'Who is on screen', ai: 'A face made by AI', us: 'You or your team' },
+  { what: 'The voice', ai: 'A voice made by AI', us: 'Your own, recorded with the clips' },
+  { what: 'The place', ai: 'A set that does not exist', us: 'Your real counter, kitchen or chair' },
+  { what: 'The story', ai: 'Whatever was typed into a prompt', us: 'Something that happened at your business today' },
+  { what: 'What AI does', ai: 'Makes the whole video', us: 'Drafts the skit. You pick, change and film it' },
+  { what: 'On TikTok', ai: 'Realistic AI-made content must carry a label', us: 'Real footage, so nothing to label' },
+]
+
+/** Three numbers from the sources in SB_REAL_SOURCES, with what each one counts. */
+export const SB_REAL_STATS: { n: string; what: string; from: string }[] = [
+  { n: '36%', what: 'of consumers said an AI-made video would lower their opinion of the brand', from: 'Animoto survey, 2025' },
+  { n: '68%', what: 'named real people in the video as what makes it feel authentic', from: 'Animoto survey, 2025' },
+  { n: '1.3 billion', what: 'videos TikTok says it has labelled as AI-made', from: 'TikTok Newsroom, Nov 2025' },
+]
+
+/** What an owner can count on. Each line is something the product does today. */
+export const SB_COUNT_ON: { title: string; body: string }[] = [
+  { title: 'Free to start', body: `Your first ${SHOP_VIDEO_CAPS.free} videos are free, with no card. After that Basic is ${BASIC} a month for one business. Cancel anytime.` },
+  { title: 'Your videos stay yours', body: `Only you can see them. A finished video is kept privately for ${KEEP_DAYS} days so you can download it again, then deleted. You can delete it sooner.` },
+  { title: 'Never used to train AI', body: 'Shutap staff do not watch your videos or read your stories. They are never used to train AI and never published.' },
+  { title: 'No Shutap mark on your video', body: 'On any plan. The video ends on your own logo, name and address.' },
+  { title: 'Nothing made up about you', body: 'A price, a discount or the word “free” appears only if you typed it. Shutap does not make up hours, awards, products or staff.' },
+  { title: 'A person you can write to', body: 'Shutap is made in Menlo Park, California. Founder: Candy Fan. Write to hello@shutap.com.' },
+]
+
+/** What the owner gets, as short labels (the full lines are SB_GET, a tap away). */
+export const SB_GET_SHORT: string[] = ['7, 15 or 30 seconds', 'Words on screen, 5 looks', 'Your own voice', 'End card with your logo', 'A code word, if you want', `Kept ${KEEP_DAYS} days`, `Weekly tracker, ${WEEK_GOAL} a week`, 'No Shutap mark']
+export const SB_REAL_SHORT = 'AI video tools make the face, the voice and the place. With Shutap, all three are really yours.'
+export const SB_VIEWS_SHORT = 'No tool can promise views, and Shutap does not. This is what TikTok and Instagram say they look at.'
+
 export const SB_ABOUT: string[] = [
   'Shutap for small business is for owners with a phone and no creative team: coffee shops, restaurants, salons, barber shops, car shops, gyms, stores and any other small business with something happening at the counter.',
   'It is funny only. You pick the kind of funny: dry, warm, sassy or big and goofy. Shutap drafts the skits; you choose one, change what you like and film it. The joke is about the situation, never about a person, and Shutap never makes up a price, an offer or a fact about your business.',
@@ -61,8 +134,14 @@ export const SB_ABOUT: string[] = [
 
 export const SB_FAQ: { q: string; a: string }[] = [
   { q: 'What is Shutap for small business?', a: 'A way to make a short funny video about your own business on your phone. You say one thing that happened today, Shutap drafts three skits about your business, you pick one and change any line, film three short clips, and your phone puts them together into one video with the words on screen.' },
+  { q: 'Is my video made by AI?', a: 'No. Shutap uses AI to draft the three skits from what you said happened. The video itself is filmed by you on your phone: your face or your team’s, your voice, your business. There are no AI actors, AI voices or AI footage in it.' },
+  { q: 'How is Shutap different from AI video tools?', a: 'AI video tools make the picture and the voice for you. Shutap makes neither. It drafts the skit, shows you what to say and film for each shot, and joins your three clips with the words on screen. What people see is really you and really your business.' },
+  { q: 'How do I make funny videos for my business?', a: 'Open shutap.com/smallbusiness on your phone. Confirm your business, say one thing that happened today, pick one of three skits, change any line, and film three short clips with the line to say on screen. Your phone joins them into one video.' },
+  { q: 'Does it work for my shop?', a: 'Yes. Coffee shops, barber shops, boutiques, bakeries, repair shops, salons, restaurants, gyms and any other small business or shop with something happening at the counter.' },
+  { q: 'Is there an AI video script?', a: 'Yes. Shutap uses AI to draft three short scripts from what you said happened, each with a hook and three shots. You pick one, change any line, and film it yourself. The AI helps with the script; the video is not AI-made.' },
+  { q: 'How do I stay authentic if AI helps?', a: 'The idea comes from your own day, you can change every line, and you or your team are the ones on camera, in your own voice, at your own counter. Nothing in the picture or the sound is made by AI.' },
   { q: 'How much does it cost?', a: `Your first ${SHOP_VIDEO_CAPS.free} videos are free. After that, Basic is ${BASIC} a month for ${SHOP_VIDEO_CAPS.basic} new video every day for one business. An unused day does not carry over. Cancel anytime.` },
-  { q: 'Will it get me more views?', a: 'Nobody can promise that, and we do not. What TikTok and Instagram say they look at is whether people watch to the end and share. A short skit with the turn on the last line is built for both. See “How a small business gets more views on its videos” on this page for what the platforms say, with their own pages linked.' },
+  { q: 'How do I get more views on my business videos?', a: 'Nobody can promise that, and we do not. What TikTok and Instagram say they look at is whether people watch to the end and share. A short skit with the turn on the last line is built for both. See “How to get more views on your business videos” on this page for what the platforms say, with their own pages linked.' },
   { q: 'Do I need to be funny?', a: 'No. You say what happened in your own words. Shutap drafts three skits and you pick. On any line you can tap “Funnier” to see three other ways to say it, or edit it yourself.' },
   { q: 'What if nothing funny happened today?', a: 'Tap “Surprise me”. The skits then come from the calendar and from what your business is known for.' },
   { q: 'Do I need to download an app?', a: 'No. It runs in your phone’s browser at shutap.com/smallbusiness. Your phone will ask to use the camera and microphone the first time you film.' },

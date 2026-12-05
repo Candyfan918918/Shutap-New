@@ -100,7 +100,7 @@ export type FindShopResult =
  *  Works before sign-up: a guest is named by their browser's guest id.
  *  Every failure is one the screen answers with "I'll type it in". */
 export const findMyShop = createServerFn({ method: 'POST' })
-  .inputValidator((d: unknown) => z.object({ name: z.string().trim().min(2).max(120), city: z.string().trim().min(1).max(80), country: z.enum(COUNTRY_KEYS), anon_session_id: z.string().max(64).optional() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ name: z.string().trim().min(2).max(160), city: z.string().trim().max(80).optional(), country: z.enum(COUNTRY_KEYS).optional(), anon_session_id: z.string().max(64).optional() }).parse(d))
   .handler(async ({ data }): Promise<FindShopResult> => {
     const admin = await adminDb()
     const who = await looker(data.anon_session_id ?? null)
@@ -109,7 +109,7 @@ export const findMyShop = createServerFn({ method: 'POST' })
     if (!(await takeLookup(admin, who, 'search'))) return { ok: false, reason: 'slow_down' }
     const { searchShops } = await import('./shops/places.server')
     const r = await searchShops({ name: data.name, city: data.city, country: data.country })
-    await trackLookup(admin, who, { kind: 'search', country: data.country, found: r.ok ? r.matches.length : 0, reason: r.ok ? null : r.reason })
+    await trackLookup(admin, who, { kind: 'search', country: data.country ?? null, found: r.ok ? r.matches.length : 0, reason: r.ok ? null : r.reason })
     if (r.ok) return { ok: true, matches: r.matches }
     return { ok: false, reason: r.reason === 'none' || r.reason === 'bad_input' ? 'none' : 'unavailable' }
   })
