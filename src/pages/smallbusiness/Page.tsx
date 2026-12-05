@@ -1,11 +1,12 @@
 // The /smallbusiness page: the phone flow on top, the information under it.
 // The flow needs the browser (camera, storage), so it mounts after the page
 // loads; until then, and for search engines, the same first screen is
-// rendered as plain text with the same headline and button.
+// rendered (headline, demo and button), so an owner on a slow phone never
+// sees one screen turn into another.
 import { useEffect, useState } from 'react'
 import { SmallBusinessFlow } from './Flow'
 import { SmallBusinessInfo } from './Info'
-import { RisingIcons } from './RisingIcons'
+import { DemoWalk } from './DemoWalk'
 import './smallbusiness.css'
 
 export function SmallBusinessPage() {
@@ -21,14 +22,13 @@ export function SmallBusinessPage() {
         <div className="sb">
           <div className="sb-phone">
             <div className="sb-top" />
-            <div className="sb-screen">
-              <div className="sb-hero"><RisingIcons variant="hero" /></div>
-              <div className="sb-sheet">
-                <p className="sb-eyebrow">SAY IT FUNNIER</p>
-                <h1 className="sb-h1" style={{ marginBottom: 26 }}>The <b>creative team</b> your small business doesn’t have.</h1>
-                <a className="sb-btn" style={{ alignSelf: 'stretch' }} href="/smallbusiness">Make my first video</a>
-                <p className="sb-note" style={{ marginTop: 16 }}>First 3 videos free</p>
-              </div>
+            {/* the same first screen the flow shows, so nothing changes when it takes over */}
+            <div className="sb-screen sb-w">
+              <h1 className="sb-h1">The <b>creative team</b> your small business doesn’t have.</h1>
+              <p className="sb-real">Your story, your face, your phone. <b>No AI actors:</b> you or your team film it.</p>
+              <DemoWalk />
+              <a className="sb-btn" style={{ alignSelf: 'stretch' }} href="/smallbusiness">Make my first video</a>
+              <p className="sb-note" style={{ marginTop: 12 }}>First 3 videos free · no card · <a href="#how" className="sb-link">how it works</a></p>
             </div>
           </div>
         </div>
