@@ -62,3 +62,12 @@ export const SB_DEMO_SCREENS: string[] = demo(screens(SB_HOME_HTML))
 
 /** What each screen is, in the order an owner meets them. */
 export const SB_DEMO_STEPS = ['Confirm your business', 'Say what happened today', 'Pick today’s skit', 'Change any line', 'Film it, shot by shot', 'Save it and post it'] as const
+
+/** What the walkthrough opens on: a finished video filling the phone, a real
+ *  face saying the hook with the words on screen, so the first thing an owner
+ *  sees is the thing they would make. The steps follow it. */
+export const SB_DEMO_VIDEO = '<div class="x-dev"><div class="x-lp x-rc" role="img" aria-label="An example video: a café owner asks the camera a question, with the words on screen"><div class="x-lp-in" style="background:#1d1a22">'
+  + '<video src="/home/sb/barista-clean.mp4" poster="/home/sb/barista-clean-poster.jpg" preload="auto" muted="" loop="" playsinline="" aria-hidden="true"></video>'
+  + '<span style="position:absolute;left:26px;right:26px;bottom:150px;text-align:center;font:400 44px/1.1 Anton,Sora,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.5)">Is this matcha half-coffee on weekends?</span>'
+  + '<span style="position:absolute;left:22px;top:26px;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.92);font:700 17px Inter,sans-serif;color:#8e1043">Example video</span>'
+  + '</div></div></div>'
