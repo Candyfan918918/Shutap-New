@@ -2,17 +2,19 @@
 // draws), one at a time, in the order an owner meets them. On a phone it sizes
 // itself to the room the first screen leaves; a computer passes a fixed size.
 import { useEffect, useRef, useState } from 'react'
-import { SB_DEMO_SCREENS, SB_DEMO_STEPS, SB_DEMO_VIDEO } from '@/pages/home/sb/demoScreens'
+import { SB_DEMO_SCREENS, SB_DEMO_STEPS } from '@/pages/home/sb/demoScreens'
 
-/** The example video first, then the six screens. */
-const SLIDES = [SB_DEMO_VIDEO, ...SB_DEMO_SCREENS]
+const SLIDES = SB_DEMO_SCREENS
+/** The walk opens on the owner filming (Candy, Dec 4): a real face on camera with
+ *  the line to say, held a little longer than the rest each time it comes round. */
+const FILM = 4
 import '@/pages/home/sb/sbHome.css'
 
 /** The first screen's demo: the product's own screens, one at a time, in the
  *  order an owner meets them. Sized to whatever room the phone leaves. */
 export function DemoWalk({ size }: { size?: number }) {
   const box = useRef<HTMLDivElement>(null)
-  const [at, setAt] = useState(0)
+  const [at, setAt] = useState(FILM)
   const [k, setK] = useState(size ?? 0.7)
   useEffect(() => {
     const el = box.current
@@ -24,8 +26,8 @@ export function DemoWalk({ size }: { size?: number }) {
     return () => ro?.disconnect()
   }, [size])
   useEffect(() => {
-    // the example video holds for three seconds, then one second a screen (Candy, Dec 4)
-    const t = window.setTimeout(() => setAt((i) => (i + 1) % SLIDES.length), at === 0 ? 3000 : 1000)
+    // the filming screen holds for three seconds, the others one second each
+    const t = window.setTimeout(() => setAt((i) => (i + 1) % SLIDES.length), at === FILM ? 3000 : 1000)
     box.current?.querySelectorAll<HTMLElement>('.sb-walk-one').forEach((one, i) => one.querySelectorAll('video').forEach((v) => { v.muted = true; if (i === at) void v.play().catch(() => {}); else v.pause() }))
     return () => window.clearTimeout(t)
   }, [at])
@@ -39,7 +41,7 @@ export function DemoWalk({ size }: { size?: number }) {
           return <div key={i} className="sb-walk-one" data-on={d === 0} data-off={d === SLIDES.length - 1} style={{ transform: `translateX(${x}px) scale(${k})` }} dangerouslySetInnerHTML={{ __html: html }} />
         })}
       </div>
-      <div className="sb-walk-cap">{at > 0 && <b>{at}</b>}{at === 0 ? 'The video you make' : SB_DEMO_STEPS[at - 1]}<span className="dots" aria-hidden="true">{SLIDES.map((_, i) => <i key={i} data-on={i === at} />)}</span></div>
+      <div className="sb-walk-cap"><b>{at + 1}</b>{SB_DEMO_STEPS[at]}<span className="dots" aria-hidden="true">{SLIDES.map((_, i) => <i key={i} data-on={i === at} />)}</span></div>
     </div>
   )
 }
