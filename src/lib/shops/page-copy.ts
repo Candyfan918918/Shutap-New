@@ -85,13 +85,13 @@ export const SB_REAL_SOURCES: { name: string; href: string; date: string }[] = [
 
 /** The six screens an owner meets, in order: what to do on each. Shown on a
  *  computer beside a picture of each screen. Only what the screens do today. */
-export const SB_SCREENS: { title: string; body: string }[] = [
-  { title: 'Confirm your business', body: 'Type your business name and city in one box. Shutap finds it on Google with its address and logo. Confirm it and add what you are known for. You do this once.' },
-  { title: 'Say what happened today', body: 'Tap the mic and talk, or type one sentence: a funny customer, a weird order, the thing everyone asked for. Nothing happened? Tap “Surprise me”.' },
-  { title: 'Pick today’s skit', body: 'Shutap drafts three short skits about your business. Open each one to see its hook and its three shots, and pick the one that sounds like you.' },
-  { title: 'Change any line', body: 'Every line of the video is on one screen. Tap “Funnier” for three other ways to say a line, or edit it yourself.' },
-  { title: 'Film it, shot by shot', body: 'Three short clips. The screen shows what to say and what to film for each one, like a teleprompter. Redo any shot you do not like.' },
-  { title: 'Save it and post it', body: 'Your phone joins the clips with the words on screen and ends on your logo, name and address. Save the video and post it on TikTok, Instagram or anywhere else. Shutap does not post for you.' },
+export const SB_SCREENS: { title: string; short: string; body: string }[] = [
+  { title: 'Confirm your business', short: 'Find it on Google. Confirm it once.', body: 'Type your business name and city in one box. Shutap finds it on Google with its address and logo. Confirm it and add what you are known for. You do this once.' },
+  { title: 'Say what happened today', short: 'Talk or type one sentence.', body: 'Tap the mic and talk, or type one sentence: a funny customer, a weird order, the thing everyone asked for. Nothing happened? Tap “Surprise me”.' },
+  { title: 'Pick today’s skit', short: 'Three skits. Pick one.', body: 'Shutap drafts three short skits about your business. Open each one to see its hook and its three shots, and pick the one that sounds like you.' },
+  { title: 'Change any line', short: 'Tap “Funnier”, or edit it.', body: 'Every line of the video is on one screen. Tap “Funnier” for three other ways to say a line, or edit it yourself.' },
+  { title: 'Film it, shot by shot', short: 'Three clips, the line on screen.', body: 'Three short clips. The screen shows what to say and what to film for each one, like a teleprompter. Redo any shot you do not like.' },
+  { title: 'Save it and post it', short: 'Save it. Post it anywhere.', body: 'Your phone joins the clips with the words on screen and ends on your logo, name and address. Save the video and post it on TikTok, Instagram or anywhere else. Shutap does not post for you.' },
 ]
 
 /** AI video tools against Shutap, row by row. */
@@ -120,6 +120,11 @@ export const SB_COUNT_ON: { title: string; body: string }[] = [
   { title: 'Nothing made up about you', body: 'A price, a discount or the word “free” appears only if you typed it. Shutap does not make up hours, awards, products or staff.' },
   { title: 'A person you can write to', body: 'Shutap is made in Menlo Park, California. Founder: Candy Fan. Write to hello@shutap.com.' },
 ]
+
+/** What the owner gets, as short labels (the full lines are SB_GET, a tap away). */
+export const SB_GET_SHORT: string[] = ['7, 15 or 30 seconds', 'Words on screen, 5 looks', 'Your own voice', 'End card with your logo', 'A code word, if you want', `Kept ${KEEP_DAYS} days`, `Weekly tracker, ${WEEK_GOAL} a week`, 'No Shutap mark']
+export const SB_REAL_SHORT = 'AI video tools make the face, the voice and the place. With Shutap, all three are really yours.'
+export const SB_VIEWS_SHORT = 'No tool can promise views, and Shutap does not. This is what TikTok and Instagram say they look at.'
 
 export const SB_ABOUT: string[] = [
   'Shutap for small business is for owners with a phone and no creative team: coffee shops, restaurants, salons, barber shops, car shops, gyms, stores and any other small business with something happening at the counter.',
