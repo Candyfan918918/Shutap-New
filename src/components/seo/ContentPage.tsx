@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { LaunchBadges } from "@/components/site/LaunchBadges";
 import { Link } from "@tanstack/react-router";
 import '@/pages/realtors/realtors.css'
 import { Words } from '@/components/motion'
@@ -285,7 +284,9 @@ export function ContentPage({
             SHUTAP. Say it funnier.
           </Link>
         </p>
-        <LaunchBadges />
+        <p style={{ margin: '10px 0 0', fontFamily: 'Sora,sans-serif', fontSize: 12, color: '#6b5f66' }}>
+          © {new Date().getFullYear()} Shutap. All rights reserved.
+        </p>
       </article>
     </main>
   );

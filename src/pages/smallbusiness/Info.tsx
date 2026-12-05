@@ -140,6 +140,7 @@ export function SmallBusinessInfo({ onStart }: { onStart: () => void }) {
         </details>
         <button type="button" className="sbi-btn" onClick={() => start('faq')}>Make my first video</button>
         <p className="sbi-src">Humor is attention. · 18+ · Your videos stay yours. · <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link></p>
+        <p className="sbi-src">© {new Date().getFullYear()} Shutap. All rights reserved.</p>
       </section>
     </div>
   )

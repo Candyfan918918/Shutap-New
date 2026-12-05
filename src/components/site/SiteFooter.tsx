@@ -1,5 +1,4 @@
 // Shared footer for info/legal pages. Link order matches DocLayout's doc-nav.
-import { LaunchBadges } from './LaunchBadges'
 
 const INFO_LINKS: { href: string; label: string }[] = [
   { href: '/terms', label: 'terms' },
@@ -71,7 +70,9 @@ export function SiteFooter() {
           >
             SHUTAP. Say it funnier. · 18+ · not therapy or advice.
           </div>
-          <LaunchBadges align="flex-end" />
+          <div style={{ fontFamily: 'Sora,sans-serif', fontSize: 12, color: '#443c42' }}>
+            © {new Date().getFullYear()} Shutap. All rights reserved.
+          </div>
         </div>
       </div>
       <style>{`

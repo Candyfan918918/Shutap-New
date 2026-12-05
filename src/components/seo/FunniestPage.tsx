@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { LaunchBadges } from "@/components/site/LaunchBadges";
 import { Words } from '@/components/motion'
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs'
 import { TryItBox } from '@/components/seo/TryItBox'
@@ -307,7 +306,9 @@ export function FunniestPage({
             SHUTAP. Say it funnier.
           </Link>
         </p>
-        <LaunchBadges />
+        <p style={{ margin: '10px 0 0', fontFamily: 'Sora,sans-serif', fontSize: 12, color: '#6b5f66' }}>
+          © {new Date().getFullYear()} Shutap. All rights reserved.
+        </p>
       </article>
     </main>
   )
