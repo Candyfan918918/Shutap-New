@@ -10,7 +10,9 @@ import { getFlags } from '@/lib/flags.functions'
 import { readFlags } from '@/lib/flags'
 import { breadcrumbScript } from '@/lib/seo/breadcrumbs'
 import { SITE_URL } from '@/lib/site'
-import { SB_DESCRIPTION, SB_FAQ, SB_PATH, SB_TITLE } from '@/lib/shops/page-copy'
+import { SB_BENEFITS, SB_DESCRIPTION, SB_FAQ, SB_PATH, SB_TITLE } from '@/lib/shops/page-copy'
+import { SHOP_VIDEO_CAPS } from '@/lib/entitlements'
+import { PLANS } from '@/lib/pricing'
 import { SmallBusinessPage } from '@/pages/smallbusiness/Page'
 
 export const Route = createFileRoute('/smallbusiness')({
@@ -33,6 +35,7 @@ export const Route = createFileRoute('/smallbusiness')({
       links: [{ rel: 'canonical', href: `${SITE_URL}${SB_PATH}` }],
       scripts: [
         { type: 'application/ld+json', children: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SB_FAQ.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) }) },
+        { type: 'application/ld+json', children: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Shutap for small business', url: `${SITE_URL}${SB_PATH}`, applicationCategory: 'MultimediaApplication', operatingSystem: 'iOS, Android (web browser)', description: SB_DESCRIPTION, featureList: SB_BENEFITS.map((b) => b.title), offers: [{ '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD', description: `First ${SHOP_VIDEO_CAPS.free} videos` }, { '@type': 'Offer', name: 'Basic', price: PLANS.basic.amount.toFixed(2), priceCurrency: 'USD', description: `${SHOP_VIDEO_CAPS.basic} new video every day, one business, per month` }] }) },
         breadcrumbScript([{ name: 'Small business', path: SB_PATH }]),
       ],
     }

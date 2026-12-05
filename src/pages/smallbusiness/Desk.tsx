@@ -6,7 +6,7 @@
 import { useEffect, useRef } from 'react'
 import QRCode from 'qrcode'
 import { trackEvent } from '@/lib/tracking'
-import { SB_COUNT_ON, SB_REAL_INTRO, SB_REAL_NOTE, SB_REAL_SOURCES, SB_REAL_STATS, SB_SCREENS, SB_VERSUS } from '@/lib/shops/page-copy'
+import { SB_COUNT_ON, SB_HEADS, SB_POINTS, SB_REAL_INTRO, SB_REAL_NOTE, SB_REAL_SOURCES, SB_REAL_STATS, SB_SCREENS, SB_VERSUS } from '@/lib/shops/page-copy'
 import { SB_DEMO_SCREENS } from '@/pages/home/sb/demoScreens'
 import { DemoWalk } from './DemoWalk'
 import { Benefits } from './Benefits'
@@ -39,11 +39,9 @@ export function DeskGate({ admin, onContinue, name = '', city = '', early = fals
           <div className="sbd-hero-txt">
             <p className="sbd-eye">SHUTAP FOR SMALL BUSINESS</p>
             {early ? <p className="sbd-h1">The <b>creative team</b> your small business doesn’t have.</p> : <h1 className="sbd-h1">The <b>creative team</b> your small business doesn’t have.</h1>}
-            <p className="sbd-lead">Say one thing that happened at work today. Shutap drafts three funny skits about your own business, shows you what to say and film for each shot, and joins your clips into one finished video.</p>
+            <p className="sbd-lead">Make funny videos for your business on your phone. Say one thing that happened at work today: Shutap drafts three funny skits about it, shows you what to say and film for each shot, and joins your clips into one finished video.</p>
             <ul className="sbd-ticks">
-              <li><span><Tick /></span>You or your team on camera. No AI actors.</li>
-              <li><span><Tick /></span>Three skits about your own business, every day.</li>
-              <li><span><Tick /></span>One vertical video, ready for TikTok and Instagram.</li>
+              {SB_POINTS.map((x) => <li key={x}><span><Tick /></span>{x}</li>)}
             </ul>
             <div className="sbd-go">
               <PhoneCode size={124} name={name} city={city} />
@@ -60,7 +58,7 @@ export function DeskGate({ admin, onContinue, name = '', city = '', early = fals
           </div>
         </div>
         <nav className="sbd-wrap sbd-jump" aria-label="On this page">
-          <a href={early ? '#benefits-early' : '#benefits-desk'}>What it does</a><a href="#screens">How it works</a><a href="#real">Real, not AI-made</a><a href="#count">What you can count on</a><a href="#views">More views</a><a href="#faq">Questions</a><a href="#about">About</a>
+          <a href={early ? '#benefits-early' : '#benefits-desk'}>What it does</a><a href="#screens">How it works</a><a href="#authentic">Real, not AI-made</a><a href="#count">What you can count on</a><a href="#views">More views</a><a href="#faq">Questions</a><a href="#about">About</a>
         </nav>
       </section>
 
@@ -69,7 +67,7 @@ export function DeskGate({ admin, onContinue, name = '', city = '', early = fals
       <section id="screens" className="sbd-sec">
         <div className="sbd-wrap">
           <p className="sbd-eye">HOW IT WORKS</p>
-          <h2 className="sbd-h2">Six screens, from your day to a finished video</h2>
+          <h2 className="sbd-h2">{SB_HEADS.screens}</h2>
           <p className="sbd-sub">Everything happens in your phone’s browser. There is no app to download and nothing to edit.</p>
           <ol className="sbd-shots">
             {SB_SCREENS.map((x, i) => (
@@ -82,10 +80,10 @@ export function DeskGate({ admin, onContinue, name = '', city = '', early = fals
         </div>
       </section>
 
-      <section id="real" className="sbd-sec alt">
+      <section id="authentic" className="sbd-sec alt">
         <div className="sbd-wrap">
           <p className="sbd-eye">REAL, NOT AI-MADE</p>
-          <h2 className="sbd-h2">Your customers see you, not an AI actor</h2>
+          <h2 className="sbd-h2">{SB_HEADS.versus}</h2>
           <p className="sbd-sub">{SB_REAL_INTRO}</p>
           <div className="sbd-vs" role="table" aria-label="AI video tools compared with Shutap for small business">
             <div className="row head" role="row"><span role="columnheader" /><span role="columnheader">AI video tools</span><span role="columnheader" className="us">Shutap for small business</span></div>
@@ -101,7 +99,7 @@ export function DeskGate({ admin, onContinue, name = '', city = '', early = fals
       <section id="count" className="sbd-sec">
         <div className="sbd-wrap">
           <p className="sbd-eye">WHAT YOU CAN COUNT ON</p>
-          <h2 className="sbd-h2">Plain terms, before you film anything</h2>
+          <h2 className="sbd-h2">{SB_HEADS.count}</h2>
           <div className="sbd-count">
             {SB_COUNT_ON.map((x) => <article key={x.title}><span><Tick /></span><h3>{x.title}</h3><p>{x.body}</p></article>)}
           </div>
