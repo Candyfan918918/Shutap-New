@@ -121,6 +121,23 @@ export const SB_COUNT_ON: { title: string; body: string }[] = [
   { title: 'A person you can write to', body: 'Shutap is made in Menlo Park, California. Founder: Candy Fan. Write to hello@shutap.com.' },
 ]
 
+/** What it does for an owner, in the words owners use for it (Candy, Dec 4
+ *  2026). Each line is something the product does today; none promises a
+ *  result. `icon` names a drawing in Benefits.tsx. */
+export const SB_BENEFITS_HEAD = 'What Shutap does for your business videos'
+export const SB_BENEFITS: { icon: string; title: string; line: string }[] = [
+  { icon: 'story', title: 'Scripted from your real stories', line: 'Every skit starts from something that really happened at your business.' },
+  { icon: 'tone', title: 'A funny script in your own tone', line: 'Dry, warm, sassy or big and goofy. Change any line.' },
+  { icon: 'prompt', title: 'A prompt to guide you while you shoot', line: 'Each shot shows what to say and what to film.' },
+  { icon: 'team', title: 'You and your team, with AI guidance', line: 'AI helps with the script and the shots. The people are real.' },
+  { icon: 'daily', title: 'Three new skits every day', line: 'From your day, the calendar and what you are known for.' },
+  { icon: 'edit', title: 'No editing', line: 'Your phone joins the clips and puts the words on screen.' },
+  { icon: 'card', title: 'Ends on your logo and address', line: 'With a code word customers can say at the counter.' },
+  { icon: 'short', title: 'Short, with the joke on the last line', line: '7, 15 or 30 seconds, upright for TikTok and Instagram.' },
+  { icon: 'lock', title: 'Private, and yours', line: 'No Shutap mark. Never used to train AI.' },
+  { icon: 'free', title: 'Free to start', line: `Your first ${SHOP_VIDEO_CAPS.free} videos, with no card.` },
+]
+
 /** What the owner gets, as short labels (the full lines are SB_GET, a tap away). */
 export const SB_GET_SHORT: string[] = ['7, 15 or 30 seconds', 'Words on screen, 5 looks', 'Your own voice', 'End card with your logo', 'A code word, if you want', `Kept ${KEEP_DAYS} days`, `Weekly tracker, ${WEEK_GOAL} a week`, 'No Shutap mark']
 export const SB_REAL_SHORT = 'AI video tools make the face, the voice and the place. With Shutap, all three are really yours.'

@@ -2,11 +2,15 @@
 // The flow needs the browser (camera, storage), so it mounts after the page
 // loads; until then, and for search engines, the same first screen is
 // rendered (headline, demo and button), so an owner on a slow phone never
-// sees one screen turn into another.
+// sees one screen turn into another. A computer and a phone get different
+// first screens, and both are in the page from the start: CSS shows the one
+// that fits (the same test the flow uses), so a computer never flashes the
+// phone screen before its own.
 import { useEffect, useState } from 'react'
 import { SmallBusinessFlow } from './Flow'
 import { SmallBusinessInfo } from './Info'
 import { DemoWalk } from './DemoWalk'
+import { DeskGate } from './Desk'
 import './smallbusiness.css'
 
 export function SmallBusinessPage() {
@@ -19,7 +23,9 @@ export function SmallBusinessPage() {
   return (
     <>
       {mounted ? <SmallBusinessFlow onStep={setAt} /> : (
-        <div className="sb">
+        <>
+        <DeskGate early admin={false} onContinue={() => {}} />
+        <div className="sb sb-pre-phone">
           <div className="sb-phone">
             <div className="sb-top" />
             {/* the same first screen the flow shows, so nothing changes when it takes over */}
@@ -32,8 +38,9 @@ export function SmallBusinessPage() {
             </div>
           </div>
         </div>
+        </>
       )}
-      {(at === 'welcome' || at === 'desk') && <SmallBusinessInfo onStart={toTop} desk={at === 'desk'} />}
+      {(at === 'welcome' || at === 'desk') && <SmallBusinessInfo onStart={toTop} />}
     </>
   )
 }

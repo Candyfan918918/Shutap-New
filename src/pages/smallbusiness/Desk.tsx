@@ -9,6 +9,7 @@ import { trackEvent } from '@/lib/tracking'
 import { SB_COUNT_ON, SB_REAL_INTRO, SB_REAL_NOTE, SB_REAL_SOURCES, SB_REAL_STATS, SB_SCREENS, SB_VERSUS } from '@/lib/shops/page-copy'
 import { SB_DEMO_SCREENS } from '@/pages/home/sb/demoScreens'
 import { DemoWalk } from './DemoWalk'
+import { Benefits } from './Benefits'
 
 const PHONE_URL = 'https://shutap.com/smallbusiness?utm_source=desktop&utm_medium=qr'
 
@@ -26,18 +27,18 @@ function PhoneCode({ size, name, city }: { size: number; name: string; city: str
   return <canvas ref={ref} width={size} height={size} aria-label="Code to open shutap.com/smallbusiness on your phone" />
 }
 
-export function DeskGate({ admin, onContinue, name = '', city = '' }: { admin: boolean; onContinue: () => void; name?: string; city?: string }) {
+export function DeskGate({ admin, onContinue, name = '', city = '', early = false }: { admin: boolean; onContinue: () => void; name?: string; city?: string; /** the copy shown while the page loads: not counted as a view, and its headline is not a second h1 */ early?: boolean }) {
   const root = useRef<HTMLDivElement>(null)
-  useEffect(() => { void trackEvent('sb_desk_view', { product: 'smallbusiness' }) }, [])
+  useEffect(() => { if (!early) void trackEvent('sb_desk_view', { product: 'smallbusiness' }) }, [early])
   // the screens drawn in the step-by-step section play their clips, muted
   useEffect(() => { root.current?.querySelectorAll<HTMLVideoElement>('.sbd-shot video').forEach((v) => { v.muted = true; v.loop = true; void v.play().catch(() => {}) }) }, [])
   return (
-    <div className="sb sbd" data-ph-private ref={root}>
+    <div className={early ? 'sb sbd sb-pre-desk' : 'sb sbd'} data-ph-private ref={root}>
       <section className="sbd-hero">
         <div className="sbd-wrap sbd-hero-in">
           <div className="sbd-hero-txt">
             <p className="sbd-eye">SHUTAP FOR SMALL BUSINESS</p>
-            <h1 className="sbd-h1">The <b>creative team</b> your small business doesn’t have.</h1>
+            {early ? <p className="sbd-h1">The <b>creative team</b> your small business doesn’t have.</p> : <h1 className="sbd-h1">The <b>creative team</b> your small business doesn’t have.</h1>}
             <p className="sbd-lead">Say one thing that happened at work today. Shutap drafts three funny skits about your own business, shows you what to say and film for each shot, and joins your clips into one finished video.</p>
             <ul className="sbd-ticks">
               <li><span><Tick /></span>You or your team on camera. No AI actors.</li>
@@ -59,9 +60,11 @@ export function DeskGate({ admin, onContinue, name = '', city = '' }: { admin: b
           </div>
         </div>
         <nav className="sbd-wrap sbd-jump" aria-label="On this page">
-          <a href="#screens">How it works</a><a href="#real">Real, not AI-made</a><a href="#count">What you can count on</a><a href="#views">More views</a><a href="#faq">Questions</a><a href="#about">About</a>
+          <a href={early ? '#benefits-early' : '#benefits-desk'}>What it does</a><a href="#screens">How it works</a><a href="#real">Real, not AI-made</a><a href="#count">What you can count on</a><a href="#views">More views</a><a href="#faq">Questions</a><a href="#about">About</a>
         </nav>
       </section>
+
+      <div className="sbd-wrap sbd-ben"><Benefits id={early ? 'benefits-early' : 'benefits-desk'} /></div>
 
       <section id="screens" className="sbd-sec">
         <div className="sbd-wrap">
