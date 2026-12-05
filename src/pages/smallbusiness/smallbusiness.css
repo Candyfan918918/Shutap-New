@@ -394,3 +394,9 @@ textarea.sb-input { font-size: 20px; line-height: 1.4; border-radius: 24px; padd
 .sbd-ben .sbb h3 { font-size: 17.5px; margin-bottom: 6px; }
 .sbd-ben .sbb p { font-size: 15px; line-height: 1.5; }
 @media (max-width: 1100px) { .sbd-ben .sbb ul { grid-template-columns: repeat(3, 1fr); } }
+
+/* Homepage blocks moved here (Dec 4): the finished video up close, the three owner problems, without/with */
+.sbi .sbi-x { background: none; min-height: 0; overflow: visible; margin-top: 22px; font-family: 'Sora', system-ui, sans-serif; }
+.sbi .sbi-x + .sbi-chips { margin-top: 26px; }
+.sbi .sbi-x .x-anat { margin-top: 0; }
+.sbi .sbi-x .x-types { margin-top: 0; }
