@@ -21,7 +21,7 @@ const HOME_URL = `${SITE_URL}/`
 // on), the homepage leads with it, and so do its title and description.
 const SB_TITLE = "Shutap for small business · Funny videos about your business, filmed on your phone"
 const SB_DESCRIPTION =
-  "The creative team your small business doesn’t have. Tell Shutap one thing that happened today, pick one of three funny skits about your business, and film it shot by shot on your phone. First 3 videos free."
+  "Make funny videos for your small business from your real stories. Pick a skit, film it on your phone with a prompt to guide you. You on camera, no AI actors. First 3 videos free."
 
 export const Route = createFileRoute('/')({
   headers: () => ({

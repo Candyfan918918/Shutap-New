@@ -65,7 +65,7 @@ export const Route = createFileRoute("/faq")({
 /** Shutap for small business (Nov 21 2026): its questions are added only for
  *  someone who can open it (launched, or an admin while it is hidden). The
  *  full list is on /smallbusiness. */
-const SB_ASKED = ["What is Shutap for small business?", "How much does it cost?", "How do I get more views on my business videos?", "Does Shutap post the video for me?", "Who can see my videos, and how long are they kept?"];
+const SB_ASKED = ["What is Shutap for small business?", "Is my video made by AI?", "How is Shutap different from AI video tools?", "How do I make funny videos for my business?", "Is there an AI video script?", "How much does it cost?", "How do I get more views on my business videos?", "Does Shutap post the video for me?", "Who can see my videos, and how long are they kept?"];
 const SB_QA = SB_FAQ.filter((x) => SB_ASKED.includes(x.q)).map((x) => ({ heading: `Small business: ${x.q}`, body: x.a }));
 
 function FaqPage() {
