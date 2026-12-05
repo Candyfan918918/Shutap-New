@@ -1,13 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { SB_ABOUT, SB_DESCRIPTION, SB_FAQ, SB_GET, SB_REAL, SB_REAL_INTRO, SB_REAL_LINE, SB_REAL_NOTE, SB_REAL_SOURCES, SB_REAL_STATS, SB_SCREENS, SB_VERSUS, SB_COUNT_ON, SB_SOURCES, SB_STEPS, SB_TITLE, SB_VIEWS, SB_VIEWS_INTRO } from './page-copy'
+import { SB_ABOUT, SB_DESCRIPTION, SB_FAQ, SB_GET, SB_REAL, SB_REAL_INTRO, SB_REAL_LINE, SB_REAL_NOTE, SB_REAL_SOURCES, SB_REAL_STATS, SB_SCREENS, SB_VERSUS, SB_COUNT_ON, SB_HEADS, SB_SOURCES, SB_STEPS, SB_TITLE, SB_VIEWS, SB_VIEWS_INTRO } from './page-copy'
 
-const all = [SB_TITLE, SB_DESCRIPTION, SB_VIEWS_INTRO, ...SB_ABOUT, ...SB_GET, ...SB_STEPS.flatMap((s) => [s.title, s.body]), ...SB_VIEWS.flatMap((v) => [v.title, v.says, v.so]), ...SB_FAQ.flatMap((x) => [x.q, x.a]), SB_REAL_LINE, SB_REAL_INTRO, SB_REAL_NOTE, ...SB_REAL.flatMap((v) => [v.title, v.says, v.so]), ...SB_SCREENS.flatMap((v) => [v.title, v.body]), ...SB_VERSUS.flatMap((v) => [v.what, v.ai, v.us]), ...SB_REAL_STATS.flatMap((v) => [v.what, v.from]), ...SB_COUNT_ON.flatMap((v) => [v.title, v.body])].join('\n')
+const all = [SB_TITLE, SB_DESCRIPTION, SB_VIEWS_INTRO, ...SB_ABOUT, ...SB_GET, ...SB_STEPS.flatMap((s) => [s.title, s.body]), ...SB_VIEWS.flatMap((v) => [v.title, v.says, v.so]), ...SB_FAQ.flatMap((x) => [x.q, x.a]), SB_REAL_LINE, SB_REAL_INTRO, SB_REAL_NOTE, ...SB_REAL.flatMap((v) => [v.title, v.says, v.so]), ...SB_SCREENS.flatMap((v) => [v.title, v.body]), ...SB_VERSUS.flatMap((v) => [v.what, v.ai, v.us]), ...SB_REAL_STATS.flatMap((v) => [v.what, v.from]), ...SB_COUNT_ON.flatMap((v) => [v.title, v.body]), ...Object.values(SB_HEADS)].join('\n')
 
 test('no word the site never uses', () => {
   for (const w of ['generator', 'joke card', 'anonymous', 'safe space', 'community', 'therapy', 'support', 'positive', 'silver lining', 'reframe', 'resilience', 'mindset', 'the stream', 'writes your', 'writes it for you'])
     assert.ok(!all.toLowerCase().includes(w), `"${w}" is in the small-business page copy`)
-  assert.ok(!/\bshops?\b/i.test(all.replace(/coffee shops|barber shops|car shops/gi, '')), 'owner-facing copy says business, not shop')
+  // Candy, Dec 4 2026: "your shop" is a search phrase owners use, so it may ride beside "business"
+  // ("business or shop", "my shop") and in kinds of shop; it never stands in for "business" alone.
+  assert.ok(!/\bshops?\b/i.test(all.replace(/(coffee|barber|car|repair) shops|business(es)? or shops?|my shop/gi, '')), 'owner-facing copy says business, not shop, outside the allowed search phrases')
 })
 
 test('nothing is promised, and nothing that is not built is mentioned', () => {
@@ -34,4 +36,9 @@ test('filming it yourself is argued from sources, never from a views claim', () 
   for (const w of ['more views', 'more traffic', 'more followers', 'outperform', 'no ai.']) assert.ok(!real.includes(w), `"${w}" is claimed for filmed video`)
   // Shutap drafts with AI, so the page says "No AI actors", never a flat "no AI"
   assert.match(SB_REAL_LINE, /No AI actors/)
+})
+
+test('the page carries the phrases owners search with', () => {
+  const page = [SB_TITLE, SB_DESCRIPTION, ...Object.values(SB_HEADS), ...SB_FAQ.map((x) => x.q)].join('\n').toLowerCase()
+  for (const w of ['funny videos for your', 'more views on your business videos', 'authentic', 'ai video script', 'shop']) assert.ok(page.includes(w), `"${w}" is missing from the title, description, headings and questions`)
 })

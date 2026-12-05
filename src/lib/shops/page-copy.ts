@@ -16,10 +16,22 @@ import { SHOP_VIDEO_CAPS } from '../entitlements'
 import { PLANS, usd } from '../pricing'
 
 export const SB_PATH = '/smallbusiness'
-export const SB_TITLE = 'Funny Videos for Your Small Business, Made on Your Phone | Shutap'
-export const SB_DESCRIPTION = `Want more views on your business videos? Say one thing that happened today, pick one of three funny skits about your own business, and film it on your phone. First ${SHOP_VIDEO_CAPS.free} videos free.`
+export const SB_TITLE = 'Make Funny Videos for Your Small Business or Shop | Shutap'
+export const SB_DESCRIPTION = `Want more views on your business videos? Make funny videos for your business or shop: Shutap drafts the script with AI, you film it yourself and stay authentic. First ${SHOP_VIDEO_CAPS.free} videos free.`
 
 const BASIC = usd(PLANS.basic.amount)
+
+/** The headings on the page. Each says what the section is in the words
+ *  owners search with (Candy, Dec 4 2026: funny videos for your business or
+ *  shop, more views, staying authentic, an AI-drafted script). */
+export const SB_HEADS = {
+  how: 'How to make funny videos for your business',
+  real: 'Stay authentic: you film it yourself',
+  get: 'One finished video for your business, ready to post',
+  views: 'How to get more views on your business videos',
+  about: 'The creative team your small business or shop doesn’t have',
+  faq: 'Questions about funny videos for your business',
+}
 
 export const SB_STEPS: { title: string; body: string }[] = [
   { title: 'Say what happened', body: 'Talk or type one sentence about your day at work: a funny customer, a weird order, the thing everyone asked for. Nothing happened? Tap “Surprise me”.' },
@@ -119,8 +131,12 @@ export const SB_FAQ: { q: string; a: string }[] = [
   { q: 'What is Shutap for small business?', a: 'A way to make a short funny video about your own business on your phone. You say one thing that happened today, Shutap drafts three skits about your business, you pick one and change any line, film three short clips, and your phone puts them together into one video with the words on screen.' },
   { q: 'Is my video made by AI?', a: 'No. Shutap uses AI to draft the three skits from what you said happened. The video itself is filmed by you on your phone: your face or your team’s, your voice, your business. There are no AI actors, AI voices or AI footage in it.' },
   { q: 'How is Shutap different from AI video tools?', a: 'AI video tools make the picture and the voice for you. Shutap makes neither. It drafts the skit, shows you what to say and film for each shot, and joins your three clips with the words on screen. What people see is really you and really your business.' },
+  { q: 'How do I make funny videos for my business?', a: 'Open shutap.com/smallbusiness on your phone. Confirm your business, say one thing that happened today, pick one of three skits, change any line, and film three short clips with the line to say on screen. Your phone joins them into one video.' },
+  { q: 'Does it work for my shop?', a: 'Yes. Coffee shops, barber shops, boutiques, bakeries, repair shops, salons, restaurants, gyms and any other small business or shop with something happening at the counter.' },
+  { q: 'Is there an AI video script?', a: 'Yes. Shutap uses AI to draft three short scripts from what you said happened, each with a hook and three shots. You pick one, change any line, and film it yourself. The AI helps with the script; the video is not AI-made.' },
+  { q: 'How do I stay authentic if AI helps?', a: 'The idea comes from your own day, you can change every line, and you or your team are the ones on camera, in your own voice, at your own counter. Nothing in the picture or the sound is made by AI.' },
   { q: 'How much does it cost?', a: `Your first ${SHOP_VIDEO_CAPS.free} videos are free. After that, Basic is ${BASIC} a month for ${SHOP_VIDEO_CAPS.basic} new video every day for one business. An unused day does not carry over. Cancel anytime.` },
-  { q: 'Will it get me more views?', a: 'Nobody can promise that, and we do not. What TikTok and Instagram say they look at is whether people watch to the end and share. A short skit with the turn on the last line is built for both. See “How a small business gets more views on its videos” on this page for what the platforms say, with their own pages linked.' },
+  { q: 'How do I get more views on my business videos?', a: 'Nobody can promise that, and we do not. What TikTok and Instagram say they look at is whether people watch to the end and share. A short skit with the turn on the last line is built for both. See “How to get more views on your business videos” on this page for what the platforms say, with their own pages linked.' },
   { q: 'Do I need to be funny?', a: 'No. You say what happened in your own words. Shutap drafts three skits and you pick. On any line you can tap “Funnier” to see three other ways to say it, or edit it yourself.' },
   { q: 'What if nothing funny happened today?', a: 'Tap “Surprise me”. The skits then come from the calendar and from what your business is known for.' },
   { q: 'Do I need to download an app?', a: 'No. It runs in your phone’s browser at shutap.com/smallbusiness. Your phone will ask to use the camera and microphone the first time you film.' },
