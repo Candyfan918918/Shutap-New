@@ -199,15 +199,6 @@ textarea.sb-input { font-size: 20px; line-height: 1.4; border-radius: 24px; padd
 .sbd-count { margin-top: 44px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .sbd-count article { border: 1px solid #f1e4ea; border-radius: 24px; padding: 24px 24px 26px; }
 .sbd-count h3 { margin-top: 16px; }
-/* the information under it, on a computer: wider, on the same grid */
-.sbi.sbi-desk { padding: 0 32px 96px; background: #fdf3f6; }
-.sbi.sbi-desk section { max-width: 1056px; padding-top: 88px; }
-.sbi.sbi-desk h2 { font-size: 40px; max-width: 760px; }
-.sbi.sbi-desk .sbi-lead { max-width: 760px; font-size: 18px; }
-.sbi.sbi-desk .sbi-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
-.sbi.sbi-desk .sbi-list li { background: #fff; }
-.sbi.sbi-desk .sbi-cards { grid-template-columns: 1fr 1fr; gap: 20px; }
-.sbi.sbi-desk .sbi-cards article { background: #fff; border-color: transparent; padding: 26px; }
 @media (max-width: 1000px) { .sbd-hero-in { grid-template-columns: 1fr; gap: 40px; } .sbd-shots, .sbd-stats, .sbd-count { grid-template-columns: 1fr 1fr; } .sbd-vs .row { grid-template-columns: 140px 1fr 1fr; } }
 /* every line of the skit on one screen */
 .sb-lines { overflow-y: auto; -webkit-overflow-scrolling: touch; gap: 12px; padding-bottom: 8px; }
@@ -362,7 +353,44 @@ textarea.sb-input { font-size: 20px; line-height: 1.4; border-radius: 24px; padd
 .sbi-pts .so { color: var(--ink); font-weight: 600; }
 .sbi-allq { margin-top: 0; border-top: 1px solid #f1e4ea; }
 .sbi-allq > summary { min-height: 56px; }
-.sbi.sbi-desk .sbi-chips { grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.sbi.sbi-desk .sbi-chips li { background: #fff; padding: 16px; font-size: 15.5px; }
-.sbi.sbi-desk .sbi-faq { max-width: 820px; }
-.sbi.sbi-desk .sbi-faq details, .sbi.sbi-desk .sbi-allq { border-color: #ecd9e1; }
+
+/* ---- Phone or computer, decided by CSS so nothing jumps while the page loads ----
+ * The test is the one isDesk() uses in Desk.tsx: a fine pointer that can hover,
+ * on a wide screen. Before the flow takes over, both first screens are in the
+ * page and only the fitting one shows; the information under it is one piece
+ * of markup that lays out wider on a computer. */
+.sb-pre-desk { display: none !important; }
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  .sb-pre-desk { display: block !important; }
+  .sb-pre-phone { display: none !important; }
+  .sbi-mob { display: none; }
+  .sbi { padding: 0 32px 96px; background: #fdf3f6; }
+  .sbi section { max-width: 1056px; padding-top: 88px; }
+  .sbi h2 { font-size: 40px; max-width: 760px; }
+  .sbi .sbi-lead { max-width: 760px; font-size: 18px; }
+  .sbi .sbi-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+  .sbi .sbi-list li { background: #fff; }
+  .sbi .sbi-cards { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .sbi .sbi-cards article { background: #fff; border-color: transparent; padding: 26px; }
+  .sbi .sbi-chips { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .sbi .sbi-chips li { background: #fff; padding: 16px; font-size: 15.5px; }
+  .sbi .sbi-faq { max-width: 820px; }
+  .sbi .sbi-faq details, .sbi .sbi-allq { border-color: #ecd9e1; }
+}
+
+/* ---- What it does for you: ten benefits, a drawing and two short lines each ---- */
+.sbb { --ink: #1d1a22; --muted: #5e5866; --rose: #c2185b; font-family: 'Inter', system-ui, sans-serif; color: var(--ink); }
+.sbb-eye { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--rose); }
+.sbb h2 { margin: 0 0 20px; font: 700 clamp(26px, 5vw, 36px)/1.14 'Sora', system-ui, sans-serif; letter-spacing: -.02em; }
+.sbb ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sbb li { display: flex; align-items: flex-start; gap: 14px; background: #fdf3f6; border-radius: 20px; padding: 14px 16px; }
+.sbb li > span { width: 42px; height: 42px; border-radius: 14px; background: #fff; color: var(--rose); display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(142, 16, 67, .08); }
+.sbb h3 { margin: 1px 0 3px; font: 700 16.5px/1.25 'Sora', system-ui, sans-serif; }
+.sbb p { margin: 0; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
+.sbd-ben { padding-top: 80px; }
+.sbd-ben .sbb h2 { font-size: 40px; max-width: 760px; margin-bottom: 36px; }
+.sbd-ben .sbb ul { grid-template-columns: repeat(5, 1fr); gap: 18px; }
+.sbd-ben .sbb li { flex-direction: column; gap: 16px; padding: 22px 20px 24px; border-radius: 24px; }
+.sbd-ben .sbb h3 { font-size: 17.5px; margin-bottom: 6px; }
+.sbd-ben .sbb p { font-size: 15px; line-height: 1.5; }
+@media (max-width: 1100px) { .sbd-ben .sbb ul { grid-template-columns: repeat(3, 1fr); } }

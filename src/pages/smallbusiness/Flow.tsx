@@ -131,12 +131,12 @@ export function SkitWait() {
 
 export function SmallBusinessFlow({ onStep }: { /** told which screen is showing ('desk' for the computer screen), so the page can show its information only under the first one */ onStep?: (at: string) => void } = {}) {
   // a computer gets the send-to-your-phone screen (admins may carry on)
-  const [desk, setDesk] = useState<'unknown' | 'desk' | 'phone'>('unknown')
+  // The flow only ever mounts in the browser, so it can tell on its first paint:
+  // no phone screen flashing up before the computer page.
+  const [desk, setDesk] = useState<'unknown' | 'desk' | 'phone'>(() => (isDesk() ? 'desk' : 'phone'))
   const [admin, setAdmin] = useState(false)
   useEffect(() => {
-    const d = isDesk()
-    setDesk(d ? 'desk' : 'phone')
-    if (d) void amIAdmin().then((a) => setAdmin(Boolean(a))).catch(() => {})
+    if (isDesk()) void amIAdmin().then((a) => setAdmin(Boolean(a))).catch(() => {})
   }, [])
   const { userId, ready } = useCurrentAlias()
   const [d, setD] = useState<Draft>(EMPTY)

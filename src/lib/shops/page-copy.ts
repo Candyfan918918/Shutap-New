@@ -17,7 +17,7 @@ import { PLANS, usd } from '../pricing'
 
 export const SB_PATH = '/smallbusiness'
 export const SB_TITLE = 'Make Funny Videos for Your Small Business or Shop | Shutap'
-export const SB_DESCRIPTION = `Want more views on your business videos? Make funny videos for your business or shop: Shutap drafts the script with AI, you film it yourself and stay authentic. First ${SHOP_VIDEO_CAPS.free} videos free.`
+export const SB_DESCRIPTION = `Want more views on your business videos? Make funny videos for your business or shop: a script from your real stories, a prompt while you shoot, no AI actors. First ${SHOP_VIDEO_CAPS.free} videos free.`
 
 const BASIC = usd(PLANS.basic.amount)
 
@@ -31,6 +31,10 @@ export const SB_HEADS = {
   views: 'How to get more views on your business videos',
   about: 'The creative team your small business or shop doesn’t have',
   faq: 'Questions about funny videos for your business',
+  // a computer's own sections
+  screens: 'How to make funny videos for your business, in six screens',
+  versus: 'Stay authentic: your customers see you, not an AI actor',
+  count: 'Plain terms, before you film anything',
 }
 
 export const SB_STEPS: { title: string; body: string }[] = [
@@ -121,15 +125,35 @@ export const SB_COUNT_ON: { title: string; body: string }[] = [
   { title: 'A person you can write to', body: 'Shutap is made in Menlo Park, California. Founder: Candy Fan. Write to hello@shutap.com.' },
 ]
 
+/** What it does for an owner, in the words owners use for it (Candy, Dec 4
+ *  2026). Each line is something the product does today; none promises a
+ *  result. `icon` names a drawing in Benefits.tsx. */
+export const SB_BENEFITS_HEAD = 'What Shutap does for your business videos'
+export const SB_BENEFITS: { icon: string; title: string; line: string }[] = [
+  { icon: 'story', title: 'Scripted from your real stories', line: 'Every skit starts from something that really happened at your business.' },
+  { icon: 'tone', title: 'A funny script in your own tone', line: 'Dry, warm, sassy or big and goofy. Change any line.' },
+  { icon: 'prompt', title: 'A prompt to guide you while you shoot', line: 'Each shot shows what to say and what to film.' },
+  { icon: 'team', title: 'You and your team, with AI guidance', line: 'AI helps with the script and the shots. The people on camera are real.' },
+  { icon: 'daily', title: 'Three new skits every day', line: 'From your day, the calendar and what you are known for.' },
+  { icon: 'edit', title: 'No editing', line: 'Your phone joins the clips and puts the words on screen.' },
+  { icon: 'card', title: 'Ends on your logo and address', line: 'With a code word customers can say at the counter.' },
+  { icon: 'short', title: 'Short, with the joke on the last line', line: '7, 15 or 30 seconds, vertical for TikTok and Instagram.' },
+  { icon: 'lock', title: 'Private, and yours', line: 'No Shutap mark. Never used to train AI.' },
+  { icon: 'free', title: 'Free to start', line: `Your first ${SHOP_VIDEO_CAPS.free} videos, with no card.` },
+]
+
+/** The three points beside the introduction on a computer. */
+export const SB_POINTS: string[] = ['A funny script from your real stories, in your own tone.', 'A prompt on screen to guide you while you shoot.', 'You or your team on camera. No AI actors.']
+
 /** What the owner gets, as short labels (the full lines are SB_GET, a tap away). */
 export const SB_GET_SHORT: string[] = ['7, 15 or 30 seconds', 'Words on screen, 5 looks', 'Your own voice', 'End card with your logo', 'A code word, if you want', `Kept ${KEEP_DAYS} days`, `Weekly tracker, ${WEEK_GOAL} a week`, 'No Shutap mark']
 export const SB_REAL_SHORT = 'AI video tools make the face, the voice and the place. With Shutap, all three are really yours.'
 export const SB_VIEWS_SHORT = 'No tool can promise views, and Shutap does not. This is what TikTok and Instagram say they look at.'
 
 export const SB_ABOUT: string[] = [
-  'Shutap for small business is for owners with a phone and no creative team: coffee shops, restaurants, salons, barber shops, car shops, gyms, stores and any other small business with something happening at the counter.',
-  'It is funny only. You pick the kind of funny: dry, warm, sassy or big and goofy. Shutap drafts the skits; you choose one, change what you like and film it. The joke is about the situation, never about a person, and Shutap never makes up a price, an offer or a fact about your business.',
-  'It is made by the Shutap Humor Amplifier Lab. Founder: Candy Fan, Menlo Park, California. Questions: hello@shutap.com. Shutap is for adults 18 and over and is entertainment.',
+  'Shutap for small business helps owners with a phone and no creative team make funny videos about their own business: coffee shops, restaurants, salons, barber shops, car shops, gyms, stores and any other small business with something happening at the counter.',
+  'It is funny only, in your own tone: dry, warm, sassy or big and goofy. Shutap drafts the skits from your real stories; you choose one, change what you like and film it with a prompt on screen. The joke is about the situation, never about a person, and Shutap never makes up a price, an offer or a fact about your business.',
+  'Shutap is made in Menlo Park, California. Founder: Candy Fan. Questions: hello@shutap.com. It is for adults 18 and over and is entertainment.',
 ]
 
 export const SB_FAQ: { q: string; a: string }[] = [
