@@ -170,12 +170,12 @@ textarea.sb-input { font-size: 20px; line-height: 1.4; border-radius: 24px; padd
 .sbd-h2 { margin: 0 0 16px; max-width: 760px; font: 700 40px/1.1 var(--sora); letter-spacing: -.025em; color: var(--ink); }
 .sbd-sub { margin: 0; max-width: 720px; font-size: 18px; line-height: 1.6; color: #4b4552; }
 .sbd-shots { list-style: none; margin: 52px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px 40px; }
-.sbd-shots li { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.sbd-shots > li { display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .sbd .sbd-shot.shp-home { background: none; min-height: 0; overflow: visible; }
 .sbd .sbd-shot .x-sbrow { display: block; margin: 0; padding: 0; overflow: visible; }
 .sbd .sbd-shot .x-dev { width: 236px; padding: 8px; border-radius: 38px; margin: 0; box-shadow: 0 30px 54px -32px rgba(142, 28, 76, .55); }
-.sbd .sbd-shot .x-lp { width: 220px; height: 476px; border-radius: 31px; }
-.sbd .sbd-shot .x-lp-in { transform: scale(.5641); }
+.sbd .sbd-shot .x-dev .x-lp.x-lp { width: 220px; height: 476px; border-radius: 31px; }
+.sbd .sbd-shot .x-dev .x-lp .x-lp-in.x-lp-in { transform: scale(.5641); }
 .sbd-shot-txt { display: flex; gap: 14px; align-self: stretch; }
 .sbd-shot-txt > b { width: 32px; height: 32px; border-radius: 999px; background: var(--rose); color: #fff; display: grid; place-items: center; font: 700 15px var(--inter); flex-shrink: 0; }
 .sbd-shot-txt h3, .sbd-count h3 { margin: 4px 0 6px; font: 700 19px/1.25 var(--sora); color: var(--ink); }
@@ -299,8 +299,8 @@ textarea.sb-input { font-size: 20px; line-height: 1.4; border-radius: 24px; padd
 .sb-find input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 19px 0; font: 400 18px var(--inter); color: var(--ink); }
 @font-face { font-family: 'Anton'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/sb/anton-latin-400-normal.woff2') format('woff2'); }
 .sb .sb-walk .x-dev { width: 236px; padding: 8px; border-radius: 38px; }
-.sb .sb-walk .x-lp { width: 220px; height: 476px; border-radius: 31px; }
-.sb .sb-walk .x-lp-in { transform: scale(.5641); }
+.sb .sb-walk .x-dev .x-lp.x-lp { width: 220px; height: 476px; border-radius: 31px; }
+.sb .sb-walk .x-dev .x-lp .x-lp-in.x-lp-in { transform: scale(.5641); }
 /* The demo screens are drawn with looping animations that start empty (lines
  * fade in, text types itself). Shown for one second each, or as a still beside
  * an instruction, a screen can be caught blank, so here every loop is held at
@@ -312,12 +312,12 @@ textarea.sb-input { font-size: 20px; line-height: 1.4; border-radius: 24px; padd
 .sbi-hint { margin: -8px 0 16px !important; font-size: 14.5px !important; }
 .sbi-reel { list-style: none; margin: 0 -24px; padding: 4px 24px 18px; display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .sbi-reel::-webkit-scrollbar { display: none; }
-.sbi-reel li { flex: 0 0 auto; width: 212px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: flex-start; }
+.sbi-reel > li { flex: 0 0 auto; width: 212px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: flex-start; }
 .sbi .sbi-shot.shp-home { background: none; min-height: 0; overflow: visible; width: 212px; height: 442px; }
 .sbi .sbi-shot .x-sbrow { display: block; margin: 0; padding: 0; overflow: visible; transform: scale(.898); transform-origin: 0 0; }
 .sbi .sbi-shot .x-dev { width: 236px; padding: 8px; border-radius: 38px; margin: 0; box-shadow: 0 22px 40px -26px rgba(142, 28, 76, .55); }
-.sbi .sbi-shot .x-lp { width: 220px; height: 476px; border-radius: 31px; }
-.sbi .sbi-shot .x-lp-in { transform: scale(.5641); }
+.sbi .sbi-shot .x-dev .x-lp.x-lp { width: 220px; height: 476px; border-radius: 31px; }
+.sbi .sbi-shot .x-dev .x-lp .x-lp-in.x-lp-in { transform: scale(.5641); }
 .sbi .sbi-shot *, .sbi .sbi-shot *::before, .sbi .sbi-shot *::after { animation-play-state: paused !important; animation-delay: -6s !important; }
 .sbi-reel > li > h3 { margin: 16px 0 4px; display: flex; align-items: center; gap: 9px; font-size: 16.5px; }
 .sbi-reel > li > h3 > b { width: 24px; height: 24px; border-radius: 999px; background: var(--rose); color: #fff; display: grid; place-items: center; font: 700 12.5px 'Inter', sans-serif; flex-shrink: 0; }
