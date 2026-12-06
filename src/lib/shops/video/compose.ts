@@ -14,7 +14,7 @@ import { textStyle, type TextStyle, type TextStyleKey } from './styles'
 
 export type VideoTexts = {
   hook: string
-  /** the line on each of the three clips */
+  /** the line on each clip: three for small business, three to eight for a realtor video */
   shots: string[]
   /** the end card: the business's name, big */
   name: string
@@ -234,7 +234,7 @@ function once(el: HTMLMediaElement, ok: string, ms: number): Promise<void> {
   })
 }
 
-/** Put the three clips and the words together. Call it from a tap (the
+/** Put the clips and the words together. Call it from a tap (the
  *  browser only lets sound start from one). `canvas` must be in the page and
  *  visible: the owner watches the video being made, and some phones only
  *  record a canvas that is on screen. `host` is where the hidden clip
@@ -281,11 +281,11 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
     dest = audioCtx.createMediaStreamDestination()
   } catch { audioCtx = null; dest = null }
 
-  const urls: string[] = []
-  const players = clips.map((blob) => {
+  const urls: (string | null)[] = clips.map(() => null)
+  const makePlayer = (blob: Blob, i: number): HTMLVideoElement => {
     const v = document.createElement('video')
     const url = URL.createObjectURL(blob)
-    urls.push(url)
+    urls[i] = url
     v.src = url
     v.playsInline = true
     v.setAttribute('playsinline', '')
@@ -298,7 +298,18 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
       v.muted = true
     }
     return v
-  })
+  }
+  // Up to three clips are all opened before the first frame, as they always
+  // were (small business). More than three (Dec 5 2026: a realtor tour is up
+  // to eight shots) are opened one ahead of the clip that is playing and let
+  // go when it is done: a phone holds only so many videos open at once.
+  const lazy = clips.length > 3
+  const players: (HTMLVideoElement | null)[] = lazy ? clips.map(() => null) : clips.map(makePlayer)
+  const release = (i: number) => {
+    const v = players[i]
+    if (v) { try { v.pause() } catch { /* noop */ } v.removeAttribute('src'); try { v.load() } catch { /* noop */ } v.remove(); players[i] = null }
+    if (urls[i]) { URL.revokeObjectURL(urls[i]!); urls[i] = null }
+  }
 
   const stream: MediaStream = (canvas as any).captureStream(VIDEO_FPS)
   const audioTrack = dest?.stream.getAudioTracks()[0]
@@ -319,8 +330,8 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
   const nudge = () => { flip = !flip; ctx.fillStyle = flip ? '#1d1a22' : '#1c1a22'; ctx.fillRect(0, 0, 2, 2) }
 
   const cleanup = () => {
-    for (const v of players) { try { v.pause() } catch { /* noop */ } v.remove() }
-    for (const u of urls) URL.revokeObjectURL(u)
+    for (const v of players) { if (!v) continue; try { v.pause() } catch { /* noop */ } v.remove() }
+    for (const u of urls) if (u) URL.revokeObjectURL(u)
     for (const t of stream.getTracks()) t.stop()
     void audioCtx?.close().catch(() => {})
   }
@@ -329,8 +340,17 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
   let want = 0
   let clipSeconds: number[] = []
   try {
-    for (const v of players) if (v.readyState < 2) await once(v, 'loadeddata', 8000)
-    const lengths = players.map((v) => (Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0))
+    let lengths: number[]
+    if (lazy) {
+      // each clip's length is read by itself first, then only the first is opened
+      lengths = []
+      for (const blob of clips) lengths.push((await videoSeconds(blob)) ?? 0)
+      players[0] = makePlayer(clips[0]!, 0)
+      if (players[0].readyState < 2) await once(players[0], 'loadeddata', 8000)
+    } else {
+      for (const v of players) if (v!.readyState < 2) await once(v!, 'loadeddata', 8000)
+      lengths = players.map((v) => (Number.isFinite(v!.duration) && v!.duration > 0 ? v!.duration : 0))
+    }
     const total = lengths.reduce((a, b) => a + b, 0) + END_CARD_SECONDS
     want = total
     clipSeconds = lengths.map((x) => Math.round(x * 10) / 10)
@@ -338,8 +358,13 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
     // one piece at the end: pieces handed over every second went missing on
     // an iPhone (Nov 21 2026: a 9-second video came out 4 seconds long)
     recorder.start()
-    for (let i = 0; i < players.length; i++) {
-      const v = players[i]!
+    for (let i = 0; i < clips.length; i++) {
+      const v = players[i] ?? (players[i] = makePlayer(clips[i]!, i))
+      if (lazy) {
+        if (v.readyState < 2) await once(v, 'loadeddata', 8000)
+        // the next clip starts loading while this one plays
+        if (i + 1 < clips.length && !players[i + 1]) players[i + 1] = makePlayer(clips[i + 1]!, i + 1)
+      }
       await v.play()
       await new Promise<void>((resolve, reject) => {
         let raf = 0
@@ -367,6 +392,7 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
         tick()
       })
       done += lengths[i] || 0
+      if (lazy) release(i)
     }
     // the end card
     const endStart = performance.now()

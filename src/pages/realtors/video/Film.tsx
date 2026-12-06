@@ -1,0 +1,333 @@
+// Shutap for Realtors, the video product (Dec 5 2026, slice 3): film the
+// shots and get the finished video, on the agent's own phone. A video is 3,
+// 5 or up to 8 shots (a tour is one per room and a closing shot).
+//
+//   ask     "Turn on camera and mic"
+//   film    the camera, full screen, one shot at a time: the line on top,
+//           what to film under it, record (it stops itself at the shot's
+//           seconds), redo, flip
+//   make    the video being put together while the agent watches
+//   ready   the video, "Save for TikTok, Instagram and other apps"
+//   clips   the phone cannot put it together: the shots to save one by one
+//
+// Each shot is kept on this phone the moment it is filmed (clips.ts), so a
+// phone call or a closed tab does not lose the work: coming back to the same
+// script brings the shots back. Nothing is uploaded here. Built beside the
+// small-business filming screen (which stays as it is) on the same camera
+// styles and the same video joiner.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { trackEvent } from '@/lib/tracking'
+import { canCompose, canFilm, composeVideo, pickMime, type ComposeResult } from '@/lib/shops/video/compose'
+import { DEFAULT_TEXT_STYLE, TEXT_STYLES, textStyle, type TextStyleKey } from '@/lib/shops/video/styles'
+import { fileName, give } from '@/pages/smallbusiness/Film'
+import { dropClips, keepClip, keptClips } from '@/lib/realtors/video/clips'
+import { facingFor, filmedSoFar, prompterFor, type Facing } from '@/lib/realtors/video/film'
+import type { ScriptShot } from '@/lib/realtors/video/script'
+import type { VideoCamera } from '@/lib/realtors/video/shoots'
+
+type Phase = 'ask' | 'help' | 'film' | 'make' | 'ready' | 'clips'
+const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEvent(name, { product: 'realtors', surface: 'video', ...props }) }
+const STYLE_KEY = 'shutap_rv_style'
+
+export type MadeVideo = ComposeResult & { style: TextStyleKey; facing: Facing; shots: number }
+export type RealtorFilmProps = {
+  /** names the shots kept on this phone: the same script, the same name */
+  clipKey: string
+  /** for the saved file's name */
+  title: string
+  shots: ScriptShot[]
+  camera: VideoCamera
+  /** the end card: the address, and the line under it */
+  end: { name: string; place: string }
+  /** the "— shutap.com" mark on every frame (the Free plan) */
+  marked: boolean
+  /** the video was made: a later slice counts it and keeps it for 30 days */
+  onMade?: (v: MadeVideo) => void
+  onDone: () => void
+  /** leave the camera and go back to the script */
+  onBack: () => void
+}
+
+export function RealtorFilm({ clipKey, title, shots, camera, end, marked, onMade, onDone, onBack }: RealtorFilmProps) {
+  const total = shots.length
+  const [phase, setPhase] = useState<Phase>('ask')
+  const [facing, setFacing] = useState<Facing>(facingFor(shots[0]?.move ?? '', camera))
+  const [clips, setClips] = useState<Blob[]>([])
+  const [back, setBack] = useState(0)
+  const [recording, setRecording] = useState(false)
+  const [left, setLeft] = useState(0)
+  const [note, setNote] = useState<string | null>(null)
+  const [progress, setProgress] = useState(0)
+  const [result, setResult] = useState<{ blob: Blob; ext: 'mp4' | 'webm'; url: string } | null>(null)
+  const [saved, setSaved] = useState(false)
+  // the look of the words: remembered on this phone for next time
+  const [style, setStyle] = useState<TextStyleKey>(() => { try { return textStyle(localStorage.getItem(STYLE_KEY)).key } catch { return DEFAULT_TEXT_STYLE } })
+  const pickStyle = (k: TextStyleKey) => { setStyle(k); try { localStorage.setItem(STYLE_KEY, k) } catch { /* noop */ } ev('rv_text_style', { style: k }) }
+  const live = useRef<HTMLVideoElement | null>(null)
+  const stream = useRef<MediaStream | null>(null)
+  const recorder = useRef<MediaRecorder | null>(null)
+  const timer = useRef<number | null>(null)
+  const canvas = useRef<HTMLCanvasElement | null>(null)
+  const host = useRef<HTMLDivElement | null>(null)
+  const count = useRef(0)
+  count.current = clips.length
+  const allIn = clips.length >= total
+  const at = Math.min(clips.length, total - 1)
+  const shot = shots[at]!
+  const per = shot.seconds
+  const say = prompterFor(shot)
+
+  // the shots filmed before a phone call or a closed tab come back
+  useEffect(() => {
+    let gone = false
+    void keptClips(clipKey, total).then((kept) => {
+      const had = filmedSoFar(kept)
+      if (gone || !had.length) return
+      setClips((c) => (c.length ? c : had))
+      setBack(had.length)
+      ev('rv_shots_back', { n: had.length, of: total })
+    })
+    return () => { gone = true }
+  }, [clipKey, total])
+
+  const stopCamera = useCallback(() => {
+    if (timer.current) { window.clearInterval(timer.current); timer.current = null }
+    try { if (recorder.current && recorder.current.state !== 'inactive') recorder.current.stop() } catch { /* noop */ }
+    for (const t of stream.current?.getTracks() ?? []) t.stop()
+    stream.current = null
+  }, [])
+  useEffect(() => () => { stopCamera(); if (result) URL.revokeObjectURL(result.url) }, [stopCamera]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const problem = (what: string, detail?: string) => { ev('rv_film_problem', { what, ...(detail ? { detail: detail.slice(0, 200) } : {}) }) }
+
+  async function openCamera(want: Facing): Promise<boolean> {
+    if (!canFilm()) { setNote('This browser can’t film. Open Shutap in Safari or Chrome on your phone.'); problem('cannot_record'); return false }
+    for (const t of stream.current?.getTracks() ?? []) t.stop()
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: want === 'front' ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true })
+      stream.current = s
+      if (live.current) { live.current.srcObject = s; await live.current.play().catch(() => {}) }
+      return true
+    } catch (e) {
+      const name = (e as Error)?.name ?? ''
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') { setNote('We couldn’t find a camera on this device.'); problem('no_camera', name) } else { problem('camera_blocked', name) }
+      return false
+    }
+  }
+
+  async function turnOn() {
+    setNote(null)
+    setPhase('film')
+    // the <video> must be on the page before the stream is attached
+    await new Promise((r) => setTimeout(r, 0))
+    const want = facingFor(shots[Math.min(count.current, total - 1)]?.move ?? '', camera)
+    setFacing(want)
+    const ok = await openCamera(want)
+    ev('rv_camera', { ok, facing: want, shots: total })
+    if (!ok) setPhase('help')
+  }
+
+  async function flip() {
+    if (recording) return
+    const next: Facing = facing === 'front' ? 'back' : 'front'
+    setFacing(next)
+    ev('rv_flip', { to: next })
+    if (!(await openCamera(next))) setPhase('help')
+  }
+
+  // "Me and the property": the camera turns to the side the next shot needs
+  useEffect(() => {
+    if (phase !== 'film' || recording || allIn || !stream.current) return
+    const want = facingFor(shot.move, camera)
+    if (want === facing) return
+    setFacing(want)
+    void openCamera(want).then((ok) => { if (!ok) setPhase('help') })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at, phase])
+
+  function record() {
+    if (allIn || !stream.current) return
+    if (recording) { recorder.current?.stop(); return }
+    const format = pickMime()
+    if (!format) { setNote('This browser can’t record.'); return }
+    const chunks: Blob[] = []
+    let r: MediaRecorder
+    try { r = new MediaRecorder(stream.current, { mimeType: format.mime, videoBitsPerSecond: 5_000_000 }) } catch { setNote('This browser can’t record.'); problem('cannot_record', format.mime); return }
+    recorder.current = r
+    const n = clips.length
+    r.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data) }
+    r.onstop = () => {
+      if (timer.current) { window.clearInterval(timer.current); timer.current = null }
+      setRecording(false)
+      const blob = new Blob(chunks, { type: format.mime.split(';')[0] })
+      if (!blob.size) { setNote('That shot didn’t record. Try it again.'); return }
+      setClips((c) => [...c.slice(0, n), blob].slice(0, total))
+      setBack(0)
+      ev('rv_shot', { n: n + 1, of: total, bytes: blob.size })
+      // kept on this phone at once; a phone that will not keep it still films
+      void keepClip(clipKey, n, blob).then((ok) => { if (!ok) problem('not_kept', String(n + 1)) })
+    }
+    setNote(null)
+    setRecording(true)
+    const stopAt = Date.now() + per * 1000
+    setLeft(Math.ceil(per))
+    timer.current = window.setInterval(() => {
+      const s = Math.max(0, (stopAt - Date.now()) / 1000)
+      setLeft(Math.ceil(s))
+      if (s <= 0) { try { r.stop() } catch { /* noop */ } }
+    }, 100)
+    r.start()
+  }
+
+  function redo() {
+    if (recording || !clips.length) return
+    const n = clips.length - 1
+    setClips((c) => c.slice(0, -1))
+    setBack(0)
+    void dropClips(clipKey, n)
+    ev('rv_redo', { n: n + 1 })
+  }
+
+  async function make(look: TextStyleKey = style) {
+    if (!allIn) return
+    if (!canCompose()) { stopCamera(); setPhase('clips'); problem('cannot_compose'); return }
+    stopCamera()
+    setPhase('make')
+    setProgress(0)
+    await new Promise((r) => setTimeout(r, 0))
+    try {
+      const out = await composeVideo({
+        clips,
+        // no hook: every shot carries its own words; the end card is the listing
+        texts: { hook: '', shots: shots.map((s) => s.text), name: end.name, place: end.place, code: '', logo: null, style: look, marked },
+        canvas: canvas.current!, host: host.current!, onProgress: setProgress,
+      })
+      const url = URL.createObjectURL(out.blob)
+      setResult({ blob: out.blob, ext: out.ext, url })
+      setPhase('ready')
+      ev('rv_video_ready', { style: look, shots: total, seconds: out.seconds, ext: out.ext, audio: out.audio, ...out.notes, errors: out.notes.errors.join('; ').slice(0, 160) })
+      onMade?.({ ...out, style: look, facing, shots: total })
+    } catch (e) {
+      problem('compose_failed', e instanceof Error ? e.message : String(e))
+      setPhase('clips')
+    }
+  }
+
+  async function save() {
+    if (!result) return
+    const how = await give(result.blob, fileName(title, result.ext))
+    if (how === 'cancelled') return
+    setSaved(true)
+    ev('rv_video_saved', { how, shots: total })
+  }
+
+  async function saveClip(i: number) {
+    const blob = clips[i]
+    if (!blob) return
+    await give(blob, fileName(title, blob.type.includes('mp4') ? 'mp4' : 'webm', i + 1))
+    problem('clips_saved', String(i + 1))
+  }
+
+  /** Done. Once the video is saved the shots kept on this phone are no
+   *  longer needed; left unsaved, they stay for a week in case. */
+  function finish() {
+    if (saved || phase === 'clips') void dropClips(clipKey)
+    onDone()
+  }
+
+  if (phase === 'ask' || phase === 'help') {
+    return (
+      <div className="sb-screen">
+        <div className="sb-head">{phase === 'help' ? <><h1 className="sb-h1">Your camera <b>is off</b></h1><p className="sb-sub">Your script is saved. Turn the camera and mic on, then try again.</p></> : <><h1 className="sb-h1">Turn on <b>camera and mic</b></h1><p className="sb-sub">Your phone will ask twice. Tap Allow both times.</p></>}</div>
+        <div className="sb-mid">
+          {phase === 'ask' ? (
+            <>
+              <div className="sb-card" style={{ cursor: 'default' }}><b>Camera</b><span>To film your {total} shots</span></div>
+              <div className="sb-card" style={{ cursor: 'default' }}><b>Microphone</b><span>{camera === 'text' ? 'To record the sound of the home' : 'To record your voice'}</span></div>
+              {back > 0 ? <p className="sb-note">{back} of your {total} shots are still here from before.</p> : <p className="sb-note">You film right here. Each shot is kept on this phone as you go.</p>}
+            </>
+          ) : (
+            <>
+              <div className="sb-card" style={{ cursor: 'default' }}><p className="src">IPHONE</p><span style={{ color: '#1d1a22', fontSize: 15 }}>Open Settings, find Safari, and set Camera and Microphone to Allow.</span></div>
+              <div className="sb-card" style={{ cursor: 'default' }}><p className="src">ANDROID</p><span style={{ color: '#1d1a22', fontSize: 15 }}>Tap the icon beside the web address, then Permissions, and allow Camera and Microphone.</span></div>
+            </>
+          )}
+          {note && <p className="sb-err">{note}</p>}
+        </div>
+        <div className="sb-foot">
+          <button type="button" className="sb-btn" onClick={() => void turnOn()}>{phase === 'help' ? 'Try again' : 'Turn on camera and mic'}</button>
+          {phase === 'ask' ? <button type="button" className="sb-quiet" onClick={() => setPhase('help')}>My phone didn’t ask</button> : <button type="button" className="sb-quiet" onClick={onBack}>Film it later</button>}
+        </div>
+      </div>
+    )
+  }
+
+  if (phase === 'film') {
+    return (
+      <div className="sb-full rv-full">
+        <video ref={live} muted playsInline autoPlay style={{ transform: facing === 'front' ? 'scaleX(-1)' : undefined }} />
+        <div className="sb-full-top">
+          <button type="button" className="sb-glass sb-round" aria-label="Back to your script" disabled={recording} onClick={() => { stopCamera(); onBack() }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <div className="sb-glass sb-brief">
+            <p className="n">{allIn ? `All ${total} shots are in` : `Shot ${at + 1} of ${total} · ${shot.room} · ${per} sec`}</p>
+            {/* the teleprompter: the line the agent says, or the words on screen when nobody speaks */}
+            {!allIn && <p className="say"><span>{say.label}</span>{say.words}</p>}
+            {!allIn && <p className="act">{shot.move}</p>}
+            {!allIn && !recording && !(facing === 'front' && /front camera/i.test(shot.move)) && <p className="tip">{facing === 'front' ? 'Front camera.' : 'Back camera.'}{camera !== 'me' ? ' The home only.' : ''}</p>}
+          </div>
+          <button type="button" className="sb-glass sb-round" aria-label={facing === 'front' ? 'Flip to back camera' : 'Flip to front camera'} disabled={recording} onClick={() => void flip()}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9a8 8 0 0 1 14-3l2 2" /><path d="M20 4v4h-4" /><path d="M20 15a8 8 0 0 1-14 3l-2-2" /><path d="M4 20v-4h4" /></svg>
+          </button>
+        </div>
+        <div className="sb-full-bottom">
+          {note && <p className="sb-glass sb-status" role="alert">{note}</p>}
+          <p className={`sb-glass sb-status${recording ? ' rec' : ''}`}>{recording ? `Recording · ${left}s` : allIn ? 'Ready to make your video' : `Tap to record · up to ${Math.ceil(per)}s · Don’t film people, family photos or the neighbors’ houses.`}</p>
+          <div className="sb-rec-row">
+            <div className="sb-glass rv-dots" role="img" aria-label={`${clips.length} of ${total} shots filmed`}>{shots.map((_, k) => <span key={k} className={k < clips.length ? 'on' : k === clips.length ? 'now' : ''} />)}</div>
+            <div className="sb-rec-wrap">
+              <button type="button" className={`sb-rec${recording ? ' on' : ''}`} aria-label={recording ? 'Stop recording' : 'Start recording'} disabled={allIn} onClick={record} />
+              {recording && <svg className="sb-count" viewBox="0 0 76 76" aria-hidden><circle cx="38" cy="38" r="35" style={{ animationDuration: `${per}s` }} /></svg>}
+            </div>
+            <button type="button" className="sb-glass sb-redo" disabled={recording || !clips.length} onClick={redo}>Redo</button>
+          </div>
+          {allIn && <div className="sb-styles" role="group" aria-label="Text style">{TEXT_STYLES.map((t) => <button key={t.key} type="button" className={t.key === style ? 'on' : ''} aria-pressed={t.key === style} onClick={() => pickStyle(t.key)}>{t.name}</button>)}</div>}
+          {allIn ? <button type="button" className="sb-btn" disabled={recording} onClick={() => void make()}>Make my video</button> : <p className="sb-glass sb-status quiet">{clips.length ? `${total - clips.length} more to film` : `Film all ${total} shots first`}</p>}
+        </div>
+      </div>
+    )
+  }
+
+  if (phase === 'make') {
+    return (
+      <div className="sb-screen">
+        <div className="sb-head"><h1 className="sb-h1">Making <b>your video</b></h1><p className="sb-sub">Keep this screen open. It takes as long as the video.</p></div>
+        <div className="sb-mid top"><div className="sb-cam"><canvas ref={canvas} /></div><div ref={host} aria-hidden style={{ position: 'relative', height: 0, overflow: 'hidden' }} /></div>
+        <div className="sb-foot"><div className="sb-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${Math.round(progress * 100)}%` }} /></div></div>
+      </div>
+    )
+  }
+
+  if (phase === 'ready' && result) {
+    return (
+      <div className="sb-screen">
+        <div className="sb-head"><h1 className="sb-h1">Your video <b>is ready</b></h1></div>
+        <div className="sb-mid top"><div className="sb-cam"><video src={result.url} controls playsInline loop preload="auto" onLoadedMetadata={(e) => { try { e.currentTarget.currentTime = 0.05 } catch { /* the first frame is only a preview */ } }} /></div></div>
+        <div className="sb-foot">
+          <div className="sb-styles light" role="group" aria-label="Text style: tap one to make the video again in that look">{TEXT_STYLES.map((t) => <button key={t.key} type="button" className={t.key === style ? 'on' : ''} aria-pressed={t.key === style} onClick={() => { if (t.key === style) return; pickStyle(t.key); if (result) URL.revokeObjectURL(result.url); setResult(null); setSaved(false); void make(t.key) }}>{t.name}</button>)}</div>
+          <button type="button" className="sb-btn" style={{ fontSize: 16 }} onClick={() => void save()}>{saved ? 'Saved ✓ · save again' : 'Save for TikTok, Instagram and other apps'}</button>
+          <button type="button" className="sb-quiet" onClick={finish}>{saved ? 'Done' : 'Not now'}</button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="sb-screen">
+      <div className="sb-head"><h1 className="sb-h1">Your {total} shots <b>are saved here</b></h1><p className="sb-sub">This phone couldn’t put them together with the words. Save the shots and post them as they are, or try again on another phone.</p></div>
+      <div className="sb-mid top">{clips.map((_, i) => <button key={i} type="button" className="sb-white" onClick={() => void saveClip(i)}>Save shot {i + 1} · {shots[i]?.room}</button>)}</div>
+      <div className="sb-foot"><button type="button" className="sb-quiet" onClick={finish}>Done</button></div>
+    </div>
+  )
+}

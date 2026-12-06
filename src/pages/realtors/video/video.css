@@ -14,3 +14,13 @@
 .rv .rv-tip b { color: var(--ink); }
 .rv textarea.rv-paste { font-size: 16px; line-height: 1.45; min-height: 220px; resize: vertical; }
 .rv .rv-foot { padding-top: 12px; }
+
+/* the filming screen (slice 3): up to eight shots, so the progress is a row
+   of dots where small business has three numbered squares */
+.rv-dots { width: 110px; min-height: 48px; border-radius: 16px; padding: 8px 10px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 6px; }
+.rv-dots span { width: 10px; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .28); }
+.rv-dots span.on { background: #fff; }
+.rv-dots span.now { background: transparent; box-shadow: inset 0 0 0 2px #f7b6cf; }
+.rv-full .sb-brief .say { font-size: 21px; font-weight: 700; line-height: 1.26; }
+.rv-test { display: flex; flex-direction: column; gap: 8px; }
+.rv-over { position: fixed; inset: 0; z-index: 1500; overflow-y: auto; }
