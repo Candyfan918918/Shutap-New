@@ -197,6 +197,10 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
       }
     } catch { /* a prefilled name is a convenience */ }
     setD(draft); setLoaded(true)
+    // Dec 6 2026: a name and city that came in (a guide, the embed, the QR
+    // code) or were typed before are already in the 'where' search box, so the
+    // owner only taps "Find my business"
+    if (draft.name?.trim() && !draft.place_id) setQuery([draft.name.trim(), draft.city?.trim()].filter(Boolean).join(', ').slice(0, 160))
   }, [])
   useEffect(() => { if (loaded) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)) } catch { /* noop */ } } }, [d, loaded])
 
