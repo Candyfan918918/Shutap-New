@@ -200,7 +200,7 @@ const unquote = (s: string): string => s.replace(/\s+/g, ' ').trim().replace(/^[
 /** "Funnier" on one line: up to three other versions that pass the same
  *  checks, none the same as the line or as one already tried. The code word
  *  line is built from the owner's own offer and is not rewritten here. */
-export async function touchSkitLine(shop: SkitShop, skit: Skit, key: Exclude<LineKey, 'code'>, current: string, tried: string[], ctx: SkitContext): Promise<string[] | null> {
+export async function touchSkitLine(shop: SkitShop, skit: Skit, key: 'hook' | 'shot1' | 'shot2' | 'shot3', current: string, tried: string[], ctx: SkitContext): Promise<string[] | null> {
   const where = key === 'hook' ? 'the hook, on screen first' : `the text on shot ${key.slice(-1)}`
   const prompt = fill(SKIT_TOUCH_PROMPT, {
     NAME: shop.name, BUSINESS: businessName(shop.business_type), VOICE: SKIT_VOICES[shop.voice] ?? SKIT_VOICES['warm']!,

@@ -400,3 +400,22 @@ textarea.sb-input { font-size: 20px; line-height: 1.4; border-radius: 24px; padd
 .sbi .sbi-x + .sbi-chips { margin-top: 26px; }
 .sbi .sbi-x .x-anat { margin-top: 0; }
 .sbi .sbi-x .x-types { margin-top: 0; }
+
+/* ---- Filming, step by step: what to film, then every word to say ---- */
+.sb-brief .n { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.sb-brief .n span { white-space: nowrap; }
+.sb-brief .n i { font-style: normal; white-space: nowrap; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; letter-spacing: .04em; }
+.sb-guide { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.sb-guide li { display: flex; gap: 10px; align-items: flex-start; }
+.sb-guide li > b { width: 22px; height: 22px; margin-top: 1px; border-radius: 999px; background: #fff; color: #8e1043; display: grid; place-items: center; font: 700 12.5px var(--inter); flex-shrink: 0; }
+.sb-guide li > div { min-width: 0; }
+.sb-guide span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #f7b6cf; margin-bottom: 2px; }
+.sb-guide p { font-size: 14px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .92); }
+.sb-guide .words p { font-size: 19px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; color: #fff; }
+.sb-guide .words p + p { margin-top: 6px; }
+.sb-fine { margin: 0; align-self: center; font-size: 12px; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+/* On the lines screen: what to film, under what to say */
+.sb-do { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: #faf5f7; font-size: 14.5px; line-height: 1.4; color: var(--ink); }
+.sb-do span, .sb-do-edit span { display: block; margin-bottom: 3px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sb-do-edit { display: block; margin-top: 10px; }
+.sb-linecard .sb-do-edit .sb-input { font-size: 15.5px; }

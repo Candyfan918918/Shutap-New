@@ -163,7 +163,12 @@ export function skitLines(s: Skit, offer: Offer, gift: string): { key: string; l
   if (code) lines.push({ key: 'code', label: 'The code word', text: code })
   return lines
 }
-export const LINE_KEYS = ['hook', 'shot1', 'shot2', 'shot3', 'code'] as const
+/** What the owner films on each shot. Theirs to change like the words are, so
+ *  the filming screen never shows a direction they have not seen. */
+export const DO_KEYS = ['do1', 'do2', 'do3'] as const
+export type DoKey = (typeof DO_KEYS)[number]
+export const DO_WORD_CAP = 30
+export const LINE_KEYS = ['hook', 'shot1', 'shot2', 'shot3', 'code', ...DO_KEYS] as const
 export type LineKey = (typeof LINE_KEYS)[number]
 
 /** One edited or "funnier" line, checked the same way as the original. */
@@ -173,7 +178,24 @@ export function checkLine(key: LineKey, text: string, ctx: SkitContext): string 
   if (EMOJI.test(t) || t.includes('#')) return 'no emojis or hashtags in on-screen text'
   if (CLAIM.test(t)) return 'no health, results or guarantee claims'
   if (AT_A_PERSON.test(t)) return 'the joke is at the situation, never at a person'
+  // a direction is not on the video, so only its length is capped
+  if ((DO_KEYS as readonly string[]).includes(key)) return wordCount(t) > DO_WORD_CAP ? `at most ${DO_WORD_CAP} words` : null
   const cap = key === 'hook' ? HOOK_WORD_CAP : key === 'code' ? 20 : textWordCap(ctx.length)
   if (wordCount(t) > cap) return `at most ${cap} words`
   return null
+}
+
+/** What to film on each of the three shots: the owner's own version where they changed it. */
+export function skitActions(s: Skit, lines: Partial<Record<LineKey, string>> | undefined): string[] {
+  return [0, 1, 2].map((i) => lines?.[DO_KEYS[i]!]?.trim() || s.shots[i]?.action || '')
+}
+
+/** Every word said on one shot, in order, each under the name the lines
+ *  screen gives it: the hook opens shot 1, the code word closes shot 3. */
+export function shotSays(shot: number, texts: { hook: string; shots: string[]; code: string }): { label: string; text: string }[] {
+  const out: { label: string; text: string }[] = []
+  if (shot === 0 && texts.hook.trim()) out.push({ label: 'The hook', text: texts.hook })
+  if (texts.shots[shot]?.trim()) out.push({ label: `Shot ${shot + 1}`, text: texts.shots[shot]! })
+  if (shot === 2 && texts.code.trim()) out.push({ label: 'The code word', text: texts.code })
+  return out
 }
