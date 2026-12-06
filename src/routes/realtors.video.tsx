@@ -7,7 +7,8 @@ import { pageMeta } from '@/lib/seo/page-meta'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { amIAdmin } from '@/lib/admin.functions'
 import { getFlags } from '@/lib/flags.functions'
-import { RealtorsVideoFlow, RV_PATH } from '@/pages/realtors/video/Flow'
+import { RV_PATH } from '@/pages/realtors/video/Flow'
+import { RealtorsVideoPage } from '@/pages/realtors/video/Page'
 
 export const Route = createFileRoute('/realtors/video')({
   ssr: false,
@@ -23,7 +24,7 @@ export const Route = createFileRoute('/realtors/video')({
   },
   component: () => (
     <div data-ph-private style={{ display: 'contents' }}>
-      <RealtorsVideoFlow />
+      <RealtorsVideoPage path={RV_PATH} />
     </div>
   ),
 })
