@@ -2,9 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFlags, NO_FLAGS } from './flags'
 
-test('every launched flag defaults on, small business included (opened Nov 21 2026); the realtor video product is dark', () => { assert.deepEqual(readFlags({}), NO_FLAGS); assert.deepEqual(NO_FLAGS, { realtors: true, ondemand: true, newnav: true, toasts: true, smallbusiness: true, realtorsvideo: false }) })
+test('every launched flag defaults on, small business included (opened Nov 21 2026); the realtor video product too (opened Dec 6 2026)', () => { assert.deepEqual(readFlags({}), NO_FLAGS); assert.deepEqual(NO_FLAGS, { realtors: true, ondemand: true, newnav: true, toasts: true, smallbusiness: true, realtorsvideo: true }) })
 test('SHUTAP_FLAG_<NAME>=0 is the kill switch; anything else leaves it on', () => {
-  assert.deepEqual(readFlags({ SHUTAP_FLAG_REALTORS: '1', SHUTAP_FLAG_ONDEMAND: 'true', SHUTAP_FLAG_NEWNAV: '0' }), { realtors: true, ondemand: true, newnav: false, toasts: true, smallbusiness: true, realtorsvideo: false })
+  assert.deepEqual(readFlags({ SHUTAP_FLAG_REALTORS: '1', SHUTAP_FLAG_ONDEMAND: 'true', SHUTAP_FLAG_NEWNAV: '0' }), { realtors: true, ondemand: true, newnav: false, toasts: true, smallbusiness: true, realtorsvideo: true })
 })
 test('SHUTAP_FLAG_TOASTS=0 switches Toasts off again', () => {
   assert.equal(readFlags({ SHUTAP_FLAG_TOASTS: '0' }).toasts, false)
@@ -15,11 +15,12 @@ test('small business is open; SHUTAP_FLAG_SMALLBUSINESS=0 switches it off again'
   assert.equal(readFlags({ SHUTAP_FLAG_SMALLBUSINESS: '0' }).smallbusiness, false)
   assert.equal(readFlags({ SHUTAP_FLAG_SMALLBUSINESS: '1' }).smallbusiness, true)
 })
-test('the realtor video product is dark until SHUTAP_FLAG_REALTORSVIDEO=1, and never touches the live kit flag', () => {
-  assert.equal(readFlags({}).realtorsvideo, false)
+test('the realtor video product is open; SHUTAP_FLAG_REALTORSVIDEO=0 switches /realtors back to the kit, and never touches the kit flag', () => {
+  assert.equal(readFlags({}).realtorsvideo, true)
   assert.equal(readFlags({ SHUTAP_FLAG_REALTORSVIDEO: '0' }).realtorsvideo, false)
-  assert.equal(readFlags({ SHUTAP_FLAG_REALTORSVIDEO: 'yes' }).realtorsvideo, false)
+  assert.equal(readFlags({ SHUTAP_FLAG_REALTORSVIDEO: 'yes' }).realtorsvideo, true)
   assert.equal(readFlags({ SHUTAP_FLAG_REALTORSVIDEO: '1' }).realtorsvideo, true)
+  assert.equal(readFlags({ SHUTAP_FLAG_REALTORSVIDEO: '0' }).realtors, true)
   assert.equal(readFlags({ SHUTAP_FLAG_REALTORSVIDEO: 'true' }).realtorsvideo, true)
   assert.equal(readFlags({ SHUTAP_FLAG_REALTORSVIDEO: '1' }).realtors, true)
   assert.equal(readFlags({}).realtors, true)

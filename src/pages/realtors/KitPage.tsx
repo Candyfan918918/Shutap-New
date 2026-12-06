@@ -103,7 +103,7 @@ export function KitPage({ kitId, sessionId, prepaidSession, urlIn, textIn, aside
     if (!ready || !userId || !autoRead.current || autoRead.current !== url) return
     autoRead.current = null
     void read()
-    void navigate({ to: '/realtors', replace: true })
+    void navigate({ to: '/realtors', search: { view: 'kit' }, replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, userId, url])
   useEffect(() => {
@@ -142,7 +142,7 @@ export function KitPage({ kitId, sessionId, prepaidSession, urlIn, textIn, aside
         autoWrite.current = true
       })
       .catch(() => {})
-      .finally(() => { void navigate({ to: '/realtors', replace: true }) })
+      .finally(() => { void navigate({ to: '/realtors', search: { view: 'kit' }, replace: true }) })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, userId, prepaidSession])
   useEffect(() => {
@@ -204,8 +204,8 @@ export function KitPage({ kitId, sessionId, prepaidSession, urlIn, textIn, aside
   }
 
   function gate(box?: 'top' | 'mid') {
-    setDurableReturn('/realtors')
-    try { sessionStorage.setItem('shutap_returnTo', '/realtors') } catch { /* noop */ }
+    setDurableReturn('/realtors?view=kit')
+    try { sessionStorage.setItem('shutap_returnTo', '/realtors?view=kit') } catch { /* noop */ }
     setSheet('signin')
     track('signin_prompt_seen', { where: 'realtors_kit', box: box ?? null })
   }
@@ -400,9 +400,9 @@ export function KitPage({ kitId, sessionId, prepaidSession, urlIn, textIn, aside
 
         {kit ? (
           <>
-            <div data-ph-private style={{ display: 'contents' }}><KitView data={kit} usage={usage ?? { tier: 'free', kits: { used: 0, cap: 1, period: 'ever' }, credits: 0, downloads: { used: 0, cap: null, period: 'month' } }} onUsage={setUsage} onLimit={() => setSheet('limit')} onBuy={() => { setCheckoutError(''); setSheet('buy') }} onTouchLimit={() => setSheet('touch_limit')} onRewrite={() => { setListing(kit.listing); setNote(kit.listing.note); setControls(kit.controls); setKit(null); void navigate({ to: '/realtors', replace: true }); track('kit_rewrite_opened', {}) }} say={say} /></div>
+            <div data-ph-private style={{ display: 'contents' }}><KitView data={kit} usage={usage ?? { tier: 'free', kits: { used: 0, cap: 1, period: 'ever' }, credits: 0, downloads: { used: 0, cap: null, period: 'month' } }} onUsage={setUsage} onLimit={() => setSheet('limit')} onBuy={() => { setCheckoutError(''); setSheet('buy') }} onTouchLimit={() => setSheet('touch_limit')} onRewrite={() => { setListing(kit.listing); setNote(kit.listing.note); setControls(kit.controls); setKit(null); void navigate({ to: '/realtors', search: { view: 'kit' }, replace: true }); track('kit_rewrite_opened', {}) }} say={say} /></div>
             <div className="rl-row" style={{ justifyContent: 'space-between' }}>
-              <button className="rl-btn ghost sm" onClick={() => { setKit(null); setListing(null); setUrl(''); setText(''); setNote(''); void navigate({ to: '/realtors', replace: true }) }}>another listing</button>
+              <button className="rl-btn ghost sm" onClick={() => { setKit(null); setListing(null); setUrl(''); setText(''); setNote(''); void navigate({ to: '/realtors', search: { view: 'kit' }, replace: true }) }}>another listing</button>
               {usage && <span className="rl-note">{usage.kits.cap === null ? 'kits: unlimited' : `kits: ${usage.kits.used} of ${usage.kits.cap}${usage.kits.period === 'month' ? ' this month' : ' free'}`}{usage.credits > 0 ? ` · ${usage.credits} bought, ready` : ''} · copies and downloads: unlimited</span>}
             </div>
           </>

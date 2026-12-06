@@ -21,7 +21,7 @@ import { useSmallBusinessOpen } from '@/hooks/use-smallbusiness-open'
 export const SMALL_BUSINESS_PRODUCT = { to: '/smallbusiness', name: 'Shutap for small business', sub: 'one thing that happened today → a funny video about your business, filmed on your phone' }
 export const PRODUCTS: Array<{ to: string; name: string; sub: string; soon?: boolean }> = [
   { to: '/bits', name: 'Shutap Bits', sub: 'for funnier short videos, filming and acting · what happened → the bit, the video, stand-up, sketch, skit' },
-  { to: '/realtors', name: 'Shutap for Realtors', sub: 'paste a listing → a video script and every post to go with it' },
+  { to: '/realtors', name: 'Shutap for Realtors', sub: 'paste a listing → a script from its facts, filmed on your phone' },
   { to: '/toasts', name: 'Shutap Toasts', sub: 'best man, maid of honor, Thanksgiving, Christmas · your stories → the toast, cue cards, prompter' },
   { to: '/business', name: 'Shutap Enterprise', sub: 'request pricing · the deck, the all-hands, the dataset' },
 ]

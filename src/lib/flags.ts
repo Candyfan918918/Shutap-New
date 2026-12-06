@@ -13,10 +13,11 @@
 //              after Candy's end-to-end test.
 //   realtorsvideo — the new Shutap for Realtors (Dec 5 2026, brief approved by
 //              Candy: paste a listing → check the facts → a script from that
-//              listing → film it shot by shot → one video). DARK. It stays off
-//              until the server sets SHUTAP_FLAG_REALTORSVIDEO=1; admins can
-//              use it while it is dark. The kit behind `realtors` stays live
-//              until the switch-over.
+//              listing → film it shot by shot → one video). Dec 6 2026 (Candy:
+//              "just go live on /realtors now I will test live"): OPEN. It is
+//              /realtors. SHUTAP_FLAG_REALTORSVIDEO=0 switches /realtors back
+//              to the kit page. Kits already made still open (/realtors?kit=…),
+//              and the kit page itself is at /realtors?view=kit.
 export const FLAGS = ['realtors', 'ondemand', 'newnav', 'toasts', 'smallbusiness', 'realtorsvideo'] as const
 export type Flag = (typeof FLAGS)[number]
 export type Flags = Record<Flag, boolean>
@@ -24,11 +25,11 @@ export type Flags = Record<Flag, boolean>
 /** Flags that are off until the server turns them on. */
 // Nov 21 2026 (Candy: "open it"): small business is open to everyone;
 // SHUTAP_FLAG_SMALLBUSINESS=0 switches it off again.
-// Dec 5 2026: the realtor video product is being built dark.
-const DEFAULT_OFF: readonly Flag[] = ['realtorsvideo']
+// Dec 5 2026: the realtor video product was built dark; Dec 6 2026 it opened.
+const DEFAULT_OFF: readonly Flag[] = []
 
 /** What the page assumes before the server answers. */
-export const NO_FLAGS: Flags = { realtors: true, ondemand: true, newnav: true, toasts: true, smallbusiness: true, realtorsvideo: false }
+export const NO_FLAGS: Flags = { realtors: true, ondemand: true, newnav: true, toasts: true, smallbusiness: true, realtorsvideo: true }
 
 /** Server only: the flags as the environment sets them. A live flag is on
  *  unless =0; a dark one is off unless =1 (or true). */

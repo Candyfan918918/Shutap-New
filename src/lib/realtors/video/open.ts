@@ -1,7 +1,7 @@
 // Is the realtor video product open to this caller? Server only.
-// True when the realtorsvideo flag is on (launched) or for an admin (the
-// founder tests end to end while it is dark). Every server function of the
-// product asks this first, so nothing answers a visitor before the switch.
+// True when the realtorsvideo flag is on (it is, since Dec 6 2026) or for an
+// admin (when it is switched off with SHUTAP_FLAG_REALTORSVIDEO=0). Every
+// server function of the product asks this first.
 import { readFlags } from '../../flags'
 
 export async function realtorsVideoOpenFor(admin: any, userId: string | null, env: Record<string, string | undefined> = process.env): Promise<boolean> {

@@ -15,8 +15,8 @@ import { PLANS, usd } from '../../pricing'
 import { KEEP_DAYS } from '../../shops/shop'
 import { SHOOTS, STATUSES } from './shoots'
 
-/** Where the product lives while it is hidden; /realtors at the switch-over. */
-export const RV_PAGE_PATH = '/realtors/video'
+/** Where the product lives: /realtors since Dec 6 2026 (it was built at /realtors/video, which now sends people here). */
+export const RV_PAGE_PATH = '/realtors'
 export const RV_TITLE = 'Listing Videos for Real Estate Agents, Filmed on Your Phone | Shutap'
 export const RV_DESCRIPTION = `Make a listing video on your phone: Shutap for Realtors reads your listing, drafts a short script from its facts and guides you shot by shot while you film. First ${SHOP_VIDEO_CAPS.free} videos free.`
 

@@ -42,7 +42,7 @@ import { useDictation } from './dictate'
 import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
 
-export const RV_PATH = '/realtors/video'
+export const RV_PATH = '/realtors'
 
 type Step = 'welcome' | 'link' | 'paste' | 'sheet' | 'signin' | 'board' | 'status' | 'video' | 'how' | 'story' | 'script' | 'agent' | 'film' | 'creations' | 'limit' | 'crisis'
 const BACK: Partial<Record<Step, Step>> = { link: 'welcome', paste: 'link', sheet: 'link', signin: 'sheet', status: 'board', video: 'board', how: 'video', story: 'how', script: 'story', agent: 'script', creations: 'board', limit: 'board' }
@@ -244,8 +244,35 @@ export function RealtorsVideoFlow({ onStep }: { /** told which screen is showing
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }))
 
   // the draft comes back after a sign-in round trip, and is saved as it changes
+  const prefill = useRef<{ url: string; text: boolean } | null>(null)
   // the camera is never where a visit starts: a draft left on it reopens the script
-  useEffect(() => { const was = readDraft(); setD(was.step === 'film' ? { ...was, step: 'script' } : was); setOpenTime(was.facts.open_house); setLoaded(true); ev('rv_open') }, [])
+  useEffect(() => {
+    let was = readDraft()
+    if (was.step === 'film') was = { ...was, step: 'script' }
+    // from a guide's paste box: ?url= comes in already typed, ?text=1 opens
+    // "paste the text". Read once (the address is cleaned right after), kept
+    // in a ref so a second run of this effect still has it.
+    if (!prefill.current) {
+      prefill.current = { url: '', text: false }
+      try {
+        const q = new URLSearchParams(window.location.search)
+        // the router writes text=1 as text="1"
+        const bare = (k: string) => (q.get(k) ?? '').trim().replace(/^"|"$/g, '')
+        const url = bare('url').slice(0, 2000)
+        const text = bare('text') === '1'
+        if (q.has('url') || q.has('text')) {
+          if (/^https?:\/\//i.test(url) || text) { prefill.current = { url: text ? '' : url, text }; ev('rv_prefilled', { how: text ? 'text' : 'url' }) }
+          q.delete('url'); q.delete('text')
+          const rest = q.toString()
+          window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash)
+        }
+      } catch { /* a prefilled link is a convenience */ }
+    }
+    const pre = prefill.current
+    // it never replaces a listing already saved and under way
+    if ((pre.url || pre.text) && (['welcome', 'link', 'paste'].includes(was.step) || !was.id)) was = { ...EMPTY, card_asked: was.card_asked, step: pre.text ? 'paste' : 'link', link: pre.url }
+    setD(was); setOpenTime(was.facts.open_house); setLoaded(true); ev('rv_open')
+  }, [])
   useEffect(() => { if (loaded) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)) } catch { /* noop */ } } }, [d, loaded])
 
   // a signed-in agent: where their plan stands, their end card, the script
