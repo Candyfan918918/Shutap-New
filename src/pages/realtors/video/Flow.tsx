@@ -1,6 +1,7 @@
 // Shutap for Realtors, the video product (Dec 5 2026, approved by Candy):
 // the phone flow, slice 1. Paste the listing link → "Is this the listing?"
-// (every fact can be changed) → sign up → the listing is saved.
+// (every fact can be changed) → sign up ("Sign in free to shoot your video",
+// Candy, Dec 5: the wall leads to the video, not to saving) → the listing is saved.
 //
 // "No link yet" is a normal path: paste the listing's text, or type the
 // basics. Status, the videos, the script, filming and the finished video
@@ -304,7 +305,7 @@ export function RealtorsVideoFlow() {
             </div>
             <div className="sb-sheet sb-si-sheet">
               <p className="sb-eyebrow">FIRST 3 VIDEOS FREE</p>
-              <h1 className="sb-h1">Save <b>your listing</b></h1>
+              <h1 className="sb-h1">Sign in free to <b>shoot your video</b></h1>
               <div className="sb-si-in"><SignInButtons where="realtors_video" onBefore={() => rememberReturnTo(RV_PATH)} onSignedIn={() => void save()} /></div>
               <ul className="sb-si-trust">
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5" /><path d="M2.5 10h19" /><path d="M4 20L20 4" /></svg>No card needed</li>
