@@ -1,0 +1,160 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { EMPTY_FACTS } from './facts'
+import { SCRIPT_CAMERAS, SCRIPT_PROMPT_VERSION, SCRIPT_SHOOTS, SCRIPT_TONES } from './prompts.server'
+import { judgeModels, keepStory, promptFor, sheetBlock, writeScriptLab, type Caller } from './script.server'
+import { parseScript, shotPlan, type ScriptAsk, type Sheet } from './script'
+import { CAMERA_KEYS, SHOOTS, SHOOT_KEYS, TONE_KEYS } from './shoots'
+
+// An invented listing, never a real one.
+const SHEET: Sheet = {
+  facts: { ...EMPTY_FACTS, address: '412 Alder Lane', price: '$2,150,000', beds: '3', baths: '2', type: 'Single family', city: 'Menlo Park, CA', schools: 'Menlo Park City School District' },
+  details: ['Original hardwood floors', 'Heritage oak'], must_say: ['Offers due Tuesday'], never_say: ['cozy'],
+}
+const ASK: ScriptAsk = { shoot: 'reveal', tone: 'funny', length: 15, camera: 'me', rooms: [], story: '  The light at four   is why I took it. ', open_house: 'Saturday 1 to 4' }
+
+test('every video, tone and camera choice has its own instructions', () => {
+  for (const k of SHOOT_KEYS) assert.ok(SCRIPT_SHOOTS[k], k)
+  for (const k of TONE_KEYS) assert.ok(SCRIPT_TONES[k]?.includes('STRUCTURE:'), k)
+  for (const k of CAMERA_KEYS) assert.ok(SCRIPT_CAMERAS[k], k)
+  assert.match(SCRIPT_PROMPT_VERSION, /^rscript-\d/)
+  // three different structures, not one with other adjectives
+  assert.equal(new Set(TONE_KEYS.map((k) => SCRIPT_TONES[k]!.split('STRUCTURE:')[1])).size, 3)
+})
+
+test('the prompt carries the sheet, the agent’s words and the exact shot list, with nothing left unfilled', () => {
+  for (const s of SHOOTS) for (const length of s.lengths) for (const tone of TONE_KEYS) for (const camera of CAMERA_KEYS) {
+    const ask: ScriptAsk = { ...ASK, shoot: s.key, length, tone, camera }
+    const p = promptFor(SHEET, ask, [])
+    assert.ok(!/\{\{[A-Z_]+\}\}|\(no [a-z_]+\)/.test(p), `${s.key} ${tone} ${camera}: unfilled`)
+    const plan = shotPlan(ask, SHEET.facts.type)
+    assert.ok(p.includes(`${length} seconds, ${plan.length} shots`))
+    assert.ok(p.includes(`${plan.length}. `) && !p.includes(`\n${plan.length + 1}. `), `${s.key} ${length}: the shot list has ${plan.length} shots`)
+  }
+  const p = promptFor(SHEET, ASK, [])
+  assert.ok(p.includes('Address: 412 Alder Lane'))
+  assert.ok(p.includes('Price: $2,150,000'))
+  assert.ok(p.includes('Original hardwood floors · Heritage oak'))
+  assert.ok(p.includes('The light at four is why I took it.'))
+  assert.ok(p.includes('Saturday 1 to 4'))
+  assert.ok(p.includes('"Offers due Tuesday"') && p.includes('"cozy"'))
+})
+
+test('only Funny sees the joke bar and the agent topics; no voice means no spoken line', () => {
+  assert.ok(promptFor(SHEET, ASK, []).includes('WHAT AGENTS JOKE ABOUT'))
+  assert.ok(!promptFor(SHEET, { ...ASK, tone: 'trust' }, []).includes('WHAT AGENTS JOKE ABOUT'))
+  assert.ok(!promptFor(SHEET, { ...ASK, tone: 'luxury' }, []).includes('WHAT AGENTS JOKE ABOUT'))
+  assert.ok(promptFor(SHEET, { ...ASK, camera: 'text' }, []).includes('no spoken line'))
+})
+
+test('a second tone is told what the first one said, so it is not the same script', () => {
+  const plan = shotPlan({ ...ASK, tone: 'trust' }, SHEET.facts.type)
+  const first = parseScript({ shots: plan.map((_, i) => ({ room: 'Front door', move: 'Front camera.', line: `Line number ${i} here.`, text: 'Label' })) }, plan, 'me')!
+  const p = promptFor(SHEET, { ...ASK, tone: 'luxury' }, [], [{ tone: 'trust', script: first }])
+  assert.ok(p.includes('ALREADY HAS THIS VIDEO IN ANOTHER TONE'))
+  assert.ok(p.includes('TRUSTWORTHY:') && p.includes('Line number 0 here.'))
+  assert.ok(!promptFor(SHEET, ASK, []).includes('ALREADY HAS THIS VIDEO'))
+})
+
+test('an empty sheet claims nothing; the story is kept as typed; the judge is never a writer', () => {
+  assert.ok(sheetBlock({ facts: { ...EMPTY_FACTS, address: '1 A St' }, details: [], must_say: [], never_say: [] }).includes('claim no feature'))
+  assert.ok(!sheetBlock(SHEET).includes('Open house'))
+  assert.equal(keepStory('  a   b  '), 'a b')
+  assert.equal(keepStory('x'.repeat(900)).length, 600)
+  const writers = ['openai/gpt-5', 'google/gemini-3-flash-preview']
+  const judges = judgeModels(writers)
+  assert.equal(judges.length, 2)
+  for (const j of judges) assert.ok(!writers.includes(j))
+})
+
+/* ── the run, with stand-in models (no model is called in a test) ── */
+const TRUST: ScriptAsk = { ...ASK, tone: 'trust', story: '' }
+const PLAIN: Sheet = { ...SHEET, must_say: [], never_say: [] }
+const draft = (middle: string) => JSON.stringify({ shots: [
+  { room: 'Front door', move: 'Front camera. Stand by the door.', line: 'Just listed in Menlo Park: 412 Alder Lane.', text: 'Just listed' },
+  { room: 'Living room', move: 'Pan slowly across the floor.', line: middle, text: 'The floors' },
+  { room: 'The street', move: 'Hold on the front of the home.', line: 'Three bedrooms, two baths, $2,150,000. Open house Saturday, 1 to 4.', text: '$2,150,000' },
+] })
+const GOOD_A = draft('The floors are the original hardwood.')
+const GOOD_B = draft('Original hardwood floors run through the living room.')
+const BROKEN = draft('Perfect for a growing family.')
+const INVENTED = draft('The floors were refinished by hand last spring.')
+const answer = (text: string) => ({ text, error: null }) as unknown as Awaited<ReturnType<Caller>>
+const noAnswer = () => ({ text: '', error: 'timeout' }) as unknown as Awaited<ReturnType<Caller>>
+/** Stand-in models: writers answer from a queue; a judge is a function of its prompt. */
+function fake(writers: Record<string, string[]>, judge: (prompt: string, model: string) => string | null) {
+  const asked: { model: string; prompt: string }[] = []
+  const call = (async (o: { model: string; messages: { content: string }[] }) => {
+    const prompt = o.messages[0]!.content
+    asked.push({ model: o.model, prompt })
+    if (o.model in writers) { const next = writers[o.model]!.shift(); return next === undefined ? noAnswer() : answer(next) }
+    const v = judge(prompt, o.model)
+    return v === null ? noAnswer() : answer(v)
+  }) as unknown as Caller
+  return { call, asked }
+}
+const io = (f: ReturnType<typeof fake>) => ({ call: f.call, writers: ['w1', 'w2'], judges: ['j1', 'j2'] })
+const quiet = async <T>(run: () => Promise<T>): Promise<T> => { const was = console.warn; console.warn = () => {}; try { return await run() } finally { console.warn = was } }
+
+test('two clean drafts: the judge reads both against the sheet and its pick is shown', async () => {
+  const f = fake({ w1: [GOOD_A], w2: [GOOD_B] }, () => JSON.stringify({ drafts: [{ n: 1, unsupported: [] }, { n: 2, unsupported: [] }], best: 2, why: 'more specific' }))
+  const r = await writeScriptLab(PLAIN, TRUST, [], io(f))
+  assert.equal(r.candidates.length, 2)
+  assert.equal(r.winner, 1)
+  assert.equal(r.judge, 'j1')
+  assert.equal(r.why, 'more specific')
+  assert.equal(f.asked.length, 3)
+})
+
+test('a draft that states a fact the sheet does not give is dropped, even when the judge liked it', async () => {
+  const f = fake({ w1: [INVENTED], w2: [GOOD_B] }, () => JSON.stringify({ drafts: [{ n: 1, unsupported: ['refinished by hand last spring'] }, { n: 2, unsupported: [] }], best: 1, why: 'x' }))
+  const r = await writeScriptLab(PLAIN, TRUST, [], io(f))
+  assert.equal(r.winner, 1)
+  assert.deepEqual(r.candidates[0]!.checks.map((c) => c.rule), ['a fact the sheet does not give'])
+})
+
+test('a broken rule is never shown: the writers are told which line broke which rule and try once more', async () => {
+  const f = fake({ w1: [BROKEN, GOOD_A], w2: [BROKEN, GOOD_B] }, () => JSON.stringify({ drafts: [{ n: 1, unsupported: [] }, { n: 2, unsupported: [] }], best: 1, why: 'ok' }))
+  const r = await writeScriptLab(PLAIN, TRUST, [], io(f))
+  assert.equal(r.candidates.length, 4)
+  assert.equal(r.winner, 2)
+  const second = f.asked.filter((a) => a.model === 'w1')[1]!.prompt
+  assert.ok(second.includes('YOUR LAST ATTEMPT BROKE THESE RULES') && second.includes('fair housing'))
+  // nothing passes twice: nothing is shown
+  const g = fake({ w1: [BROKEN, BROKEN], w2: [BROKEN, BROKEN] }, () => '{}')
+  const none = await writeScriptLab(PLAIN, TRUST, [], io(g))
+  assert.equal(none.winner, -1)
+  assert.equal(none.candidates.length, 4)
+})
+
+test('a judge that does not answer is replaced by the second; with no reading at all, nothing is shown', async () => {
+  await quiet(async () => {
+    const f = fake({ w1: [GOOD_A], w2: [GOOD_B] }, (_p, model) => (model === 'j1' ? null : JSON.stringify({ drafts: [{ n: 1, unsupported: [] }, { n: 2, unsupported: [] }], best: 1, why: 'ok' })))
+    const r = await writeScriptLab(PLAIN, TRUST, [], io(f))
+    assert.equal(r.winner, 0)
+    assert.equal(r.judge, 'j2')
+    const g = fake({ w1: [GOOD_A], w2: [GOOD_B] }, () => null)
+    const none = await writeScriptLab(PLAIN, TRUST, [], io(g))
+    assert.equal(none.winner, -1)
+    assert.equal(none.judge, null)
+  })
+})
+
+test('a writer that gives nothing usable is named; one good draft is still read and shown', async () => {
+  await quiet(async () => {
+    const f = fake({ w1: ['not json at all'], w2: [GOOD_B] }, () => JSON.stringify({ drafts: [{ n: 1, unsupported: [] }], best: 1, why: 'only one' }))
+    const r = await writeScriptLab(PLAIN, TRUST, [], io(f))
+    assert.equal(r.candidates.length, 1)
+    assert.equal(r.winner, 0)
+    assert.ok(r.lost[0]!.startsWith('w1: unreadable'))
+  })
+})
+
+test('a second tone that says the first one again is rejected', async () => {
+  const plan = shotPlan(TRUST, PLAIN.facts.type)
+  const first = parseScript(JSON.parse(GOOD_A), plan, 'me')!
+  const f = fake({ w1: [GOOD_A, GOOD_A], w2: [GOOD_A, GOOD_A] }, () => '{}')
+  const r = await writeScriptLab(PLAIN, { ...TRUST, tone: 'luxury' }, [{ tone: 'trust', script: first }], io(f))
+  assert.equal(r.winner, -1)
+  assert.ok(r.candidates.every((c) => c.checks.some((k) => k.rule.startsWith('too close to the Trustworthy script'))))
+})

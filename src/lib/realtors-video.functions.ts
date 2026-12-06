@@ -3,8 +3,10 @@
 // dark so the founder tests end to end first.
 //
 // Slice 1: read a listing from a link or pasted text into the fact sheet,
-// and save the sheet once the agent has confirmed it. Scripts, filming and
-// the finished video come in later slices.
+// and save the sheet once the agent has confirmed it.
+// Slice 2: the script writer, for the admin bench only (/realtors-lab): write
+// one script, rate it, read the ledger. Agents get scripts in a later slice,
+// with filming and the finished video.
 //
 // What is stored: the fact sheet as the agent confirmed it (a listing's
 // address and facts are what the videos are about: the same planned
@@ -16,7 +18,15 @@ import { z } from 'zod'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 import { CHIP_MAX, DETAILS_MAX, FACT_KEYS, SAY_MAX, cleanChips, cleanFacts, detailsFromText, factsFromListing, safeListingUrl, statusFromListing, type Facts } from './realtors/video/facts'
 import { missingTable, takeRead, type Reader } from './realtors/video/reads'
-import { STATUS_KEYS, type SaleStatus } from './realtors/video/shoots'
+import { CAMERA_KEYS, LENGTHS, ROOM_KEYS, SHOOT_KEYS, STATUS_KEYS, TONE_KEYS, lengthAllowed, type Length, type SaleStatus, type VideoTone } from './realtors/video/shoots'
+import type { Script, ScriptAsk } from './realtors/video/script'
+import type { ScriptRun } from './realtors/video/script.server'
+
+async function requireAdmin(context: unknown): Promise<void> {
+  const c = context as { supabase: any; userId: string }
+  const { data } = await c.supabase.rpc('has_role', { _user_id: c.userId, _role: 'admin' })
+  if (!data) throw new Error('Forbidden')
+}
 
 function isAnon(context: unknown): boolean {
   return !!(context as { claims?: { is_anonymous?: boolean } }).claims?.is_anonymous
@@ -192,4 +202,82 @@ export const getMyListing = createServerFn({ method: 'POST' })
     if (!(await realtorsVideoOpenFor(admin, userId))) return { listing: null }
     const { data } = await admin.from('realtor_listings').select('*').eq('user_id', userId).order('updated_at', { ascending: false }).limit(1).maybeSingle()
     return { listing: data ? asSaved(data) : null }
+  })
+
+/* ───────────────────────── the script writer (slice 2) ─────────────────────────
+   Admin only for now: the lab writes real scripts with the real writer (two
+   models, the checks, the fact reading) so the founder can rate them before
+   any agent sees one. Nothing here is counted against anyone. */
+const SheetForScript = z.object({ facts: z.record(z.string(), z.string().max(400)), details: Chips(DETAILS_MAX), must_say: Chips(SAY_MAX), never_say: Chips(SAY_MAX) })
+const AskIn = z.object({
+  shoot: z.enum(SHOOT_KEYS), tone: z.enum(TONE_KEYS), length: z.number().refine((n) => (LENGTHS as readonly number[]).includes(n)),
+  camera: z.enum(CAMERA_KEYS), rooms: z.array(z.enum(ROOM_KEYS)).max(ROOM_KEYS.length), story: z.string().max(600), open_house: z.string().max(160),
+})
+const ScriptIn = z.object({ shots: z.array(z.object({ room: z.string().max(60), move: z.string().max(240), seconds: z.number(), line: z.string().max(400), text: z.string().max(200) })).min(1).max(ROOM_KEYS.length + 1) })
+
+export type LabScriptResult =
+  | { ok: true; eval_id: string | null; prompt_version: string; script: Script; run: ScriptRun }
+  | { ok: false; reason: 'crisis' | 'bad_length' }
+  | { ok: false; reason: 'chips'; chips: { chip: string; word: string }[] }
+  | { ok: false; reason: 'failed'; run: ScriptRun }
+
+/** Admin only: write one script (one video, one tone) with nothing hidden.
+ *  `others` are the scripts already written for this listing and video in
+ *  other tones: the new one may not be the same script in other words. */
+export const labWriteScript = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ sheet: SheetForScript, ask: AskIn, others: z.array(z.object({ tone: z.enum(TONE_KEYS), script: ScriptIn })).max(2).optional() }).parse(d))
+  .handler(async ({ data, context }): Promise<LabScriptResult> => {
+    await requireAdmin(context)
+    if (!lengthAllowed(data.ask.shoot, data.ask.length)) return { ok: false, reason: 'bad_length' }
+    const sheet = { facts: cleanFacts(data.sheet.facts), details: cleanChips(data.sheet.details, DETAILS_MAX), must_say: cleanChips(data.sheet.must_say, SAY_MAX), never_say: cleanChips(data.sheet.never_say, SAY_MAX) }
+    const ask: ScriptAsk = { ...data.ask, length: data.ask.length as Length }
+    const { writeScript } = await import('./realtors/video/script.server')
+    const { SCRIPT_PROMPT_VERSION } = await import('./realtors/video/prompts.server')
+    const r = await writeScript(sheet, ask, (data.others ?? []).filter((o) => o.tone !== ask.tone))
+    if (!r.ok) return r
+    let evalId: string | null = null
+    try {
+      const admin = await adminDb()
+      const { data: row } = await admin.from('realtor_script_evals').insert({ sheet, ask, result: r.run, shoot: ask.shoot, tone: ask.tone, prompt_version: SCRIPT_PROMPT_VERSION }).select('id').single()
+      evalId = row?.id ?? null
+    } catch (e) {
+      console.warn('[realtors-lab] eval not stored (table missing?)', e instanceof Error ? e.message : e)
+    }
+    return { ok: true, eval_id: evalId, prompt_version: SCRIPT_PROMPT_VERSION, script: r.script, run: r.run }
+  })
+
+/** Admin only: pick / cut / rewrite on one lab script. */
+export const rateLabScript = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ eval_id: z.string().uuid(), rating: z.enum(['pick', 'cut', 'rewrite']), notes: z.string().max(1000).optional() }).parse(d))
+  .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
+    await requireAdmin(context)
+    const admin = await adminDb()
+    const { error } = await admin.from('realtor_script_evals').update({ rating: data.rating, notes: data.notes ?? null }).eq('id', data.eval_id)
+    return { ok: !error }
+  })
+
+type Tally = { pick: number; cut: number; rewrite: number }
+export type LabScriptLedger = { total: number; unrated: number; by_tone: Record<VideoTone, Tally>; by_version: Record<string, Tally> } & Tally
+
+/** Admin only: the lab's ledger, by tone and by prompt version. */
+export const labScriptEvals = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({}).parse(d ?? {}))
+  .handler(async ({ context }): Promise<LabScriptLedger> => {
+    await requireAdmin(context)
+    const admin = await adminDb()
+    const { data } = await admin.from('realtor_script_evals').select('rating, tone, prompt_version')
+    const rows: { rating: string | null; tone: string; prompt_version: string }[] = data ?? []
+    const zero = (): Tally => ({ pick: 0, cut: 0, rewrite: 0 })
+    const out: LabScriptLedger = { total: rows.length, unrated: 0, ...zero(), by_tone: { funny: zero(), trust: zero(), luxury: zero() }, by_version: {} }
+    for (const r of rows) {
+      const rating = r.rating === 'pick' || r.rating === 'cut' || r.rating === 'rewrite' ? r.rating : null
+      if (!rating) { out.unrated++; continue }
+      out[rating]++
+      if (r.tone in out.by_tone) out.by_tone[r.tone as VideoTone][rating]++
+      ;(out.by_version[r.prompt_version] ??= zero())[rating]++
+    }
+    return out
   })

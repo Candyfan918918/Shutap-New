@@ -43,6 +43,7 @@ import { Route as MirrorRouteImport } from './routes/mirror'
 import { Route as PreferencesRouteImport } from './routes/preferences'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RealtorsLabRouteImport } from './routes/realtors-lab'
 import { Route as RelationshipsRouteImport } from './routes/relationships'
 import { Route as ReportRouteImport } from './routes/report'
 import { Route as RoomRouteImport } from './routes/room'
@@ -291,6 +292,11 @@ const PricingRoute = PricingRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RealtorsLabRoute = RealtorsLabRouteImport.update({
+  id: '/realtors-lab',
+  path: '/realtors-lab',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RelationshipsRoute = RelationshipsRouteImport.update({
@@ -752,6 +758,7 @@ export interface FileRoutesByFullPath {
   '/preferences': typeof PreferencesRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/realtors-lab': typeof RealtorsLabRoute
   '/relationships': typeof RelationshipsRoute
   '/report': typeof ReportRoute
   '/room': typeof RoomRoute
@@ -867,6 +874,7 @@ export interface FileRoutesByTo {
   '/preferences': typeof PreferencesRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/realtors-lab': typeof RealtorsLabRoute
   '/relationships': typeof RelationshipsRoute
   '/report': typeof ReportRoute
   '/room': typeof RoomRoute
@@ -984,6 +992,7 @@ export interface FileRoutesById {
   '/preferences': typeof PreferencesRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/realtors-lab': typeof RealtorsLabRoute
   '/relationships': typeof RelationshipsRoute
   '/report': typeof ReportRoute
   '/room': typeof RoomRoute
@@ -1101,6 +1110,7 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/pricing'
     | '/privacy'
+    | '/realtors-lab'
     | '/relationships'
     | '/report'
     | '/room'
@@ -1216,6 +1226,7 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/pricing'
     | '/privacy'
+    | '/realtors-lab'
     | '/relationships'
     | '/report'
     | '/room'
@@ -1332,6 +1343,7 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/pricing'
     | '/privacy'
+    | '/realtors-lab'
     | '/relationships'
     | '/report'
     | '/room'
@@ -1449,6 +1461,7 @@ export interface RootRouteChildren {
   PreferencesRoute: typeof PreferencesRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  RealtorsLabRoute: typeof RealtorsLabRoute
   RelationshipsRoute: typeof RelationshipsRoute
   ReportRoute: typeof ReportRoute
   RoomRoute: typeof RoomRoute
@@ -1753,6 +1766,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/realtors-lab': {
+      id: '/realtors-lab'
+      path: '/realtors-lab'
+      fullPath: '/realtors-lab'
+      preLoaderRoute: typeof RealtorsLabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/relationships': {
@@ -2412,6 +2432,7 @@ const rootRouteChildren: RootRouteChildren = {
   PreferencesRoute: PreferencesRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  RealtorsLabRoute: RealtorsLabRoute,
   RelationshipsRoute: RelationshipsRoute,
   ReportRoute: ReportRoute,
   RoomRoute: RoomRoute,

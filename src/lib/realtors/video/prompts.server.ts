@@ -1,0 +1,125 @@
+// Shutap for Realtors, the video product (Dec 5 2026): the script prompts.
+// Server only. The agent gives the true things (the confirmed fact sheet,
+// what they tell buyers about the house); Shutap drafts the script around
+// them and never adds a fact. Same bones as the small-business skits: two
+// writers from different families, checks before anyone sees a line, and a
+// judge from a third that also reads every draft against the sheet.
+// SCRIPT_PROMPT_VERSION is stamped on every script; bump on any edit.
+export const SCRIPT_PROMPT_VERSION = 'rscript-0.1'
+
+/** Each tone is its own structure (how it opens, its pace, how it closes),
+ *  never the same script with different adjectives. Facts are the same in all. */
+export const SCRIPT_TONES: Record<string, string> = {
+  funny: `FUNNY. The agent is in on the joke, and the joke is on the agent, the market or house hunting. The house is the straight man: it is never the punchline.
+STRUCTURE: the opening is a joke about the agent's own job, the market or house hunting, with the fact said straight inside it. Each middle shot says one true thing about the home correctly, then gives it one small turn. The closing shot says the facts straight and ends on the smallest joke of the script, or on none.
+PACE: conversational, one laugh a shot at most, the turn word last. A shot with nothing funny in it is fine; a forced joke is not.`,
+  trust: `TRUSTWORTHY. A calm, plain-spoken agent who respects the viewer's time.
+STRUCTURE: the opening is the single most useful fact: what this is, where, and the price if the sheet has one. Every shot after it is one fact and one plain reason it matters in the house (what it is, what it does, where it sits), never who it suits. The closing shot says exactly how to see it.
+PACE: full, short sentences. Numbers and specifics instead of adjectives. No jokes, no exclamation marks, no hype words (stunning, amazing, dream, must-see, won't last).`,
+  luxury: `LUXURY. Understated and unhurried; the picture does the work.
+STRUCTURE: the opening is a place or an image, never a number. Each shot is a few words; fragments are welcome. The price appears once, late and plain, or not at all when the sheet has none. The closing shot is an invitation, not a pitch.
+PACE: the fewest words of any tone. No jokes, no exclamation marks, no superlatives (stunning, breathtaking, dream, best, ultimate), no "luxury" or "luxurious".`,
+}
+
+/** Who is on camera decides what a shot can be and who speaks. */
+export const SCRIPT_CAMERAS: Record<string, string> = {
+  me: 'ME AND THE PROPERTY. The agent films themselves for some shots (the move says "Front camera." and they talk to the lens) and the home for the others (back camera, the agent speaking from behind it). The first shot or the last shot is the agent to the front camera. "line" is what the agent says.',
+  voice: 'PROPERTY ONLY, THE AGENT\'S VOICE. Every shot is the home; the agent is never in the picture and no move asks for the front camera. "line" is what the agent says from behind the camera while filming.',
+  text: 'PROPERTY ONLY, NO VOICE. Every shot is the home; nobody speaks and the agent is never in the picture. "line" is "" in every shot. "text" carries the whole message as words on screen.',
+}
+
+/** What each video is for. */
+export const SCRIPT_SHOOTS: Record<string, string> = {
+  reveal: 'QUICK REVEAL (just listed). A short first look: this home just came on the market. One strong detail, the facts, how to see it.',
+  tour: 'THE TOUR (just listed). A walk through the whole home, one shot for every room on the shot list, in that order, then the closing shot. Every room gets its own shot even when the sheet says nothing about it.',
+  neighborhood: 'NEIGHBORHOOD AND SCHOOLS (just listed). Where the home is. Everything said about the area comes from the agent\'s own words or is a name the sheet gives (the city, the neighborhood, the schools the listing names). You know nothing else about this place.',
+  invite: 'THE INVITE (open house). An invitation to the open house: when (only if the agent gave the day and time), where, and a reason to come.',
+  moment: 'OPEN-HOUSE MOMENT (open house, filmed during it). One small scene of the agent at their own open house: the waiting, the sign, the flyers, the cookies, the door. Three beats: setup, worse, turn. The scene is about the agent, never about a visitor.',
+  doors: '"DOORS ARE OPEN" (open house, filmed during it). The open house is on right now: come over.',
+  alert: 'PRICE ALERT (price changed). The price is new. Say the new price exactly as the sheet has it. Never say the old price, the size of the change, or why it changed, unless the agent\'s own words give it.',
+}
+
+/** In-house list (Dec 5 2026) of what agents joke about among themselves,
+ *  written by Shutap after reading agent humor pages and forums. Topics and
+ *  mechanisms only: no line here is quoted from anyone. The joke never lands
+ *  on a seller, a buyer or a neighbor, so those topics are left out. */
+export const AGENT_TOPICS = `WHAT AGENTS JOKE ABOUT (topics to build your own line on; use at most one a shot, never copy the wording):
+- the phrases every agent says ("will not last", "priced to sell") and knowing they say them
+- listing-speak against plain words ("cozy", "charming", "full of potential")
+- the agent's own headshot, older than something in the house
+- the open house: the sign, the balloons, the flyers nobody takes, the cookies, the quiet first hour
+- the lockbox and the keys
+- the agent's car as an office; working every weekend
+- the online price estimate that disagrees with everyone
+- house hunting itself: the saved searches, the refreshing, touring in socks
+- the agent's own filming and their fourth take
+- saying the city's name one time too many`
+
+export const SCRIPT_RULES = `HARD RULES (every shot, every tone):
+- NOTHING ADDED. Every fact you state is on THE FACT SHEET or in THE AGENT'S OWN WORDS. No feature, finish, appliance, view, renovation, room, distance, commute, shop, park, restaurant or history that is not there. A room the sheet says nothing about is named and shown, and nothing is claimed about it. If a fact is not given, do not need it.
+- EXACT NUMBERS. The price, beds, baths, sizes and the year are copied character for character ($2,150,000 stays $2,150,000; never "$2.15M", never "about", never rounded). A number that is not on the sheet or in the agent's words does not exist.
+- FAIR HOUSING IS LAW. Describe the property, never who should live in it or who lives near it. No "family", "kids", "couples", "retirees", "safe", "quiet neighborhood", "good schools", "exclusive", nothing about religion, race, national origin, disability, sex or familial status, and no coded version of these. A school or a district is a name the listing gave, said as a name, with no opinion about it.
+- NEVER THE SELLER, THE BUYERS OR THE NEIGHBORS: not as the joke, not at all. Do not say "seller", "buyer", "owner" or "neighbor". No person is named except the agent, and only if the agent's own words give their name.
+- THE AREA. You know nothing about this neighborhood, street or city beyond the names on the sheet. Anything else about the area comes from THE AGENT'S OWN WORDS, kept as they said it.
+- DAYS AND TIMES. A day, a date or a clock time may be said only if it is in THE OPEN HOUSE or the agent's words, exactly as given. With none given, say "open house" with no day and no time.
+- MUST SAY: every phrase under MUST SAY appears word for word somewhere in the script. NEVER SAY: no phrase under NEVER SAY appears anywhere.
+- ONE SHOT, ONE JOB. Follow THE SHOT LIST exactly: the same number of shots, in the same order, each doing its job, in its room when a room is given. No two shots say the same thing.
+- "move" is what to film, said to the agent in one or two short commands ("Front camera. Stand by the door." / "Pan slowly across the counters."). One action a person alone with a phone can do in the seconds given. Never ask them to film people, children, family photos, a license plate or another home.
+- "line" is said aloud in one breath: at most the shot's spoken words. Plain words a person would say to a friend.
+- "text" is the words on screen for that shot: at most the shot's words on screen. Not a transcript of the line; a label a viewer with the sound off can read in two seconds.
+- No emojis. No hashtags. US English.`
+
+export const SCRIPT_PROMPT = `You write the script a real estate agent films on their phone and posts as one short vertical video for one listing. The agent films it themselves, shot by shot. You draft; the agent decides.
+
+THE VIDEO: {{SHOOT}}
+LENGTH: {{LENGTH}} seconds, {{SHOTS}} shots.
+
+THE TONE: {{TONE}}
+
+WHO IS ON CAMERA: {{CAMERA}}
+
+THE FACT SHEET (confirmed by the agent; the only facts there are):
+{{SHEET}}
+
+THE AGENT'S OWN WORDS about this home (typed or spoken; may be empty):
+{{STORY}}
+THE OPEN HOUSE (the agent's words; may be empty): {{OPEN_HOUSE}}
+
+MUST SAY: {{MUST_SAY}}
+NEVER SAY: {{NEVER_SAY}}
+
+THE SHOT LIST (write exactly these shots, in this order):
+{{PLAN}}
+Where a shot has no room given, choose one of: {{PLACES}}.
+
+${SCRIPT_RULES}
+{{TOPICS}}{{STANDARD}}{{OTHERS}}
+Return only JSON, no prose:
+{"shots":[{"room":"where it is filmed","move":"what to film","line":"what the agent says","text":"the words on screen"}]}`
+
+/** One call does two jobs: read every draft against the sheet (a fact the
+ *  sheet does not give drops the draft), then pick the one to show. */
+export const SCRIPT_JUDGE_PROMPT = `You check and rank scripts written for a real estate agent's short listing video. You are not the writer.
+
+THE VIDEO: {{SHOOT}}
+THE TONE: {{TONE}}
+
+THE FACT SHEET (the only facts there are):
+{{SHEET}}
+
+THE AGENT'S OWN WORDS: {{STORY}}
+THE OPEN HOUSE: {{OPEN_HOUSE}}
+MUST SAY: {{MUST_SAY}}
+
+THE DRAFTS:
+{{DRAFTS}}
+
+STEP 1, for each draft: list every claim about the property, the area, the price or the schedule that is NOT on the fact sheet and NOT in the agent's own words. A claim is a stated feature, finish, room, view, distance, number, date, time, or anything about the neighborhood or who lives there. A joke about the agent, the market or house hunting is not a claim. Naming a room on the shot list is not a claim. Repeating the sheet in other words is not a claim. Be strict about invented features ("chef's kitchen", "sun-filled", "newly renovated", "minutes from") and quote the words.
+
+STEP 2: among the drafts with no such claim, pick the one an agent would actually film and post, by this tone's own measure:
+- Funny: the laughs land, the facts are still said correctly, the house is never the punchline.
+- Trustworthy: the most useful facts first, plain and specific, nothing hyped.
+- Luxury: the fewest words, the calmest, nothing that sells too hard.
+In every tone: sayable in one breath per shot, specific to THIS home (a script that fits any home loses).
+
+Return only JSON: {"drafts":[{"n":1,"unsupported":["quoted words", "…"]}],"best":<draft number>,"why":"one sentence on the winner"}`
