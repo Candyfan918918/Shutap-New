@@ -11,7 +11,7 @@
 // "Lights on, counters clear" is an instruction, not a claim.
 import type { Facing } from './film'
 import { wordCount, type ScriptShot } from './script'
-import type { ShootKey, VideoCamera, VideoTone } from './shoots'
+import { unitFor, type ShootKey, type VideoCamera, type VideoTone } from './shoots'
 
 export type FilmPick = { camera: VideoCamera; tone: VideoTone; shoot?: ShootKey }
 
@@ -61,8 +61,24 @@ export function speakSeconds(line: string): number {
   return Math.max(1, Math.round(wordCount(line) / 2.6))
 }
 
+/** A line this long is read off the scrolling teleprompter, not remembered. */
+export const PROMPTER_WORDS = 28
+export function needsPrompter(line: string): boolean {
+  return wordCount(line) > PROMPTER_WORDS
+}
+
+/** How long the teleprompter takes to scroll a line: reading pace, changed
+ *  by the agent's Slower or Faster, and always done a second before the take
+ *  ends. Never under three seconds. */
+export const PROMPTER_SPEEDS = [0.85, 1, 1.2] as const
+export function prompterSeconds(line: string, takeSeconds: number, speed = 1): number {
+  const reading = wordCount(line) / (2.6 * speed)
+  return Math.round(Math.max(3, Math.min(takeSeconds - 1, reading)) * 10) / 10
+}
+
 export function timingTip(shot: Pick<ScriptShot, 'line' | 'seconds'>): string {
   if (!shot.line) return `${shot.seconds} seconds of picture. Hold the start for a beat before you move.`
+  if (needsPrompter(shot.line)) return 'The words scroll when you tap record. Read at their pace; set Slower or Faster first if it is not yours.'
   const say = Math.min(shot.seconds, speakSeconds(shot.line))
   return `Tap record, take a breath, then speak. The line takes about ${say} of your ${shot.seconds} seconds.`
 }
@@ -85,7 +101,7 @@ export function shotGuide(shot: ScriptShot, index: number, total: number, pick: 
 }
 
 export type FilmPlan = {
-  /** "8 shots · about 64 seconds of filming" */
+  /** "8 shots · about 64 seconds of filming", or "3 takes · …" for the rundown */
   summary: string
   /** what to get ready, for this video */
   prep: string[]
@@ -99,17 +115,19 @@ const INDOORS = /living|kitchen|bedroom|bath|garage/i
  *  the agent picked. */
 export function filmPlan(shots: readonly ScriptShot[], pick: FilmPick): FilmPlan {
   const seconds = shots.reduce((n, s) => n + s.seconds, 0)
+  const unit = unitFor(pick.shoot)
   const prep: string[] = ['Phone upright, lens wiped, Do Not Disturb on.']
+  if (pick.shoot === 'rundown') prep.push('You read every take off the screen. Read the script aloud once before you film.', 'Hold the phone at eye level so your eyes stay near the lens while you read.')
   if (shots.some((s) => INDOORS.test(s.room))) prep.push('Every light on, blinds open, counters and beds cleared.')
   if (pick.shoot === 'tour') prep.push(`Walk the route once before you film: ${shots.map((s) => s.room).join(' → ')}.`)
   if (pick.shoot === 'moment' || pick.shoot === 'doors') prep.push('Film it during the open house, with the sign out.')
   if (pick.shoot === 'invite') prep.push('Film it before the open house, so there is time to post it.')
   const onCamera = pick.camera === 'me' ? shots.filter((s) => /\b(front camera|to (the )?camera|to the lens|selfie)\b/i.test(s.move)).length : 0
-  if (onCamera) prep.push(`You are on camera for ${onCamera} ${onCamera === 1 ? 'shot' : 'shots'}: check what is behind you.`)
+  if (onCamera) prep.push(`You are on camera for ${onCamera} ${onCamera === 1 ? unit : `${unit}s`}: check what is behind you.`)
   prep.push(pick.camera === 'text' ? 'Nobody speaks, but the sound of the home is recorded: keep it quiet.' : 'Somewhere quiet: TV, dishwasher and fans off.')
   prep.push('No people, family photos, license plates or neighbors’ houses in any shot.')
   return {
-    summary: `${shots.length} shots · about ${seconds} seconds of filming`,
+    summary: `${shots.length} ${unit}s · about ${seconds} seconds of filming`,
     prep,
     shots: shots.map((s, i) => ({ n: i + 1, room: s.room, move: s.move, seconds: s.seconds })),
   }

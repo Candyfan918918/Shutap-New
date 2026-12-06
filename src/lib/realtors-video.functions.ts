@@ -18,7 +18,7 @@ import { z } from 'zod'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 import { CHIP_MAX, DETAILS_MAX, FACT_KEYS, SAY_MAX, cleanChips, cleanFacts, detailsFromText, factsFromListing, safeListingUrl, statusFromListing, type Facts } from './realtors/video/facts'
 import { missingTable, takeRead, type Reader } from './realtors/video/reads'
-import { CAMERA_KEYS, LENGTHS, ROOM_KEYS, SHOOT_KEYS, STATUS_KEYS, TONE_KEYS, lengthAllowed, type Length, type SaleStatus, type VideoTone } from './realtors/video/shoots'
+import { CAMERA_KEYS, LENGTHS, ROOM_KEYS, SHOOT_KEYS, STATUS_KEYS, TONE_KEYS, cameraAllowed, lengthAllowed, type Length, type SaleStatus, type VideoTone } from './realtors/video/shoots'
 import type { Script, ScriptAsk } from './realtors/video/script'
 import type { ScriptRun } from './realtors/video/script.server'
 
@@ -217,7 +217,7 @@ const ScriptIn = z.object({ shots: z.array(z.object({ room: z.string().max(60), 
 
 export type LabScriptResult =
   | { ok: true; eval_id: string | null; prompt_version: string; script: Script; run: ScriptRun }
-  | { ok: false; reason: 'crisis' | 'bad_length' }
+  | { ok: false; reason: 'crisis' | 'bad_length' | 'bad_camera' }
   | { ok: false; reason: 'chips'; chips: { chip: string; word: string }[] }
   | { ok: false; reason: 'failed'; run: ScriptRun }
 
@@ -230,6 +230,8 @@ export const labWriteScript = createServerFn({ method: 'POST' })
   .handler(async ({ data, context }): Promise<LabScriptResult> => {
     await requireAdmin(context)
     if (!lengthAllowed(data.ask.shoot, data.ask.length)) return { ok: false, reason: 'bad_length' }
+    // the rundown is read aloud: "no voice" is not offered for it
+    if (!cameraAllowed(data.ask.shoot, data.ask.camera)) return { ok: false, reason: 'bad_camera' }
     const sheet = { facts: cleanFacts(data.sheet.facts), details: cleanChips(data.sheet.details, DETAILS_MAX), must_say: cleanChips(data.sheet.must_say, SAY_MAX), never_say: cleanChips(data.sheet.never_say, SAY_MAX) }
     const ask: ScriptAsk = { ...data.ask, length: data.ask.length as Length }
     const { writeScript } = await import('./realtors/video/script.server')

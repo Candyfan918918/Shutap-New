@@ -1,20 +1,21 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { limitFor } from '../../entitlements'
-import { CAMERAS, LENGTHS, ROOM_KEYS, SHOOTS, STATUS_KEYS, TONE_KEYS, VIDEO_COUNT_KIND, defaultLength, lengthAllowed, lengthLabel, secondsPerShot, shootByKey, shootsFor, shotCount, tourRooms } from './shoots'
+import { CAMERAS, CAMERA_KEYS, LENGTHS, ROOM_KEYS, SHOOTS, STATUS_KEYS, TONE_KEYS, VIDEO_COUNT_KIND, cameraAllowed, defaultLength, lengthAllowed, lengthLabel, secondsPerShot, shootByKey, shootsFor, shotCount, tourRooms, unitFor } from './shoots'
 
-test('three statuses, seven videos: 3 just listed, 3 open house, 1 price changed', () => {
+test('three statuses, eight videos: 4 just listed, 3 open house, 1 price changed', () => {
   assert.deepEqual(STATUS_KEYS, ['listed', 'open', 'price'])
-  assert.deepEqual(shootsFor('listed').map((s) => s.name), ['Quick reveal', 'The tour', 'Neighborhood and schools'])
+  assert.deepEqual(shootsFor('listed').map((s) => s.name), ['Quick reveal', 'The tour', 'Neighborhood and schools', 'The full rundown'])
   assert.deepEqual(shootsFor('open').map((s) => s.name), ['The invite', 'Open-house moment', 'Doors are open'])
   assert.deepEqual(shootsFor('price').map((s) => s.name), ['Price alert'])
-  assert.equal(SHOOTS.length, 7)
+  assert.equal(SHOOTS.length, 8)
 })
 
-test('lengths are 15, 30 and 60; defaults follow the brief; only the tour is 60', () => {
+test('lengths are 15, 30 and 60; defaults follow the brief; only the tour and the rundown are 60', () => {
   assert.deepEqual([...LENGTHS], [15, 30, 60])
-  assert.deepEqual(SHOOTS.map((s) => [s.key, defaultLength(s.key)]), [['reveal', 15], ['tour', 60], ['neighborhood', 30], ['invite', 15], ['moment', 15], ['doors', 15], ['alert', 15]])
-  for (const s of SHOOTS) assert.equal(lengthAllowed(s.key, 60), s.key === 'tour')
+  assert.deepEqual(SHOOTS.map((s) => [s.key, defaultLength(s.key)]), [['reveal', 15], ['tour', 60], ['neighborhood', 30], ['rundown', 60], ['invite', 15], ['moment', 15], ['doors', 15], ['alert', 15]])
+  for (const s of SHOOTS) assert.equal(lengthAllowed(s.key, 60), s.key === 'tour' || s.key === 'rundown')
+  assert.equal(lengthAllowed('rundown', 30), false)
   assert.equal(lengthAllowed('invite', 30), true)
   assert.equal(lengthAllowed('moment', 30), false)
   assert.equal(lengthAllowed('doors', 30), false)
@@ -50,6 +51,17 @@ test('the label marks the difference: seconds and shots', () => {
   assert.equal(lengthLabel('invite', 30), '30 sec · 5 shots')
   assert.equal(lengthLabel('tour', 60), '60 sec · 8 shots')
   assert.equal(lengthLabel('tour', 60, ['front', 'kitchen', 'yard']), '60 sec · 4 shots')
+})
+
+test('the full rundown is three takes of 20 seconds, read aloud', () => {
+  assert.equal(shotCount('rundown', 60), 3)
+  assert.equal(secondsPerShot(60, shotCount('rundown', 60)), 20)
+  assert.equal(lengthLabel('rundown', 60), '60 sec · 3 takes')
+  assert.equal(unitFor('rundown'), 'take')
+  assert.equal(unitFor('tour'), 'shot')
+  assert.equal(unitFor(undefined), 'shot')
+  assert.deepEqual(CAMERA_KEYS.filter((c) => cameraAllowed('rundown', c)), ['me', 'voice'])
+  for (const s of SHOOTS.filter((x) => x.key !== 'rundown')) for (const c of CAMERA_KEYS) assert.equal(cameraAllowed(s.key, c), true)
 })
 
 test('seconds are shared evenly and never under 2', () => {

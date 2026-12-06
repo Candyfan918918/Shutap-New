@@ -33,7 +33,7 @@ const BACK: Partial<Record<Step, Step>> = { paste: 'link', sheet: 'link', signin
 /** The camera test on the holding screen (slice 3, admin only): the three
  *  sizes a video comes in, filmed with stand-in lines until the script
  *  screens are built. Removed when the real flow reaches the camera. */
-const CAMERA_TESTS: { shoot: ShootKey; length: Length }[] = [{ shoot: 'reveal', length: 15 }, { shoot: 'invite', length: 30 }, { shoot: 'tour', length: 60 }]
+const CAMERA_TESTS: { shoot: ShootKey; length: Length }[] = [{ shoot: 'reveal', length: 15 }, { shoot: 'invite', length: 30 }, { shoot: 'tour', length: 60 }, { shoot: 'rundown', length: 60 }]
 
 type Draft = {
   step: Step
@@ -344,7 +344,7 @@ export function RealtorsVideoFlow() {
               <div className="rv-test">
                 <p className="sb-small">Camera test</p>
                 <p className="sb-note" style={{ textAlign: 'left' }}>Film with stand-in lines to try the camera. Each shot is kept on this phone as you go.</p>
-                {CAMERA_TESTS.map((t) => <button key={t.shoot} type="button" className="sb-white" onClick={() => { ev('rv_camera_test', t); setTest(t); go('film') }}>Film {lengthLabel(t.shoot, t.length)}</button>)}
+                {CAMERA_TESTS.map((t) => <button key={t.shoot} type="button" className="sb-white" onClick={() => { ev('rv_camera_test', t); setTest(t); go('film') }}>{t.shoot === 'rundown' ? 'Teleprompter · ' : 'Film '}{lengthLabel(t.shoot, t.length)}</button>)}
               </div>
             </div>
             <div className="sb-foot">

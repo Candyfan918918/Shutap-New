@@ -8,6 +8,11 @@
 //           how to say it, what to film, tips for this room and camera,
 //           record (it stops itself at the shot's seconds), redo, flip
 //
+// The full rundown (Dec 5 2026, Candy: "build the rundown") is read aloud:
+// its takes are short paragraphs, so the line becomes a teleprompter that
+// scrolls at reading pace from the moment record is tapped, with Slower and
+// Faster remembered on the phone.
+//
 // The script is shown exactly as the agent chose it on the step before
 // (Candy, Dec 5 2026): this screen adds instruction around the lines and
 // never changes a word of them.
@@ -27,14 +32,16 @@ import { DEFAULT_TEXT_STYLE, TEXT_STYLES, textStyle, type TextStyleKey } from '@
 import { fileName, give } from '@/pages/smallbusiness/Film'
 import { dropClips, keepClip, keptClips } from '@/lib/realtors/video/clips'
 import { facingFor, filmedSoFar, prompterFor, type Facing } from '@/lib/realtors/video/film'
-import { filmPlan, shotGuide } from '@/lib/realtors/video/guide'
+import { PROMPTER_SPEEDS, filmPlan, needsPrompter, prompterSeconds, shotGuide } from '@/lib/realtors/video/guide'
 import type { ScriptShot } from '@/lib/realtors/video/script'
-import type { ShootKey, VideoCamera, VideoTone } from '@/lib/realtors/video/shoots'
+import { unitFor, type ShootKey, type VideoCamera, type VideoTone } from '@/lib/realtors/video/shoots'
 
 type Phase = 'ask' | 'help' | 'film' | 'make' | 'ready' | 'clips'
 const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEvent(name, { product: 'realtors', surface: 'video', ...props }) }
 const STYLE_KEY = 'shutap_rv_style'
 const TIPS_KEY = 'shutap_rv_tips'
+const PACE_KEY = 'shutap_rv_pace'
+const PACE_NAMES = ['Slower', 'Normal', 'Faster'] as const
 
 export type MadeVideo = ComposeResult & { style: TextStyleKey; facing: Facing; shots: number }
 export type RealtorFilmProps = {
@@ -91,6 +98,16 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
   const plan = filmPlan(shots, { camera, tone, shoot })
   // the tips can be put away; the choice is remembered on this phone
   const [tips, setTips] = useState<boolean>(() => { try { return localStorage.getItem(TIPS_KEY) !== 'off' } catch { return true } })
+  // the rundown's takes are paragraphs: the line scrolls as a teleprompter
+  const unit = unitFor(shoot)
+  const Unit = unit === 'take' ? 'Take' : 'Shot'
+  const prompter = !allIn && needsPrompter(shot.line)
+  const [pace, setPace] = useState<number>(() => { try { const v = localStorage.getItem(PACE_KEY); return v === '0' ? 0 : v === '2' ? 2 : 1 } catch { return 1 } })
+  const pickPace = (i: number) => { setPace(i); try { localStorage.setItem(PACE_KEY, String(i)) } catch { /* noop */ } ev('rv_pace', { pace: PACE_NAMES[i]!.toLowerCase() }) }
+  const roll = prompterSeconds(shot.line, per, PROMPTER_SPEEDS[pace])
+  const scroller = useRef<HTMLDivElement | null>(null)
+  const words = useRef<HTMLParagraphElement | null>(null)
+  const [travel, setTravel] = useState(0)
   const toggleTips = () => { const next = !tips; setTips(next); try { localStorage.setItem(TIPS_KEY, next ? 'on' : 'off') } catch { /* noop */ } ev('rv_tips', { on: next }) }
 
   // the shots filmed before a phone call or a closed tab come back
@@ -184,6 +201,8 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
       void keepClip(clipKey, n, blob).then((ok) => { if (!ok) problem('not_kept', String(n + 1)) })
     }
     setNote(null)
+    // the teleprompter starts from the top and travels the text's own height
+    if (scroller.current && words.current) { scroller.current.scrollTop = 0; setTravel(Math.max(0, words.current.scrollHeight - scroller.current.clientHeight)) }
     setRecording(true)
     const stopAt = Date.now() + per * 1000
     setLeft(Math.ceil(per))
@@ -258,16 +277,16 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
         <div className={`sb-mid${phase === 'ask' ? ' top rv-plan' : ''}`}>
           {phase === 'ask' ? (
             <>
-              {back > 0 && <p className="rv-warn" role="status">{back} of your {total} shots are still here from before. You carry on from shot {Math.min(back + 1, total)}.</p>}
+              {back > 0 && <p className="rv-warn" role="status">{back} of your {total} {unit}s are still here from before. You carry on from {unit} {Math.min(back + 1, total)}.</p>}
               <div className="sb-card" style={{ cursor: 'default' }}>
                 <b>Get ready</b>
                 <ul className="rv-list">{plan.prep.map((p) => <li key={p}>{p}</li>)}</ul>
               </div>
               <div className="sb-card" style={{ cursor: 'default' }}>
-                <b>Your shots, in order</b>
+                <b>Your {unit}s, in order</b>
                 <ol className="rv-shots">{plan.shots.map((s) => <li key={s.n}><span className="n">{s.n}</span><span className="w"><b>{s.room} · {s.seconds} sec</b>{s.move}</span></li>)}</ol>
               </div>
-              <p className="sb-note">Your lines stay exactly as you chose them. Each shot is kept on this phone as you film it. Your phone will ask for the camera and the mic: tap Allow both times.</p>
+              <p className="sb-note">Your lines stay exactly as you chose them. Each {unit} is kept on this phone as you film it. Your phone will ask for the camera and the mic: tap Allow both times.</p>
             </>
           ) : (
             <>
@@ -294,11 +313,23 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
           </button>
           <div className="sb-glass sb-brief">
-            <p className="n">{allIn ? `All ${total} shots are in` : `Shot ${at + 1} of ${total} · ${shot.room} · ${per} sec`}</p>
-            {/* the teleprompter: the line the agent says, or the words on screen when nobody speaks */}
-            {!allIn && <p className="say"><span>{say.label}</span>{say.words}</p>}
-            {!allIn && <p className="rv-how">{guide.how}</p>}
-            {!allIn && <p className="act">{shot.move}</p>}
+            <p className="n">{allIn ? `All ${total} ${unit}s are in` : `${Unit} ${at + 1} of ${total} · ${shot.room} · ${per} sec`}</p>
+            {/* every shot is in: the camera stays on, full screen, and the agent picks the look of the words (Candy, Dec 5 2026: the same screen as small business) */}
+            {allIn && <p className="act rv-pick">Pick how the words look, then tap “Make my video”.</p>}
+            {/* the line the agent says, or the words on screen when nobody speaks */}
+            {!allIn && !prompter && <p className="say"><span>{say.label}</span>{say.words}</p>}
+            {/* a paragraph is read, not remembered: it scrolls at reading pace from the moment record is tapped, exactly as written */}
+            {prompter && (
+              <>
+                <p className="rv-read">Read</p>
+                <div ref={scroller} className={`rv-prompter${recording ? ' rolling' : ''}`}>
+                  <p ref={words} style={recording ? { transform: `translateY(-${travel}px)`, transition: `transform ${roll}s linear 0.8s` } : undefined}>{say.words}</p>
+                </div>
+                {!recording && <div className="rv-pace" role="group" aria-label="Teleprompter pace">{PACE_NAMES.map((n, i) => <button key={n} type="button" aria-pressed={i === pace} onClick={() => pickPace(i)}>{n}</button>)}</div>}
+              </>
+            )}
+            {!allIn && !(prompter && recording) && <p className="rv-how">{guide.how}</p>}
+            {!allIn && !(prompter && recording) && <p className="act">{shot.move}</p>}
             {/* tips for this room, this camera and these seconds: put away while recording, so only the line is left to read */}
             {!allIn && !recording && tips && <ul className="rv-tips">{guide.tips.map((t) => <li key={t}>{t}</li>)}</ul>}
             {!allIn && !recording && <button type="button" className="rv-tips-toggle" onClick={toggleTips}>{tips ? 'Hide tips' : 'Show tips'}</button>}
@@ -311,7 +342,7 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
           {note && <p className="sb-glass sb-status" role="alert">{note}</p>}
           <p className={`sb-glass sb-status${recording ? ' rec' : ''}`}>{recording ? `Recording · ${left}s` : allIn ? 'Ready to make your video' : `Tap to record · up to ${Math.ceil(per)}s · Don’t film people, family photos or the neighbors’ houses.`}</p>
           <div className="sb-rec-row">
-            <div className="sb-glass rv-dots" role="img" aria-label={`${clips.length} of ${total} shots filmed`}>{shots.map((_, k) => <span key={k} className={k < clips.length ? 'on' : k === clips.length ? 'now' : ''} />)}</div>
+            <div className="sb-glass rv-dots" role="img" aria-label={`${clips.length} of ${total} ${unit}s filmed`}>{shots.map((_, k) => <span key={k} className={k < clips.length ? 'on' : k === clips.length ? 'now' : ''} />)}</div>
             <div className="sb-rec-wrap">
               <button type="button" className={`sb-rec${recording ? ' on' : ''}`} aria-label={recording ? 'Stop recording' : 'Start recording'} disabled={allIn} onClick={record} />
               {recording && <svg className="sb-count" viewBox="0 0 76 76" aria-hidden><circle cx="38" cy="38" r="35" style={{ animationDuration: `${per}s` }} /></svg>}
@@ -319,7 +350,7 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
             <button type="button" className="sb-glass sb-redo" disabled={recording || !clips.length} onClick={redo}>Redo</button>
           </div>
           {allIn && <div className="sb-styles" role="group" aria-label="Text style">{TEXT_STYLES.map((t) => <button key={t.key} type="button" className={t.key === style ? 'on' : ''} aria-pressed={t.key === style} onClick={() => pickStyle(t.key)}>{t.name}</button>)}</div>}
-          {allIn ? <button type="button" className="sb-btn" disabled={recording} onClick={() => void make()}>Make my video</button> : <p className="sb-glass sb-status quiet">{clips.length ? `${total - clips.length} more to film` : `Film all ${total} shots first`}</p>}
+          {allIn ? <button type="button" className="sb-btn" disabled={recording} onClick={() => void make()}>Make my video</button> : <p className="sb-glass sb-status quiet">{clips.length ? `${total - clips.length} more to film` : `Film all ${total} ${unit}s first`}</p>}
         </div>
       </div>
     )
@@ -351,8 +382,8 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
 
   return (
     <div className="sb-screen">
-      <div className="sb-head"><h1 className="sb-h1">Your {total} shots <b>are saved here</b></h1><p className="sb-sub">This phone couldn’t put them together with the words. Save the shots and post them as they are, or try again on another phone.</p></div>
-      <div className="sb-mid top">{clips.map((_, i) => <button key={i} type="button" className="sb-white" onClick={() => void saveClip(i)}>Save shot {i + 1} · {shots[i]?.room}</button>)}</div>
+      <div className="sb-head"><h1 className="sb-h1">Your {total} {unit}s <b>are saved here</b></h1><p className="sb-sub">This phone couldn’t put them together with the words. Save the {unit}s and post them as they are, or try again on another phone.</p></div>
+      <div className="sb-mid top">{clips.map((_, i) => <button key={i} type="button" className="sb-white" onClick={() => void saveClip(i)}>Save {unit} {i + 1} · {shots[i]?.room}</button>)}</div>
       <div className="sb-foot"><button type="button" className="sb-quiet" onClick={finish}>Done</button></div>
     </div>
   )

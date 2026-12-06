@@ -51,3 +51,11 @@ test('the camera test has exactly the planned shots: 3, 5, or one per room and a
   // nobody speaks: no line anywhere
   assert.ok(cameraTestScript(FACTS, { shoot: 'reveal', length: 15, rooms: [], tone: 'trust', camera: 'text' }).shots.every((x) => x.line === ''))
 })
+
+test('the teleprompter test has three takes of stand-in words long enough to scroll', async () => {
+  const { needsPrompter } = await import('./guide')
+  const s = cameraTestScript(FACTS, { shoot: 'rundown', length: 60, rooms: [], tone: 'trust', camera: 'me' })
+  assert.equal(s.shots.length, 3)
+  assert.ok(s.shots.every((x) => x.seconds === 20 && needsPrompter(x.line) && x.text.length > 0))
+  assert.ok(s.shots.every((x) => facingFor(x.move, 'me') === 'front'))
+})
