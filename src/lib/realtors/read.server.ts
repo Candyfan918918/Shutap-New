@@ -12,7 +12,7 @@ const UA = 'Mozilla/5.0 (compatible; ShutapKit/1.0; +https://shutap.com/realtors
 const BLOCKED_HOSTS = ['zillow.com', 'redfin.com', 'realtor.com', 'trulia.com', 'homes.com']
 
 export type ReadResult =
-  | { ok: true; listing: Listing; how: 'jsonld' | 'og' | 'text' | 'card'; seen?: string }
+  | { ok: true; listing: Listing; how: 'jsonld' | 'og' | 'text' | 'card'; seen?: string; /** the words the facts were read from (Dec 5 2026: the video product reads more facts from them) */ text?: string }
   | { ok: false; reason: 'bad_url' | 'blocked' | 'fetch_failed' | 'nothing_found' | 'not_a_listing'; host?: string; seen?: string }
 
 function host(u: string): string | null {
@@ -275,7 +275,7 @@ async function tryFetch(url: string, h: string): Promise<ReadResult> {
     const facts = factsFromCard(cards[idx]!)
     const listing: Listing = { ...base, ...facts } as Listing
     const seen = `${cards.length} homes on this page · reading #${idx + 1} · ${cards[idx]!.slice(0, 300)}`
-    if (listing.price || listing.address) return { ok: true, listing, how: 'card', seen }
+    if (listing.price || listing.address) return { ok: true, listing, how: 'card', seen, text: cards[idx]!.slice(0, 20000) }
   }
   const ld = fromJsonLd(jsonLd(html))
   const ogTitle = meta(html, 'og:title')
@@ -294,7 +294,7 @@ async function tryFetch(url: string, h: string): Promise<ReadResult> {
   const found = [merged.address, merged.price, merged.beds, merged.description].filter(Boolean).length
   // a thin page with no description and no structured data is a guess, not a read
   if (found < 2 || (thin && !ld && !merged.description)) return { ok: false, reason: 'nothing_found', host: h, seen }
-  return { ok: true, listing: merged, how: ld ? 'jsonld' : 'og', seen }
+  return { ok: true, listing: merged, how: ld ? 'jsonld' : 'og', seen, text: [ogTitle ?? '', ogDesc ?? '', merged.description, thin ? '' : bodyText.slice(0, 20000)].join(' ') }
 }
 
 /** Read a listing from pasted text. */
@@ -304,5 +304,5 @@ export function readListingText(text: string, source = 'pasted'): ReadResult {
   const facts = factsFromText(clean)
   const listing: Listing = { source, url: null, address: null, city: null, price: null, beds: null, baths: null, sqft: null, year_built: null, hoa: null, taxes: null, lot_sqft: null, mls: null, status: null, open_houses: [], description: clean.slice(0, 3000), photos: [], note: '', ...facts }
   if (![listing.price, listing.beds, listing.address, listing.sqft].some(Boolean)) return { ok: false, reason: 'not_a_listing' }
-  return { ok: true, listing, how: 'text' }
+  return { ok: true, listing, how: 'text', text: clean.slice(0, 20000) }
 }

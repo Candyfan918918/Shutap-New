@@ -37,8 +37,10 @@ export const readListing = createServerFn({ method: 'POST' })
       try { await requireAdmin(context) } catch { return { ok: false, reason: 'off' } }
     }
     const { readListingText, readListingUrl } = await import('./realtors/read.server')
-    if (data.text && data.text.trim().length >= 40) return readListingText(data.text)
-    if (data.url) return readListingUrl(data.url)
+    // the page's own words stay on the server (the video product reads more facts from them there)
+    const sent = (r: Awaited<ReturnType<typeof readListingUrl>>): ReadListingResult => { if (!r.ok) return r; const { text: _text, ...rest } = r; return rest }
+    if (data.text && data.text.trim().length >= 40) return sent(readListingText(data.text))
+    if (data.url) return sent(await readListingUrl(data.url))
     return { ok: false, reason: 'nothing_found' }
   })
 
