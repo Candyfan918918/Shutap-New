@@ -11,6 +11,7 @@
 //   clips   the phone cannot put it together: the three clips to save
 //
 // The clips stay on this phone; nothing is uploaded here.
+import { shotSays } from '@/lib/shops/skit'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { trackEvent } from '@/lib/tracking'
 import { markMyVideo, noteFilmProblem, recordMyVideo, videoStored, videoUploadLink, type ShopVideo } from '@/lib/shops.functions'
@@ -36,6 +37,9 @@ export type FilmProps = {
   /** leave the camera and go back to the lines */
   onBack: () => void
 }
+
+/** Where each shot sits in the skit, so an owner knows what the shot is for. */
+const SHOT_ROLE = ['The hook', 'The middle', 'The punchline'] as const
 
 export function fileName(title: string, ext: string, n?: number): string {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'video'
@@ -251,11 +255,16 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
           </button>
           <div className="sb-glass sb-brief">
-            <p className="n">{allIn ? 'All 3 shots are in' : `Shot ${shot + 1} of 3`}</p>
-            {/* the teleprompter: every word that will be on the video for this shot, so what is said and what is shown are the same. Shot 1 has the hook; the last shot ends with the code word line. */}
-            {!allIn && <p className="say"><span>Say</span>{[shot === 0 ? texts.hook : '', texts.shots[shot] ?? '', shot === 2 ? texts.code : ''].filter(Boolean).join(' ')}</p>}
-            {!allIn && <p className="act">{actions[shot]}</p>}
-            {!recording && <p className="tip">{cameraTip(camera, facing)}</p>}
+            <p className="n">{allIn ? 'All 3 shots are in' : <><span>Shot {shot + 1} of 3</span><i>{SHOT_ROLE[shot]}</i></>}</p>
+            {/* the guide: what to film, then every word to say, in the owner's own lines under the names the lines screen gives them. What is said and what is printed on the video are the same words. */}
+            {!allIn && (
+              <ol className="sb-guide">
+                <li><b>1</b><div><span>Film this</span><p>{actions[shot]}</p></div></li>
+                <li className="words"><b>2</b><div><span>Say exactly this</span>{shotSays(shot, texts).map((p) => <p key={p.label}>{p.text}</p>)}</div></li>
+              </ol>
+            )}
+            {allIn && <p className="act">Pick how the words look, then tap “Make my video”.</p>}
+            {!recording && !allIn && <p className="tip">{cameraTip(camera, facing)}</p>}
           </div>
           <button type="button" className="sb-glass sb-round" aria-label={facing === 'front' ? 'Flip to back camera' : 'Flip to front camera'} disabled={recording} onClick={() => void flip()}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9a8 8 0 0 1 14-3l2 2" /><path d="M20 4v4h-4" /><path d="M20 15a8 8 0 0 1-14 3l-2-2" /><path d="M4 20v-4h4" /></svg>
@@ -263,7 +272,8 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
         </div>
         <div className="sb-full-bottom">
           {note && <p className="sb-glass sb-status" role="alert">{note}</p>}
-          <p className={`sb-glass sb-status${recording ? ' rec' : ''}`}>{recording ? `Recording · ${left}s · Don’t film real customers.` : allIn ? 'Ready to make your video' : `Tap to record · up to ${Math.ceil(per)}s · Don’t film real customers.`}</p>
+          <p className={`sb-glass sb-status${recording ? ' rec' : ''}`}>{recording ? `Recording · ${left}s · tap the button to stop` : allIn ? 'Ready to make your video' : `${clips.length ? `Shot ${clips.length} saved ✓ · ` : ''}Tap the red button, say it, tap again to stop`}</p>
+          {!allIn && !recording && <p className="sb-fine">Up to {Math.ceil(per)} seconds a shot · Don’t film real customers.</p>}
           <div className="sb-rec-row">
             <div className="sb-thumbs sb-glass">{[0, 1, 2].map((k) => <span key={k} className={k < clips.length ? 'on' : ''}>{k < clips.length ? '✓' : k + 1}</span>)}</div>
             <div className="sb-rec-wrap">

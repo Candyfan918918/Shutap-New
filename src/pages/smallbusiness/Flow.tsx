@@ -20,7 +20,7 @@ import { anonSessionId } from '@/pages/home/joke/jokeClient'
 import { LoadingDots, SignInButtons, SignInLegal } from '@/components/signin/SignIn'
 import { countCodeWord, deleteMyVideo, findMyShop, getMyWeek, setShopReminder, getMyCreations, getMyShop, getMySkits, keepSkitLine, pickMyShop, pickMySkit, saveMyShop, touchMySkitLine, writeMySkits, type Creation, type MyWeek, type Shop, type SkitSet } from '@/lib/shops.functions'
 import { WEEK_GOAL, BUSINESS_TYPES, CAMERAS, COUNTRIES, DEFAULT_LENGTH, LENGTHS, OFFERS, VOICES, type BusinessType, type Camera, type Country, type Length, type Offer, type Voice, placeOf, countryOfLocale } from '@/lib/shops/shop'
-import { SOURCE_LABEL, skitLines, type LineKey } from '@/lib/shops/skit'
+import { SOURCE_LABEL, skitLines, type LineKey, DO_KEYS, skitActions } from '@/lib/shops/skit'
 import type { ShopMatch } from '@/lib/shops/places.server'
 import type { ShopUsage } from '@/lib/shops/allowance'
 import { PLANS, usd } from '@/lib/pricing'
@@ -165,6 +165,8 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
   const [usage, setUsage] = useState<ShopUsage | null>(null)
   const [li, setLi] = useState(0)
   const [editing, setEditing] = useState<string | null>(null)
+  /** the direction being edited beside the words, on a shot's card */
+  const [editingDo, setEditingDo] = useState<string | null>(null)
   const [options, setOptions] = useState<string[] | null>(null)
   const [tried, setTried] = useState<string[]>([])
   const [made, setMade] = useState(false)
@@ -236,6 +238,10 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
     return skitLines(skit, offer, gift).map((l) => ({ ...l, text: set?.lines[l.key as LineKey] ?? l.text }))
   }, [skit, set, offer, gift])
   const line = lines[Math.min(li, Math.max(0, lines.length - 1))]
+  /** what to film on each shot, the owner's own version where they changed it */
+  const actions = useMemo(() => (skit ? skitActions(skit, set?.lines) : []), [skit, set])
+  /** which shot's direction sits on a line's card: shot lines carry theirs, the hook and code word carry none */
+  const doAt = (key: string): number | null => (/^shot[123]$/.test(key) ? Number(key.slice(-1)) - 1 : null)
 
   async function find() {
     const q = query.trim()
@@ -432,11 +438,28 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
     go('lines')
   }
 
+  /** "Done" on a card: save the words and, on a shot, what to film, whichever changed. */
+  async function saveCard(at: number) {
+    const l = lines[at]
+    if (!set || !l || editing === null) return
+    const words = editing.trim()
+    const d = doAt(l.key)
+    const film = (editingDo ?? '').trim()
+    if (d !== null && film && film !== actions[d]) {
+      const r = await keepSkitLine({ data: { set_id: set.id, key: DO_KEYS[d]!, text: film, how: 'edit' } }).catch(() => null)
+      if (!r?.ok) { setNote(r && !r.ok && r.reason === 'rule' && r.rule ? `“What you film” needs a change: ${r.rule}.` : 'That didn’t save. Try again.'); return }
+      setSet(r.set)
+      ev('sb_direction_edited', { shot: d + 1 })
+    }
+    if (words && words !== l.text) { await keep(words, 'edit', at); return }
+    setEditing(null); setEditingDo(null); setNote(null)
+  }
+
   async function keep(text: string, how: 'edit' | 'funnier', at = li) {
     const line = lines[at]
     if (!set || !line) return
     const r = await keepSkitLine({ data: { set_id: set.id, key: line.key as LineKey, text, how } }).catch(() => null)
-    if (r?.ok) { setSet(r.set); setEditing(null); setOptions(null); setNote(null); return }
+    if (r?.ok) { setSet(r.set); setEditing(null); setEditingDo(null); setOptions(null); setNote(null); ev('sb_line_kept', { key: line.key, how }); return }
     setNote(r && !r.ok && r.reason === 'rule' && r.rule ? `That line needs a change: ${r.rule}.` : 'That didn’t save. Try again.')
   }
 
@@ -654,14 +677,14 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
           </div>
         ) : step === 'lines' && skit && line ? (
           <div className="sb-screen">
-            <div className="sb-head"><h1 className="sb-h1">Make it <b>sound like you</b></h1><p className="sb-sub">Every line of your video. Change any of them, or film it as it is.</p></div>
+            <div className="sb-head"><h1 className="sb-h1">Make it <b>sound like you</b></h1><p className="sb-sub">What you say and what you film, shot by shot. The camera will show you exactly this.</p></div>
             {/* all the lines on one screen (Candy, Nov 21 2026); the list scrolls when it is long */}
             <div className="sb-mid top sb-lines">
               {lines.map((l, i) => {
                 const on = i === li
                 return (
                   <div key={l.key} className="sb-card sb-linecard" style={{ cursor: 'default' }}>
-                    <p className="src">{l.label.toUpperCase()}</p>
+                    <p className="src">{l.key === 'hook' ? 'THE HOOK · YOU SAY IT FIRST, ON SHOT 1' : l.key === 'code' ? 'THE CODE WORD · YOU SAY IT LAST, ON SHOT 3' : `SHOT ${l.key.slice(-1)} · WHAT YOU SAY`}</p>
                     {on && editing !== null ? (
                       <textarea className="sb-input" rows={3} maxLength={200} aria-label={`Edit ${l.label}`} value={editing} onChange={(e) => setEditing(e.target.value)} />
                     ) : on && options ? (
@@ -669,11 +692,17 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
                     ) : (
                       <b className="say">{l.text}</b>
                     )}
+                    {/* what to film on this shot: shown here, and theirs to change, so the camera never shows a direction they have not seen */}
+                    {doAt(l.key) !== null && !(on && options) && (
+                      on && editing !== null
+                        ? <label className="sb-do-edit"><span>What you film</span><textarea className="sb-input" rows={2} maxLength={200} aria-label={`Edit what you film on shot ${l.key.slice(-1)}`} value={editingDo ?? ''} onChange={(e) => setEditingDo(e.target.value)} /></label>
+                        : <p className="sb-do"><span>What you film</span>{actions[doAt(l.key)!]}</p>
+                    )}
                     {on && note && <p className="sb-err">{note}</p>}
                     {!(on && options) && (
                       <div className="sb-grid2">
                         <button type="button" className="sb-white" style={{ color: '#8e1043', fontWeight: 700 }} disabled={l.key === 'code' || (on && editing !== null)} onClick={() => void funnier(i)}>Funnier</button>
-                        <button type="button" className="sb-white" onClick={() => { if (on && editing !== null) { if (editing.trim() && editing.trim() !== l.text) void keep(editing.trim(), 'edit', i); else setEditing(null) } else { setLi(i); setOptions(null); setNote(null); setEditing(l.text) } }}>{on && editing !== null ? 'Done' : 'Edit'}</button>
+                        <button type="button" className="sb-white" onClick={() => { if (on && editing !== null) { void saveCard(i) } else { setLi(i); setOptions(null); setNote(null); setEditing(l.text); setEditingDo(doAt(l.key) !== null ? actions[doAt(l.key)!] ?? '' : null) } }}>{on && editing !== null ? 'Done' : 'Edit'}</button>
                       </div>
                     )}
                   </div>
@@ -686,7 +715,7 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
           <Film
             setId={set.id}
             title={skit.title}
-            actions={skit.shots.map((s) => s.action)}
+            actions={actions}
             texts={{
               hook: lines.find((l) => l.key === 'hook')?.text ?? skit.hook,
               shots: [1, 2, 3].map((n) => lines.find((l) => l.key === `shot${n}`)?.text ?? skit.shots[n - 1]?.text ?? ''),

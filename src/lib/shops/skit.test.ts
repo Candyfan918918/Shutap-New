@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkLine, checkSet, checkSkit, parseSkit, parseSkits, repeatsOffer, skitLines, textWordCap, type Skit, type SkitContext } from './skit'
+import { checkLine, checkSet, checkSkit, parseSkit, parseSkits, repeatsOffer, skitLines, textWordCap, type Skit, type SkitContext, skitActions, shotSays } from './skit'
 
 const CTX: SkitContext = { length: 15, camera: 'team', hasDay: true, ownWords: '' }
 const skit = (over: Partial<Skit> = {}): Skit => ({
@@ -95,4 +95,20 @@ test('the code word is never the offer said back', () => {
   const ctx = { ...CTX, ownWords: 'a free cookie', offer: 'a free cookie' }
   assert.equal(checkSkit(skit({ word: 'free cookie' }), ctx).some((c) => /inside joke/.test(c.rule)), true)
   assert.deepEqual(checkSkit(skit(), ctx), [])
+})
+test('what you film: the owner’s own direction wins, and it is checked', () => {
+  const s = skit()
+  assert.deepEqual(skitActions(s, undefined), s.shots.map((x) => x.action))
+  assert.equal(skitActions(s, { do2: '  Hold the cup up to the window  ' })[1], 'Hold the cup up to the window')
+  assert.equal(skitActions(s, { do2: '   ' })[1], s.shots[1]!.action)
+  assert.equal(checkLine('do1', 'Point the camera at the sink and wait', { ...CTX, length: 7 }), null)
+  assert.match(checkLine('do1', Array(31).fill('pan').join(' '), CTX)!, /at most 30 words/)
+  assert.equal(checkLine('do3', '  ', CTX), 'a line cannot be empty')
+})
+test('the camera shows every word, on the shot it is said', () => {
+  const t = { hook: 'POV: one small drip', shots: ['It started small.', 'Then the bucket.', 'We sell umbrellas now.'], code: 'Say “new password” for a free cookie.' }
+  assert.deepEqual(shotSays(0, t).map((p) => p.text), [t.hook, t.shots[0]])
+  assert.deepEqual(shotSays(1, t).map((p) => p.text), [t.shots[1]])
+  assert.deepEqual(shotSays(2, t).map((p) => p.text), [t.shots[2], t.code])
+  assert.deepEqual(shotSays(2, { ...t, code: '' }).map((p) => p.label), ['Shot 3'])
 })
