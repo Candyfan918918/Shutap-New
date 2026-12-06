@@ -2,12 +2,17 @@
 // shots and get the finished video, on the agent's own phone. A video is 3,
 // 5 or up to 8 shots (a tour is one per room and a closing shot).
 //
-//   ask     "Turn on camera and mic"
+//   ask     "Before you film": the shot list of the script the agent chose,
+//           what to get ready for this video, then "Turn on camera and mic"
 //   film    the camera, full screen, one shot at a time: the line on top,
-//           what to film under it, record (it stops itself at the shot's
-//           seconds), redo, flip
+//           how to say it, what to film, tips for this room and camera,
+//           record (it stops itself at the shot's seconds), redo, flip
+//
+// The script is shown exactly as the agent chose it on the step before
+// (Candy, Dec 5 2026): this screen adds instruction around the lines and
+// never changes a word of them.
 //   make    the video being put together while the agent watches
-//   ready   the video, "Save for TikTok, Instagram and other apps"
+//   ready   the video, "Save to your phone" (Candy, Dec 5 2026)
 //   clips   the phone cannot put it together: the shots to save one by one
 //
 // Each shot is kept on this phone the moment it is filmed (clips.ts), so a
@@ -22,12 +27,14 @@ import { DEFAULT_TEXT_STYLE, TEXT_STYLES, textStyle, type TextStyleKey } from '@
 import { fileName, give } from '@/pages/smallbusiness/Film'
 import { dropClips, keepClip, keptClips } from '@/lib/realtors/video/clips'
 import { facingFor, filmedSoFar, prompterFor, type Facing } from '@/lib/realtors/video/film'
+import { filmPlan, shotGuide } from '@/lib/realtors/video/guide'
 import type { ScriptShot } from '@/lib/realtors/video/script'
-import type { VideoCamera } from '@/lib/realtors/video/shoots'
+import type { ShootKey, VideoCamera, VideoTone } from '@/lib/realtors/video/shoots'
 
 type Phase = 'ask' | 'help' | 'film' | 'make' | 'ready' | 'clips'
 const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEvent(name, { product: 'realtors', surface: 'video', ...props }) }
 const STYLE_KEY = 'shutap_rv_style'
+const TIPS_KEY = 'shutap_rv_tips'
 
 export type MadeVideo = ComposeResult & { style: TextStyleKey; facing: Facing; shots: number }
 export type RealtorFilmProps = {
@@ -35,8 +42,12 @@ export type RealtorFilmProps = {
   clipKey: string
   /** for the saved file's name */
   title: string
+  /** the script, exactly as the agent chose it */
   shots: ScriptShot[]
   camera: VideoCamera
+  /** the tone and the video picked: the instruction follows them */
+  tone: VideoTone
+  shoot?: ShootKey
   /** the end card: the address, and the line under it */
   end: { name: string; place: string }
   /** the "— shutap.com" mark on every frame (the Free plan) */
@@ -48,7 +59,7 @@ export type RealtorFilmProps = {
   onBack: () => void
 }
 
-export function RealtorFilm({ clipKey, title, shots, camera, end, marked, onMade, onDone, onBack }: RealtorFilmProps) {
+export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, marked, onMade, onDone, onBack }: RealtorFilmProps) {
   const total = shots.length
   const [phase, setPhase] = useState<Phase>('ask')
   const [facing, setFacing] = useState<Facing>(facingFor(shots[0]?.move ?? '', camera))
@@ -76,6 +87,11 @@ export function RealtorFilm({ clipKey, title, shots, camera, end, marked, onMade
   const shot = shots[at]!
   const per = shot.seconds
   const say = prompterFor(shot)
+  const guide = shotGuide(shot, at, total, { camera, tone, shoot }, facing)
+  const plan = filmPlan(shots, { camera, tone, shoot })
+  // the tips can be put away; the choice is remembered on this phone
+  const [tips, setTips] = useState<boolean>(() => { try { return localStorage.getItem(TIPS_KEY) !== 'off' } catch { return true } })
+  const toggleTips = () => { const next = !tips; setTips(next); try { localStorage.setItem(TIPS_KEY, next ? 'on' : 'off') } catch { /* noop */ } ev('rv_tips', { on: next }) }
 
   // the shots filmed before a phone call or a closed tab come back
   useEffect(() => {
@@ -238,13 +254,20 @@ export function RealtorFilm({ clipKey, title, shots, camera, end, marked, onMade
   if (phase === 'ask' || phase === 'help') {
     return (
       <div className="sb-screen">
-        <div className="sb-head">{phase === 'help' ? <><h1 className="sb-h1">Your camera <b>is off</b></h1><p className="sb-sub">Your script is saved. Turn the camera and mic on, then try again.</p></> : <><h1 className="sb-h1">Turn on <b>camera and mic</b></h1><p className="sb-sub">Your phone will ask twice. Tap Allow both times.</p></>}</div>
-        <div className="sb-mid">
+        <div className="sb-head">{phase === 'help' ? <><h1 className="sb-h1">Your camera <b>is off</b></h1><p className="sb-sub">Your script is saved. Turn the camera and mic on, then try again.</p></> : <><h1 className="sb-h1">Before <b>you film</b></h1><p className="sb-sub">{plan.summary}</p></>}</div>
+        <div className={`sb-mid${phase === 'ask' ? ' top rv-plan' : ''}`}>
           {phase === 'ask' ? (
             <>
-              <div className="sb-card" style={{ cursor: 'default' }}><b>Camera</b><span>To film your {total} shots</span></div>
-              <div className="sb-card" style={{ cursor: 'default' }}><b>Microphone</b><span>{camera === 'text' ? 'To record the sound of the home' : 'To record your voice'}</span></div>
-              {back > 0 ? <p className="sb-note">{back} of your {total} shots are still here from before.</p> : <p className="sb-note">You film right here. Each shot is kept on this phone as you go.</p>}
+              {back > 0 && <p className="rv-warn" role="status">{back} of your {total} shots are still here from before. You carry on from shot {Math.min(back + 1, total)}.</p>}
+              <div className="sb-card" style={{ cursor: 'default' }}>
+                <b>Get ready</b>
+                <ul className="rv-list">{plan.prep.map((p) => <li key={p}>{p}</li>)}</ul>
+              </div>
+              <div className="sb-card" style={{ cursor: 'default' }}>
+                <b>Your shots, in order</b>
+                <ol className="rv-shots">{plan.shots.map((s) => <li key={s.n}><span className="n">{s.n}</span><span className="w"><b>{s.room} · {s.seconds} sec</b>{s.move}</span></li>)}</ol>
+              </div>
+              <p className="sb-note">Your lines stay exactly as you chose them. Each shot is kept on this phone as you film it. Your phone will ask for the camera and the mic: tap Allow both times.</p>
             </>
           ) : (
             <>
@@ -274,8 +297,11 @@ export function RealtorFilm({ clipKey, title, shots, camera, end, marked, onMade
             <p className="n">{allIn ? `All ${total} shots are in` : `Shot ${at + 1} of ${total} · ${shot.room} · ${per} sec`}</p>
             {/* the teleprompter: the line the agent says, or the words on screen when nobody speaks */}
             {!allIn && <p className="say"><span>{say.label}</span>{say.words}</p>}
+            {!allIn && <p className="rv-how">{guide.how}</p>}
             {!allIn && <p className="act">{shot.move}</p>}
-            {!allIn && !recording && !(facing === 'front' && /front camera/i.test(shot.move)) && <p className="tip">{facing === 'front' ? 'Front camera.' : 'Back camera.'}{camera !== 'me' ? ' The home only.' : ''}</p>}
+            {/* tips for this room, this camera and these seconds: put away while recording, so only the line is left to read */}
+            {!allIn && !recording && tips && <ul className="rv-tips">{guide.tips.map((t) => <li key={t}>{t}</li>)}</ul>}
+            {!allIn && !recording && <button type="button" className="rv-tips-toggle" onClick={toggleTips}>{tips ? 'Hide tips' : 'Show tips'}</button>}
           </div>
           <button type="button" className="sb-glass sb-round" aria-label={facing === 'front' ? 'Flip to back camera' : 'Flip to front camera'} disabled={recording} onClick={() => void flip()}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9a8 8 0 0 1 14-3l2 2" /><path d="M20 4v4h-4" /><path d="M20 15a8 8 0 0 1-14 3l-2-2" /><path d="M4 20v-4h4" /></svg>
@@ -316,7 +342,7 @@ export function RealtorFilm({ clipKey, title, shots, camera, end, marked, onMade
         <div className="sb-mid top"><div className="sb-cam"><video src={result.url} controls playsInline loop preload="auto" onLoadedMetadata={(e) => { try { e.currentTarget.currentTime = 0.05 } catch { /* the first frame is only a preview */ } }} /></div></div>
         <div className="sb-foot">
           <div className="sb-styles light" role="group" aria-label="Text style: tap one to make the video again in that look">{TEXT_STYLES.map((t) => <button key={t.key} type="button" className={t.key === style ? 'on' : ''} aria-pressed={t.key === style} onClick={() => { if (t.key === style) return; pickStyle(t.key); if (result) URL.revokeObjectURL(result.url); setResult(null); setSaved(false); void make(t.key) }}>{t.name}</button>)}</div>
-          <button type="button" className="sb-btn" style={{ fontSize: 16 }} onClick={() => void save()}>{saved ? 'Saved ✓ · save again' : 'Save for TikTok, Instagram and other apps'}</button>
+          <button type="button" className="sb-btn" style={{ fontSize: 16 }} onClick={() => void save()}>{saved ? 'Saved ✓ · save again' : 'Save to your phone'}</button>
           <button type="button" className="sb-quiet" onClick={finish}>{saved ? 'Done' : 'Not now'}</button>
         </div>
       </div>

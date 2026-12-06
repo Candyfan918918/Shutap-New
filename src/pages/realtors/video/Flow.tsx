@@ -234,7 +234,7 @@ export function RealtorsVideoFlow() {
 
         {testScript ? (
           <RealtorFilm
-            clipKey={clipKey(testScript, 'me')} title={d.facts.address} shots={testScript.shots} camera="me" end={endCardFor(d.facts)} marked
+            clipKey={clipKey(testScript, 'me')} title={d.facts.address} shots={testScript.shots} camera="me" tone="trust" shoot={test?.shoot} end={endCardFor(d.facts)} marked
             onMade={(v) => ev('rv_camera_test_made', { shots: v.shots, seconds: v.seconds, ext: v.ext })}
             onDone={() => { setTest(null); go('saved') }} onBack={() => { setTest(null); go('saved') }}
           />

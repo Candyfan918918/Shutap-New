@@ -22,5 +22,15 @@
 .rv-dots span.on { background: #fff; }
 .rv-dots span.now { background: transparent; box-shadow: inset 0 0 0 2px #f7b6cf; }
 .rv-full .sb-brief .say { font-size: 21px; font-weight: 700; line-height: 1.26; }
+.rv-full .sb-brief .rv-how { margin-top: 6px; font-size: 13.5px; font-weight: 600; line-height: 1.35; color: #f7b6cf; }
+.rv-full .sb-brief .rv-tips { margin: 8px 0 0; padding: 8px 0 0 16px; border-top: 1px solid rgba(255, 255, 255, .16); display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, .86); }
+.rv-full .sb-brief .rv-tips-toggle { margin-top: 6px; border: 0; background: transparent; padding: 4px 0; font: 600 12px var(--inter); letter-spacing: .04em; color: rgba(255, 255, 255, .7); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.rv .rv-plan { gap: 12px; padding-bottom: 16px; }
+.rv .rv-list { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
+.rv .rv-shots { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rv .rv-shots li { display: flex; gap: 12px; align-items: flex-start; }
+.rv .rv-shots .n { flex-shrink: 0; width: 26px; height: 26px; border-radius: 999px; background: var(--tint); color: var(--wine); display: grid; place-items: center; font-size: 13px; font-weight: 700; margin: 0; }
+.rv .rv-shots .w { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.rv .rv-shots .w b { display: block; font-size: 14.5px; color: var(--ink); }
 .rv-test { display: flex; flex-direction: column; gap: 8px; }
 .rv-over { position: fixed; inset: 0; z-index: 1500; overflow-y: auto; }

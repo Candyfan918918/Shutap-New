@@ -2,7 +2,7 @@
 // rules of the filming screen. Pure and safe in the browser; the camera
 // itself is in src/pages/realtors/video/Film.tsx.
 import type { Facts } from './facts'
-import { shotPlan, type Script, type ScriptAsk } from './script'
+import { shotPlan, type Script, type ScriptAsk, type ScriptShot } from './script'
 import type { VideoCamera } from './shoots'
 
 export type Facing = 'front' | 'back'
@@ -57,7 +57,7 @@ export function cameraTestScript(facts: Facts, ask: Pick<ScriptAsk, 'shoot' | 'l
       const room = p.room ?? (i === 0 ? 'Front door' : i === last ? 'The street' : `Stop ${i + 1}`)
       const words = i === 0 ? `Camera test. ${end.name || 'This listing'}.` : i === last ? (end.place ? `${end.place}.` : 'The last shot.') : `Shot ${i + 1}: ${room.toLowerCase()}.`
       const move = i === 0 && ask.camera === 'me' ? 'Front camera. Say the line to the lens.' : `Film ${room.toLowerCase()}. Move the phone slowly.`
-      return { room, move, seconds: p.seconds, line: ask.camera === 'text' ? '' : words, text: i === last && end.place ? end.place : `Shot ${i + 1} of ${plan.length}` }
+      return { room, move, seconds: p.seconds, line: ask.camera === 'text' ? '' : words, text: i === last && end.place ? end.place : `Shot ${i + 1} of ${plan.length}` } satisfies ScriptShot
     }),
   }
 }
