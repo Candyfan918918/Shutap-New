@@ -25,7 +25,7 @@
 // script brings the shots back. Nothing is uploaded here. Built beside the
 // small-business filming screen (which stays as it is) on the same camera
 // styles and the same video joiner.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { trackEvent } from '@/lib/tracking'
 import { canCompose, canFilm, composeVideo, pickMime, type ComposeResult } from '@/lib/shops/video/compose'
 import { DEFAULT_TEXT_STYLE, TEXT_STYLES, textStyle, type TextStyleKey } from '@/lib/shops/video/styles'
@@ -55,8 +55,13 @@ export type RealtorFilmProps = {
   /** the tone and the video picked: the instruction follows them */
   tone: VideoTone
   shoot?: ShootKey
-  /** the end card: the address, and the line under it */
-  end: { name: string; place: string }
+  /** the end card: the address and the line under it; on a paid plan also
+   *  who to call, the agent's last line and their headshot or logo */
+  end: { name: string; place: string; lines?: string[]; cta?: string; photo?: string | null; seconds?: number; plain?: boolean }
+  /** shown under the finished video: what the end card is on this plan, and what to add when posting */
+  readyNote?: ReactNode
+  /** the agent saved or shared the finished video */
+  onSaved?: (how: string) => void
   /** the "— shutap.com" mark on every frame (the Free plan) */
   marked: boolean
   /** the video was made: a later slice counts it and keeps it for 30 days */
@@ -66,7 +71,7 @@ export type RealtorFilmProps = {
   onBack: () => void
 }
 
-export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, marked, onMade, onDone, onBack }: RealtorFilmProps) {
+export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, marked, readyNote, onMade, onSaved, onDone, onBack }: RealtorFilmProps) {
   const total = shots.length
   const [phase, setPhase] = useState<Phase>('ask')
   const [facing, setFacing] = useState<Facing>(facingFor(shots[0]?.move ?? '', camera))
@@ -234,7 +239,7 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
       const out = await composeVideo({
         clips,
         // no hook: every shot carries its own words; the end card is the listing
-        texts: { hook: '', shots: shots.map((s) => s.text), name: end.name, place: end.place, code: '', logo: null, style: look, marked },
+        texts: { hook: '', shots: shots.map((s) => s.text), name: end.name, place: end.place, code: end.cta ?? '', logo: end.photo ?? null, style: look, marked, ...(end.lines?.length ? { lines: end.lines } : {}), ...(end.seconds ? { endSeconds: end.seconds } : {}), ...(end.plain ? { plain: true } : {}) },
         canvas: canvas.current!, host: host.current!, onProgress: setProgress,
       })
       const url = URL.createObjectURL(out.blob)
@@ -254,6 +259,7 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
     if (how === 'cancelled') return
     setSaved(true)
     ev('rv_video_saved', { how, shots: total })
+    onSaved?.(how)
   }
 
   async function saveClip(i: number) {
@@ -370,7 +376,7 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
     return (
       <div className="sb-screen">
         <div className="sb-head"><h1 className="sb-h1">Your video <b>is ready</b></h1></div>
-        <div className="sb-mid top"><div className="sb-cam"><video src={result.url} controls playsInline loop preload="auto" onLoadedMetadata={(e) => { try { e.currentTarget.currentTime = 0.05 } catch { /* the first frame is only a preview */ } }} /></div></div>
+        <div className="sb-mid top"><div className="sb-cam"><video src={result.url} controls playsInline loop preload="auto" onLoadedMetadata={(e) => { try { e.currentTarget.currentTime = 0.05 } catch { /* the first frame is only a preview */ } }} /></div>{readyNote}</div>
         <div className="sb-foot">
           <div className="sb-styles light" role="group" aria-label="Text style: tap one to make the video again in that look">{TEXT_STYLES.map((t) => <button key={t.key} type="button" className={t.key === style ? 'on' : ''} aria-pressed={t.key === style} onClick={() => { if (t.key === style) return; pickStyle(t.key); if (result) URL.revokeObjectURL(result.url); setResult(null); setSaved(false); void make(t.key) }}>{t.name}</button>)}</div>
           <button type="button" className="sb-btn" style={{ fontSize: 16 }} onClick={() => void save()}>{saved ? 'Saved ✓ · save again' : 'Save to your phone'}</button>

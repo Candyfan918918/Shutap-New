@@ -211,63 +211,90 @@ export function chipProblems(sheet: Sheet): { chip: string; word: string }[] {
   return out
 }
 
+/** What every check of one script reads: worked out once per script. */
+type CheckBasis = { plan: PlannedShot[]; nums: Set<string>; own: string; ownNums: Set<string>; never: string[]; price: string; schoolsGiven: boolean }
+function basisFor(sheet: Sheet, ask: ScriptAsk): CheckBasis {
+  const own = ownWords(sheet, ask).toLowerCase()
+  return {
+    plan: shotPlan(ask, sheet.facts.type),
+    nums: allowedNumbers(sheet, ask),
+    own,
+    ownNums: new Set(digits(own)),
+    never: sheet.never_say.map((w) => w.toLowerCase().trim()).filter(Boolean),
+    price: digits(sheet.facts.price)[0] ?? '',
+    schoolsGiven: !!sheet.facts.schools.trim() || /\bschool|district\b/i.test(own),
+  }
+}
+
+/** The checks on one shot. `by` says who wrote the words: 'writer' (a model:
+ *  every rule) or 'agent' (the agent typed them on their own script: their
+ *  words stand, so their own numbers, days and people are theirs to say; the
+ *  length, fair housing, their own never-say list and "never at a person"
+ *  still apply). */
+function shotChecks(s: ScriptShot, i: number, sheet: Sheet, ask: ScriptAsk, b: CheckBasis, by: 'writer' | 'agent'): ScriptCheck[] {
+  const out: ScriptCheck[] = []
+  const fail = (rule: string, where: string, line: string) => { out.push({ rule, where, line }) }
+  const { nums, own, ownNums, never, price, schoolsGiven } = b
+  const p = b.plan[i]
+  const n = i + 1
+  if (p && wordCount(s.line) > p.line_words) fail(`a ${p.seconds}-second shot fits at most ${p.line_words} spoken words in this tone`, `shot ${n} line`, s.line)
+  if (p && wordCount(s.text) > p.text_words) fail(`the words on screen are at most ${p.text_words} for this shot`, `shot ${n} text`, s.text)
+  const said: [string, string][] = [[`shot ${n} line`, s.line], [`shot ${n} text`, s.text]]
+  for (const [where, line] of said) {
+    if (!line) continue
+    if (EMOJI.test(line) || line.includes('#')) fail('no emojis or hashtags', where, line)
+    const fh = fairHousingIn(line, sheet)
+    if (fh) fail(`fair housing: describe the property, never who should live there ("${fh}")`, where, line)
+    const lower = line.toLowerCase()
+    for (const w of never) if (lower.includes(w)) fail(`never say: "${w}"`, where, line)
+    if (AT_A_PERSON.test(line)) fail('never at a person', where, line)
+    if (by === 'agent') continue
+    // Funny may joke about sellers, buyers and visitors as types (Candy,
+    // Dec 5 2026), never this home's own seller or neighbors; the other
+    // two tones talk about the home only
+    const who = (ask.tone === 'funny' ? THIS_HOMES_PEOPLE : PEOPLE).exec(line)
+    if (who) fail(ask.tone === 'funny' ? `sellers, buyers and visitors as types only: never this home's seller or its neighbors ("${who[0]}")` : `talk about the home, never the seller, buyers or neighbors ("${who[0]}")`, where, line)
+    if (ask.tone !== 'funny' && line.includes('!')) fail('no exclamation marks in this tone', where, line)
+    if (!schoolsGiven && /\b(schools?|school district)\b/i.test(line)) fail('no school is named on the sheet: say nothing about schools', where, line)
+    // a dollar figure is the sheet's price, character for character
+    for (const m of line.match(/\$\s?\d[\d,]*(?:\.\d+)?\s?(?:k|m|million|thousand)?\b/gi) ?? []) {
+      const d = digits(m)[0] ?? ''
+      if (/[km]|million|thousand/i.test(m.replace(/^\$\s?[\d,.]+/, '')) || (d !== price && !ownNums.has(d))) fail(`the price is exactly as the sheet has it (${sheet.facts.price || 'the sheet has none'})`, where, line)
+    }
+    // a number of two digits or more comes from the sheet or the agent
+    for (const d of digits(line)) if (d.replace('.', '').length >= 2 && !nums.has(d)) fail(`a number the sheet does not have: ${d}`, where, line)
+    // "four bedrooms" is the sheet's count
+    for (const m of line.matchAll(ROOM_COUNT)) {
+      const count = NUMBER_WORDS[m[1]!.toLowerCase()] ?? m[1]!
+      const want = /^bed/i.test(m[2]!) ? sheet.facts.beds : sheet.facts.baths
+      if (digits(want)[0] !== count) fail(`beds and baths are exactly as the sheet has them`, where, line)
+    }
+    // a day or a time is the agent's
+    for (const m of line.match(WEEKDAY) ?? []) if (!own.includes(m.toLowerCase())) fail(`no day the agent did not give ("${m}")`, where, line)
+    for (const m of line.match(CLOCK) ?? []) if (digits(m).some((d) => !ownNums.has(d))) fail(`no time the agent did not give ("${m.trim()}")`, where, line)
+  }
+  if (by === 'agent') return out
+  if (EMOJI.test(s.move)) fail('no emojis or hashtags', `shot ${n} move`, s.move)
+  for (const sentence of s.move.split(/(?<=[.!?])\s+/)) {
+    if (FILM_PEOPLE.test(sentence) && !NEGATED.test(sentence)) fail('never film people, family photos, license plates or a neighbor\'s home', `shot ${n} move`, s.move)
+  }
+  if (ask.camera !== 'me' && FACE.test(s.move) && !/\b(no|never|not)\b[^.]*\b(face|selfie|yourself)\b/i.test(s.move)) fail('the agent is not in the picture: film the property only', `shot ${n} move`, s.move)
+  return out
+}
+
+/** The checks on one shot of a script (slice 4): a "funnier" version a
+ *  writer offered ('writer'), or a line the agent typed themselves ('agent'). */
+export function checkShot(shot: ScriptShot, index: number, sheet: Sheet, ask: ScriptAsk, by: 'writer' | 'agent'): ScriptCheck[] {
+  return shotChecks(shot, index, sheet, ask, basisFor(sheet, ask), by)
+}
+
 /** The fatal checks. A script that breaks one is rewritten or dropped; it
  *  is never shown. */
 export function checkScript(script: Script, sheet: Sheet, ask: ScriptAsk): ScriptCheck[] {
-  const out: ScriptCheck[] = []
-  const plan = shotPlan(ask, sheet.facts.type)
-  const nums = allowedNumbers(sheet, ask)
-  const own = ownWords(sheet, ask).toLowerCase()
-  const ownNums = new Set(digits(own))
-  const never = sheet.never_say.map((w) => w.toLowerCase().trim()).filter(Boolean)
-  const price = digits(sheet.facts.price)[0] ?? ''
-  const schoolsGiven = !!sheet.facts.schools.trim() || /\bschool|district\b/i.test(own)
+  const basis = basisFor(sheet, ask)
+  const out: ScriptCheck[] = script.shots.flatMap((s, i) => shotChecks(s, i, sheet, ask, basis, 'writer'))
   const fail = (rule: string, where: string, line: string) => { out.push({ rule, where, line }) }
-
-  script.shots.forEach((s, i) => {
-    const p = plan[i]
-    const n = i + 1
-    if (p && wordCount(s.line) > p.line_words) fail(`a ${p.seconds}-second shot fits at most ${p.line_words} spoken words in this tone`, `shot ${n} line`, s.line)
-    if (p && wordCount(s.text) > p.text_words) fail(`the words on screen are at most ${p.text_words} for this shot`, `shot ${n} text`, s.text)
-    const said: [string, string][] = [[`shot ${n} line`, s.line], [`shot ${n} text`, s.text]]
-    for (const [where, line] of said) {
-      if (!line) continue
-      if (EMOJI.test(line) || line.includes('#')) fail('no emojis or hashtags', where, line)
-      const fh = fairHousingIn(line, sheet)
-      if (fh) fail(`fair housing: describe the property, never who should live there ("${fh}")`, where, line)
-      const lower = line.toLowerCase()
-      for (const w of never) if (lower.includes(w)) fail(`never say: "${w}"`, where, line)
-      if (AT_A_PERSON.test(line)) fail('never at a person', where, line)
-      // Funny may joke about sellers, buyers and visitors as types (Candy,
-      // Dec 5 2026), never this home's own seller or neighbors; the other
-      // two tones talk about the home only
-      const who = (ask.tone === 'funny' ? THIS_HOMES_PEOPLE : PEOPLE).exec(line)
-      if (who) fail(ask.tone === 'funny' ? `sellers, buyers and visitors as types only: never this home's seller or its neighbors ("${who[0]}")` : `talk about the home, never the seller, buyers or neighbors ("${who[0]}")`, where, line)
-      if (ask.tone !== 'funny' && line.includes('!')) fail('no exclamation marks in this tone', where, line)
-      if (!schoolsGiven && /\b(schools?|school district)\b/i.test(line)) fail('no school is named on the sheet: say nothing about schools', where, line)
-      // a dollar figure is the sheet's price, character for character
-      for (const m of line.match(/\$\s?\d[\d,]*(?:\.\d+)?\s?(?:k|m|million|thousand)?\b/gi) ?? []) {
-        const d = digits(m)[0] ?? ''
-        if (/[km]|million|thousand/i.test(m.replace(/^\$\s?[\d,.]+/, '')) || (d !== price && !ownNums.has(d))) fail(`the price is exactly as the sheet has it (${sheet.facts.price || 'the sheet has none'})`, where, line)
-      }
-      // a number of two digits or more comes from the sheet or the agent
-      for (const d of digits(line)) if (d.replace('.', '').length >= 2 && !nums.has(d)) fail(`a number the sheet does not have: ${d}`, where, line)
-      // "four bedrooms" is the sheet's count
-      for (const m of line.matchAll(ROOM_COUNT)) {
-        const count = NUMBER_WORDS[m[1]!.toLowerCase()] ?? m[1]!
-        const want = /^bed/i.test(m[2]!) ? sheet.facts.beds : sheet.facts.baths
-        if (digits(want)[0] !== count) fail(`beds and baths are exactly as the sheet has them`, where, line)
-      }
-      // a day or a time is the agent's
-      for (const m of line.match(WEEKDAY) ?? []) if (!own.includes(m.toLowerCase())) fail(`no day the agent did not give ("${m}")`, where, line)
-      for (const m of line.match(CLOCK) ?? []) if (digits(m).some((d) => !ownNums.has(d))) fail(`no time the agent did not give ("${m.trim()}")`, where, line)
-    }
-    if (EMOJI.test(s.move)) fail('no emojis or hashtags', `shot ${n} move`, s.move)
-    for (const sentence of s.move.split(/(?<=[.!?])\s+/)) {
-      if (FILM_PEOPLE.test(sentence) && !NEGATED.test(sentence)) fail('never film people, family photos, license plates or a neighbor\'s home', `shot ${n} move`, s.move)
-    }
-    if (ask.camera !== 'me' && FACE.test(s.move) && !/\b(no|never|not)\b[^.]*\b(face|selfie|yourself)\b/i.test(s.move)) fail('the agent is not in the picture: film the property only', `shot ${n} move`, s.move)
-  })
+  const price = basis.price
   if (ask.camera === 'me' && !script.shots.some((s) => FACE.test(s.move))) fail('"Me and the property": at least one shot is the agent to the front camera', 'script', '')
   const all = script.shots.map((s) => `${s.line} ${s.text}`).join(' ').toLowerCase()
   for (const w of sheet.must_say.map((x) => x.trim()).filter(Boolean)) if (!all.includes(w.toLowerCase())) fail(`must say is missing: "${w}"`, 'script', '')

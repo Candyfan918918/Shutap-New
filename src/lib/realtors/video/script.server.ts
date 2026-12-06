@@ -16,8 +16,8 @@ import { bitJudgeModel, BIT_BUDGET } from '@/lib/bits/pipeline.server'
 import { standardBlock, standardLines, type TasteLine } from '@/lib/bits/taste-bank'
 import { skitWriterModels } from '@/lib/shops/skit.server'
 import { FACT_FIELDS } from './facts'
-import { AGENT_TOPICS, OPEN_HOUSE_TOPICS, SCRIPT_CAMERAS, SCRIPT_JUDGE_PROMPT, SCRIPT_PROMPT, SCRIPT_SHOOTS, SCRIPT_TONES } from './prompts.server'
-import { OVERLAP_MAX, checkScript, chipProblems, parseScript, placesFor, shotPlan, toneOverlap, type PlannedShot, type Script, type ScriptAsk, type ScriptCheck, type Sheet } from './script'
+import { AGENT_TOPICS, OPEN_HOUSE_TOPICS, SCRIPT_CAMERAS, SCRIPT_JUDGE_PROMPT, SCRIPT_PROMPT, SCRIPT_SHOOTS, SCRIPT_TONES, SCRIPT_TOUCH_PROMPT } from './prompts.server'
+import { OVERLAP_MAX, checkScript, checkShot, chipProblems, parseScript, placesFor, shotPlan, toneOverlap, wordCount, type PlannedShot, type Script, type ScriptAsk, type ScriptCheck, type ScriptShot, type Sheet } from './script'
 import { TONES, type VideoTone } from './shoots'
 
 export type GuardVerdict = { crisis: boolean; category: string }
@@ -69,7 +69,12 @@ export async function standardFor(ask: Pick<ScriptAsk, 'story'>): Promise<{ line
 /** A script already written for this listing and video in another tone. */
 export type OtherScript = { tone: VideoTone; script: Script }
 
-export function promptFor(sheet: Sheet, ask: ScriptAsk, standard: TasteLine[], others: OtherScript[] = []): string {
+/** "Write it again" (slice 4): the shots the agent locked stay word for
+ *  word (by shot number, from 0), and the writer is told what the last
+ *  script said so the new one is a different script. */
+export type Again = { keep: Record<number, ScriptShot>; last: Script | null }
+
+export function promptFor(sheet: Sheet, ask: ScriptAsk, standard: TasteLine[], others: OtherScript[] = [], again: Again | null = null): string {
   const plan = shotPlan(ask, sheet.facts.type)
   const story = keepStory(ask.story)
   const open = [ask.open_house.trim(), sheet.facts.open_house.trim()].filter(Boolean).join(' · ')
@@ -91,7 +96,22 @@ export function promptFor(sheet: Sheet, ask: ScriptAsk, standard: TasteLine[], o
     OTHERS: others.length
       ? `\nTHE AGENT ALREADY HAS THIS VIDEO IN ANOTHER TONE. Yours is a different script, not this one with other adjectives: open differently, order the thoughts your tone's way, and reuse none of its sentences. The facts stay the same.\n${others.map((o) => `${(TONES.find((t) => t.key === o.tone)?.name ?? o.tone).toUpperCase()}:\n${scriptText(o.script)}`).join('\n')}\n`
       : '',
+    KEEP: again ? againBlock(again) : '',
   })
+}
+
+function againBlock(again: Again): string {
+  const kept = Object.entries(again.keep).map(([i, x]) => `  shot ${Number(i) + 1}: [${x.room}] ${x.line ? `says: "${x.line}" · ` : ''}on screen: "${x.text}" · films: ${x.move}`)
+  return [
+    kept.length ? `\nTHE AGENT LOCKED THESE SHOTS. Return them exactly as they are, word for word, and write the other shots around them so the script still reads as one:\n${kept.join('\n')}\n` : '',
+    again.last ? `\nTHE AGENT HAS SEEN THIS SCRIPT AND ASKED FOR ANOTHER. Write a different one: a different opening, different turns, none of its sentences${kept.length ? ' (the locked shots aside)' : ''}. The facts stay the same.\n${scriptText(again.last)}\n` : '',
+  ].join('')
+}
+
+/** The locked shots put back exactly as the agent left them, whatever the
+ *  writer returned for them. */
+export function withKept(script: Script, keep: Record<number, ScriptShot>): Script {
+  return { shots: script.shots.map((s, i) => (keep[i] ? { ...keep[i]!, seconds: s.seconds } : s)) }
 }
 
 export type ScriptDraft = { script: Script; model: string; ms: number; checks: ScriptCheck[] }
@@ -174,11 +194,11 @@ async function readAndPickWith(call: Caller, sheet: Sheet, ask: ScriptAsk, candi
 
 /** The whole run with nothing hidden: every draft and what was flagged, and
  *  winner -1 when none passed. The lab shows it all. */
-export async function writeScriptLab(sheet: Sheet, ask: ScriptAsk, others: OtherScript[] = [], io?: { call: Caller; writers: string[]; judges: string[] }): Promise<ScriptRun> {
+export async function writeScriptLab(sheet: Sheet, ask: ScriptAsk, others: OtherScript[] = [], io?: { call: Caller; writers: string[]; judges: string[] }, again: Again | null = null): Promise<ScriptRun> {
   const t0 = Date.now()
   const call = io?.call ?? callAgent
   const standard = ask.tone !== 'funny' ? null : io ? { lines: standardLines(4), from: 'static' as const } : await standardFor(ask)
-  const prompt = promptFor(sheet, ask, standard?.lines ?? [], others)
+  const prompt = promptFor(sheet, ask, standard?.lines ?? [], others, again)
   const plan = shotPlan(ask, sheet.facts.type)
   const models = io?.writers ?? skitWriterModels()
   const judges = io?.judges ?? judgeModels(models)
@@ -193,9 +213,12 @@ export async function writeScriptLab(sheet: Sheet, ask: ScriptAsk, others: Other
     const results = await Promise.all(models.map((m) => writeOnce(call, m, prompt + feedback, BIT_BUDGET.write())))
     results.forEach((r, i) => {
       if ('error' in r) { lost.push(`${models[i]}: ${r.error}`); return }
-      const script = parseScript(r.raw, plan, ask.camera)
+      const parsed = parseScript(r.raw, plan, ask.camera)
+      const script = parsed && again ? withKept(parsed, again.keep) : parsed
       if (!script) { lost.push(`${models[i]}: unreadable (${r.raw === null ? 'not JSON' : `not the ${plan.length} planned shots`}, ${r.chars} chars, ${Math.round(r.ms / 1000)}s)`); return }
       const checks = checkScript(script, sheet, ask)
+      // "another one" that comes back as the one they had is not another one
+      if (again?.last && script.shots.every((x, k) => again.keep[k] || (x.line || x.text) === (again.last!.shots[k]?.line || again.last!.shots[k]?.text))) checks.push({ rule: 'the same script as before: write a different one', where: 'script', line: '' })
       for (const o of others) {
         const share = toneOverlap(script, o.script, sheet)
         if (share > OVERLAP_MAX) checks.push({ rule: `too close to the ${TONES.find((t) => t.key === o.tone)?.name ?? o.tone} script (${Math.round(share * 100)}% the same words): write this tone its own way`, where: 'script', line: '' })
@@ -234,4 +257,51 @@ export async function writeScript(sheet: Sheet, ask: ScriptAsk, others: OtherScr
   if (chips.length) return { ok: false, reason: 'chips', chips }
   const run = await writeScriptLab(sheet, { ...ask, story: keepStory(ask.story) }, others)
   return run.winner < 0 ? { ok: false, reason: 'failed', run } : { ok: true, script: run.candidates[run.winner]!.script, run }
+}
+
+/** One shot's words, written again (slice 4): up to three other versions
+ *  that pass every check a written line passes. "Funnier" in Funny; in the
+ *  other two tones the same line another way, still in its tone. With "no
+ *  voice" it is the words on screen that are rewritten. Null when the writer
+ *  gave nothing usable. */
+export async function touchLine(sheet: Sheet, ask: ScriptAsk, script: Script, index: number, tried: string[], io?: { call: Caller; writers: string[] }): Promise<string[] | null> {
+  const shot = script.shots[index]
+  const plan = shotPlan(ask, sheet.facts.type)
+  const p = plan[index]
+  if (!shot || !p) return null
+  const field: 'line' | 'text' = ask.camera === 'text' || !shot.line ? 'text' : 'line'
+  const current = shot[field]
+  const cap = field === 'line' ? p.line_words : p.text_words
+  const call = io?.call ?? callAgent
+  const standard = ask.tone !== 'funny' ? null : io ? { lines: standardLines(3) } : await standardFor(ask)
+  const prompt = fill(SCRIPT_TOUCH_PROMPT, {
+    WANT: ask.tone === 'funny' ? 'a funnier version' : 'the same thing said another way, in the same tone',
+    SHOOT: SCRIPT_SHOOTS[ask.shoot]!, TONE: SCRIPT_TONES[ask.tone]!, SHEET: sheetBlock(sheet),
+    STORY: keepStory(ask.story) || '(the agent said nothing: use the sheet only)',
+    OPEN_HOUSE: [ask.open_house.trim(), sheet.facts.open_house.trim()].filter(Boolean).join(' · ') || '(no day or time given: say none)',
+    NEVER_SAY: sheet.never_say.length ? sheet.never_say.map((w) => `"${w}"`).join(', ') : '(none)',
+    SCRIPT: scriptText(script), N: String(index + 1), ROOM: shot.room, SECONDS: String(p.seconds), JOB: p.job, MOVE: shot.move,
+    WHICH: field === 'line' ? 'the line the agent says' : 'the words on screen', CURRENT: current,
+    TRIED: tried.length ? tried.map((t) => `"${t}"`).join(' · ') : '(nothing yet)', WORDS: String(cap),
+    TOPICS: ask.tone === 'funny' ? `\n${AGENT_TOPICS}\n${OPEN_HOUSE_SHOOTS.includes(ask.shoot) ? `\n${OPEN_HOUSE_TOPICS}\n` : ''}` : '',
+    STANDARD: ask.tone === 'funny' ? standardBlock(standard?.lines ?? []) : '',
+  })
+  const seen = new Set([current, ...tried].map((t) => t.toLowerCase().trim()))
+  const must = sheet.must_say.filter((w) => current.toLowerCase().includes(w.toLowerCase()))
+  for (const model of (io?.writers ?? skitWriterModels()).slice(0, 2)) {
+    const r = await writeOnce(call, model, prompt, BIT_BUDGET.write())
+    if ('error' in r) continue
+    const list = Array.isArray((r.raw as { options?: unknown } | null)?.options) ? ((r.raw as { options: unknown[] }).options) : []
+    const good: string[] = []
+    for (const o of list) {
+      const text = typeof o === 'string' ? o.replace(/\s+/g, ' ').replace(/^["“”]+|["“”]+$/g, '').trim() : ''
+      if (!text || seen.has(text.toLowerCase()) || wordCount(text) > cap) continue
+      if (must.some((w) => !text.toLowerCase().includes(w.toLowerCase()))) continue
+      if (checkShot({ ...shot, [field]: text }, index, sheet, ask, 'writer').length) continue
+      seen.add(text.toLowerCase())
+      good.push(text)
+    }
+    if (good.length) return good.slice(0, 3)
+  }
+  return null
 }

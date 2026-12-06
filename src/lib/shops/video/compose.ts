@@ -28,6 +28,15 @@ export type VideoTexts = {
   style: TextStyleKey
   /** Free plan: the "— shutap.com" mark, bottom of every frame */
   marked: boolean
+  /** A realtor video's paid end card (Dec 5 2026): short lines under `place`
+   *  (who to call: the agent's name and brokerage, their license and phone).
+   *  Small-business videos leave it out and their end card is unchanged. */
+  lines?: string[]
+  /** how long the end card stays; the usual two seconds when left out */
+  endSeconds?: number
+  /** true: the end card stays dark whatever colours the picture has (an
+   *  agent's headshot is a photo, not a logo to take a colour from) */
+  plain?: boolean
 }
 
 /** What happened while the video was made: sent with the event so a video
@@ -191,6 +200,8 @@ function drawEndCard(ctx: CanvasRenderingContext2D, texts: VideoTexts, st: TextS
     ctx.fillRect(VIDEO_W / 2 - 36, nameY + 74, 72, 4)
     drawWords(ctx, texts.place.slice(0, 90), nameY + 140, { ...SMALL, color: look.soft })
   }
+  // a realtor's paid end card: who to call, under the listing
+  ;(texts.lines ?? []).slice(0, 2).forEach((line, i) => drawWords(ctx, line.slice(0, 70), nameY + (texts.place ? 232 : 150) + i * 58, { ...SMALL, sizes: [30, 26, 22], color: look.ink }))
   // on the business's colour the look keeps its shape, but a coloured shadow turns neutral
   if (hasCode) drawWords(ctx, texts.code, VIDEO_H * 0.78, st.shadow ? { ...st, shadow: { ...st.shadow, color: 'rgba(0, 0, 0, 0.45)' } } : st)
 }
@@ -267,7 +278,7 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
   await (document as any).fonts?.load?.('800 60px Sora').catch(() => {})
   const logo = await loadLogo(texts.logo)
   const seen = logo ? colorOf(logo.img) : { color: null, full: false }
-  const look = endCardColors(seen.color)
+  const look = texts.plain ? { top: '#2b2530', bottom: '#1d1a22', ink: '#ffffff', soft: 'rgba(255, 255, 255, 0.82)' } : endCardColors(seen.color)
   ctx.fillStyle = '#1d1a22'
   ctx.fillRect(0, 0, VIDEO_W, VIDEO_H)
 
@@ -351,7 +362,8 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
       for (const v of players) if (v!.readyState < 2) await once(v!, 'loadeddata', 8000)
       lengths = players.map((v) => (Number.isFinite(v!.duration) && v!.duration > 0 ? v!.duration : 0))
     }
-    const total = lengths.reduce((a, b) => a + b, 0) + END_CARD_SECONDS
+    const endFor = Math.min(5, Math.max(1, texts.endSeconds ?? END_CARD_SECONDS))
+    const total = lengths.reduce((a, b) => a + b, 0) + endFor
     want = total
     clipSeconds = lengths.map((x) => Math.round(x * 10) / 10)
     let done = 0
@@ -403,7 +415,7 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
         nudge()
         const t = (performance.now() - endStart) / 1000
         opts.onProgress?.(Math.min(0.99, (done + t) / (total || 1)))
-        if (t >= END_CARD_SECONDS) { resolve(); return }
+        if (t >= endFor) { resolve(); return }
         requestAnimationFrame(tick)
       }
       tick()

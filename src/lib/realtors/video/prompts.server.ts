@@ -5,7 +5,12 @@
 // writers from different families, checks before anyone sees a line, and a
 // judge from a third that also reads every draft against the sheet.
 // SCRIPT_PROMPT_VERSION is stamped on every script; bump on any edit.
-export const SCRIPT_PROMPT_VERSION = 'rscript-0.5'
+export const SCRIPT_PROMPT_VERSION = 'rscript-0.6'
+// 0.6 (Dec 5 2026, slice 4, the phone flow): "Write it again" keeps the
+// shots the agent locked, word for word, and is told what the last script
+// said so the new one is a different script. One line can be rewritten on
+// its own (SCRIPT_TOUCH_PROMPT): "Funnier" in Funny, "Another way" in the
+// other two tones, which stay in their tone.
 // 0.5 (Dec 5 2026, Candy: "teleprompter to tell the detailed listing
 // information with jokes"; "build the rundown"): an eighth video, The full
 // rundown. Three takes of about 20 seconds; each line is a short paragraph
@@ -165,7 +170,7 @@ THE SHOT LIST (write exactly these shots, in this order):
 Where a shot has no room given, choose one of: {{PLACES}}.
 
 ${SCRIPT_RULES}
-{{TOPICS}}{{STANDARD}}{{OTHERS}}
+{{TOPICS}}{{STANDARD}}{{OTHERS}}{{KEEP}}
 Return only JSON, no prose:
 {"shots":[{"room":"where it is filmed","move":"what to film","line":"what the agent says","how":"how to say it","text":"the words on screen"}]}`
 
@@ -195,3 +200,35 @@ STEP 2: among the drafts with no such claim, pick the one an agent would actuall
 In every tone: sayable in one breath per shot, specific to THIS home (a script that fits any home loses).
 
 Return only JSON: {"drafts":[{"n":1,"unsupported":["quoted words", "…"]}],"best":<draft number>,"why":"one sentence on the winner"}`
+
+/** One shot's words, written again: three other versions of the line the
+ *  agent says (or of the words on screen when nobody speaks). The shot's
+ *  job, room and what is filmed do not change. */
+export const SCRIPT_TOUCH_PROMPT = `You are rewriting ONE shot's words in a script a real estate agent is about to film on their phone. The agent asked for {{WANT}}. You draft; the agent decides.
+
+THE VIDEO: {{SHOOT}}
+
+THE TONE: {{TONE}}
+
+THE FACT SHEET (confirmed by the agent; the only facts there are):
+{{SHEET}}
+
+THE AGENT'S OWN WORDS about this home (may be empty):
+{{STORY}}
+THE OPEN HOUSE (the agent's words; may be empty): {{OPEN_HOUSE}}
+
+NEVER SAY: {{NEVER_SAY}}
+
+THE WHOLE SCRIPT, for context (do not repeat what another shot says):
+{{SCRIPT}}
+
+THE SHOT TO REWRITE: shot {{N}}, filmed at "{{ROOM}}" ({{SECONDS}} seconds). Its job: {{JOB}}
+What is filmed stays the same: {{MOVE}}
+ITS WORDS NOW ({{WHICH}}): "{{CURRENT}}"
+ALREADY OFFERED (write none of these again): {{TRIED}}
+
+${SCRIPT_RULES}
+{{TOPICS}}{{STANDARD}}
+WRITE three different versions of {{WHICH}} for this shot. Each one does the shot's job, states every fact the current words state (the same numbers, the same names, exactly), adds no fact, keeps any MUST SAY phrase that is in the current words, and is at most {{WORDS}} words. Each is a different idea, not the same sentence reworded.
+
+Return only JSON, no prose: {"options":["…","…","…"]}`

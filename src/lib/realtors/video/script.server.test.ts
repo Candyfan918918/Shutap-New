@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EMPTY_FACTS } from './facts'
 import { AGENT_TOPICS, OPEN_HOUSE_TOPICS, SCRIPT_CAMERAS, SCRIPT_PROMPT_VERSION, SCRIPT_SHOOTS, SCRIPT_TONES } from './prompts.server'
-import { judgeModels, keepStory, promptFor, sheetBlock, writeScriptLab, type Caller } from './script.server'
-import { parseScript, shotPlan, type ScriptAsk, type Sheet } from './script'
+import { judgeModels, keepStory, promptFor, sheetBlock, touchLine, withKept, writeScriptLab, type Caller } from './script.server'
+import { checkShot, parseScript, shotPlan, type Script, type ScriptAsk, type Sheet } from './script'
 import { CAMERA_KEYS, SHOOTS, SHOOT_KEYS, TONE_KEYS } from './shoots'
 
 // An invented listing, never a real one.
@@ -179,4 +179,65 @@ test('the topic lists have people as types only: no children, no "the seller", n
   }
   assert.ok(AGENT_TOPICS.includes('Sellers, as a type (never this home\'s seller)') && AGENT_TOPICS.includes('Buyers, as a type'))
   assert.ok(AGENT_TOPICS.split('\n').filter((l) => l.startsWith('- ')).length >= 30)
+})
+
+/* ── the phone flow (slice 4): write it again, one line again, the agent's own line ── */
+const asScript = (json: string): Script => parseScript(JSON.parse(json), shotPlan(TRUST, PLAIN.facts.type), 'me')!
+const OK_JUDGE = () => JSON.stringify({ drafts: [{ n: 1, unsupported: [] }, { n: 2, unsupported: [] }], best: 1, why: 'ok' })
+
+test('"Write it again": a locked shot comes back word for word, whatever the writer returned for it', async () => {
+  const last = asScript(GOOD_A)
+  const keep = { 1: last.shots[1]! }
+  const f = fake({ w1: [draft('A different middle the writer tried to slip in.')], w2: [GOOD_B] }, OK_JUDGE)
+  const r = await writeScriptLab(PLAIN, TRUST, [], io(f), { keep, last: null })
+  assert.ok(r.winner >= 0)
+  for (const c of r.candidates) assert.equal(c.script.shots[1]!.line, 'The floors are the original hardwood.')
+  // the writer was told which shot is locked
+  assert.ok(f.asked[0]!.prompt.includes('THE AGENT LOCKED THESE SHOTS') && f.asked[0]!.prompt.includes('shot 2: [Living room]'))
+  assert.deepEqual(withKept(asScript(GOOD_B), keep).shots[1], { ...last.shots[1]!, seconds: asScript(GOOD_B).shots[1]!.seconds })
+})
+
+test('"Write it again": the writer is shown the last script, and the same script again is not another one', async () => {
+  const last = asScript(GOOD_A)
+  const f = fake({ w1: [GOOD_A, GOOD_A], w2: [GOOD_A, GOOD_B] }, OK_JUDGE)
+  const r = await quiet(() => writeScriptLab(PLAIN, TRUST, [], io(f), { keep: {}, last }))
+  assert.ok(f.asked[0]!.prompt.includes('THE AGENT HAS SEEN THIS SCRIPT AND ASKED FOR ANOTHER'))
+  assert.ok(r.winner >= 0)
+  assert.equal(r.candidates[r.winner]!.script.shots[1]!.line, 'Original hardwood floors run through the living room.')
+  assert.ok(r.candidates[0]!.checks.some((c) => c.rule.startsWith('the same script as before')))
+  // a first script has no such block
+  assert.ok(!promptFor(PLAIN, TRUST, []).includes('ASKED FOR ANOTHER') && !promptFor(PLAIN, TRUST, []).includes('LOCKED'))
+})
+
+test('one line again: only versions that pass every check are offered; a repeat, a rule broken or too long is dropped', async () => {
+  const script = asScript(GOOD_A)
+  const cap = shotPlan(TRUST, PLAIN.facts.type)[1]!.line_words
+  const tooLong = Array.from({ length: cap + 1 }, () => 'floor').join(' ')
+  const f = fake({ w1: [JSON.stringify({ options: ['The floors are the original hardwood.', 'Perfect for a growing family.', tooLong, 'Hardwood floors, original to the home.', 'The hardwood is 90 years old.'] })] }, () => null)
+  const got = await touchLine(PLAIN, TRUST, script, 1, [], { call: f.call, writers: ['w1'] })
+  assert.deepEqual(got, ['Hardwood floors, original to the home.'])
+  assert.ok(f.asked[0]!.prompt.includes('shot 2, filmed at "Living room"') && f.asked[0]!.prompt.includes('the same thing said another way'))
+  assert.ok(!/\{\{[A-Z_]+\}\}|\(no [a-z_]+\)/.test(f.asked[0]!.prompt))
+  // Funny asks for funnier, and sees the joke bar
+  const funny = fake({ w1: [JSON.stringify({ options: [] })], w2: [JSON.stringify({ options: [] })] }, () => null)
+  assert.equal(await touchLine(PLAIN, { ...TRUST, tone: 'funny' }, script, 1, ['An earlier try.'], { call: funny.call, writers: ['w1', 'w2'] }), null)
+  assert.ok(funny.asked[0]!.prompt.includes('a funnier version') && funny.asked[0]!.prompt.includes('WHAT AGENTS JOKE ABOUT') && funny.asked[0]!.prompt.includes('"An earlier try."'))
+  // with "no voice" it is the words on screen that are rewritten
+  const text: ScriptAsk = { ...TRUST, camera: 'text' }
+  const silent = parseScript({ shots: [{ room: 'Front door', move: 'Hold on the door.', text: 'Just listed: 412 Alder Lane' }, { room: 'Living room', move: 'Pan across the floor.', text: 'Original hardwood floors' }, { room: 'The street', move: 'Hold on the home.', text: '3 bed, 2 bath, $2,150,000' }] }, shotPlan(text, PLAIN.facts.type), 'text')!
+  const t = fake({ w1: [JSON.stringify({ options: ['The floors: original hardwood'] })] }, () => null)
+  assert.deepEqual(await touchLine(PLAIN, text, silent, 1, [], { call: t.call, writers: ['w1'] }), ['The floors: original hardwood'])
+  assert.ok(t.asked[0]!.prompt.includes('the words on screen'))
+})
+
+test('a line the agent typed stands (their own number, their own day), but not past the shot, fair housing or their never-say list', () => {
+  const shot = asScript(GOOD_A).shots[1]!
+  const mine = { ...shot, line: 'The roof is from 2019 and the sellers are in on Sunday.' }
+  // a writer may not say it; the agent may
+  assert.ok(checkShot(mine, 1, PLAIN, TRUST, 'writer').length > 0)
+  assert.deepEqual(checkShot(mine, 1, PLAIN, TRUST, 'agent'), [])
+  assert.ok(checkShot({ ...shot, line: 'Perfect for a growing family.' }, 1, PLAIN, TRUST, 'agent').some((c) => c.rule.startsWith('fair housing')))
+  assert.ok(checkShot({ ...shot, line: 'It is a cozy room.' }, 1, SHEET, TRUST, 'agent').some((c) => c.rule.startsWith('never say')))
+  const cap = shotPlan(TRUST, PLAIN.facts.type)[1]!.line_words
+  assert.ok(checkShot({ ...shot, line: Array.from({ length: cap + 1 }, () => 'floor').join(' ') }, 1, PLAIN, TRUST, 'agent').some((c) => c.rule.includes('spoken words')))
 })
