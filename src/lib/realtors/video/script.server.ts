@@ -16,7 +16,7 @@ import { bitJudgeModel, BIT_BUDGET } from '@/lib/bits/pipeline.server'
 import { standardBlock, standardLines, type TasteLine } from '@/lib/bits/taste-bank'
 import { skitWriterModels } from '@/lib/shops/skit.server'
 import { FACT_FIELDS } from './facts'
-import { AGENT_TOPICS, SCRIPT_CAMERAS, SCRIPT_JUDGE_PROMPT, SCRIPT_PROMPT, SCRIPT_SHOOTS, SCRIPT_TONES } from './prompts.server'
+import { AGENT_TOPICS, OPEN_HOUSE_TOPICS, SCRIPT_CAMERAS, SCRIPT_JUDGE_PROMPT, SCRIPT_PROMPT, SCRIPT_SHOOTS, SCRIPT_TONES } from './prompts.server'
 import { OVERLAP_MAX, checkScript, chipProblems, parseScript, placesFor, shotPlan, toneOverlap, type PlannedShot, type Script, type ScriptAsk, type ScriptCheck, type Sheet } from './script'
 import { TONES, type VideoTone } from './shoots'
 
@@ -44,6 +44,9 @@ export function sheetBlock(sheet: Sheet): string {
   lines.push(sheet.details.length ? `What the videos can mention (confirmed): ${sheet.details.join(' · ')}` : 'What the videos can mention: (nothing listed: claim no feature)')
   return lines.join('\n')
 }
+
+/** The three videos filmed for an open house: they also see the open-house topics. */
+const OPEN_HOUSE_SHOOTS: ScriptAsk['shoot'][] = ['invite', 'moment', 'doors']
 
 const planBlock = (plan: PlannedShot[], camera: ScriptAsk['camera']): string =>
   plan.map((p, i) => `${i + 1}. ${p.room ? `[${p.room}] ` : ''}${p.job} (${p.seconds} sec · ${camera === 'text' ? 'no spoken line' : `at most ${p.line_words} spoken words`} · at most ${p.text_words} words on screen)`).join('\n')
@@ -83,7 +86,7 @@ export function promptFor(sheet: Sheet, ask: ScriptAsk, standard: TasteLine[], o
     NEVER_SAY: sheet.never_say.length ? sheet.never_say.map((w) => `"${w}"`).join(', ') : '(none)',
     PLAN: planBlock(plan, ask.camera),
     PLACES: placesFor(sheet.facts.type).join(', '),
-    TOPICS: ask.tone === 'funny' ? `\n${AGENT_TOPICS}\n` : '',
+    TOPICS: ask.tone === 'funny' ? `\n${AGENT_TOPICS}\n${OPEN_HOUSE_SHOOTS.includes(ask.shoot) ? `\n${OPEN_HOUSE_TOPICS}\n` : ''}` : '',
     STANDARD: ask.tone === 'funny' ? standardBlock(standard) : '',
     OTHERS: others.length
       ? `\nTHE AGENT ALREADY HAS THIS VIDEO IN ANOTHER TONE. Yours is a different script, not this one with other adjectives: open differently, order the thoughts your tone's way, and reuse none of its sentences. The facts stay the same.\n${others.map((o) => `${(TONES.find((t) => t.key === o.tone)?.name ?? o.tone).toUpperCase()}:\n${scriptText(o.script)}`).join('\n')}\n`

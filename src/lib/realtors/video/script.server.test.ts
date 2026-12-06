@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EMPTY_FACTS } from './facts'
-import { SCRIPT_CAMERAS, SCRIPT_PROMPT_VERSION, SCRIPT_SHOOTS, SCRIPT_TONES } from './prompts.server'
+import { AGENT_TOPICS, OPEN_HOUSE_TOPICS, SCRIPT_CAMERAS, SCRIPT_PROMPT_VERSION, SCRIPT_SHOOTS, SCRIPT_TONES } from './prompts.server'
 import { judgeModels, keepStory, promptFor, sheetBlock, writeScriptLab, type Caller } from './script.server'
 import { parseScript, shotPlan, type ScriptAsk, type Sheet } from './script'
 import { CAMERA_KEYS, SHOOTS, SHOOT_KEYS, TONE_KEYS } from './shoots'
@@ -45,6 +45,11 @@ test('only Funny sees the joke bar and the agent topics; no voice means no spoke
   assert.ok(!promptFor(SHEET, { ...ASK, tone: 'trust' }, []).includes('WHAT AGENTS JOKE ABOUT'))
   assert.ok(!promptFor(SHEET, { ...ASK, tone: 'luxury' }, []).includes('WHAT AGENTS JOKE ABOUT'))
   assert.ok(promptFor(SHEET, { ...ASK, camera: 'text' }, []).includes('no spoken line'))
+  // the open-house topics go only to the three open-house videos, and only in Funny
+  const openHouse = "THE OPEN HOUSE, FROM THE AGENT'S SIDE"
+  for (const shoot of ['invite', 'moment', 'doors'] as const) assert.ok(promptFor(SHEET, { ...ASK, shoot }, []).includes(openHouse), shoot)
+  for (const shoot of ['reveal', 'tour', 'neighborhood', 'alert'] as const) assert.ok(!promptFor(SHEET, { ...ASK, shoot, length: shoot === 'tour' ? 60 : shoot === 'neighborhood' ? 30 : 15 }, []).includes(openHouse), shoot)
+  assert.ok(!promptFor(SHEET, { ...ASK, shoot: 'moment', tone: 'trust' }, []).includes(openHouse))
 })
 
 test('a second tone is told what the first one said, so it is not the same script', () => {
@@ -157,4 +162,13 @@ test('a second tone that says the first one again is rejected', async () => {
   const r = await writeScriptLab(PLAIN, { ...TRUST, tone: 'luxury' }, [{ tone: 'trust', script: first }], io(f))
   assert.equal(r.winner, -1)
   assert.ok(r.candidates.every((c) => c.checks.some((k) => k.rule.startsWith('too close to the Trustworthy script'))))
+})
+
+test('the topic lists never point a joke at a seller, a buyer, a neighbor or a visitor', () => {
+  for (const list of [AGENT_TOPICS, OPEN_HOUSE_TOPICS]) {
+    const topics = list.split('\n').filter((l) => l.startsWith('- '))
+    assert.ok(topics.length >= 9)
+    for (const t of topics) assert.ok(!/\b(sellers?|buyers?|neighbou?rs?|owners?|tenants?|clients?|tire.?kickers?|children|kids)\b/i.test(t), t)
+  }
+  assert.ok(AGENT_TOPICS.split('\n').filter((l) => l.startsWith('- ')).length >= 20)
 })

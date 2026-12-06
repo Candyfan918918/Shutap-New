@@ -5,7 +5,14 @@
 // writers from different families, checks before anyone sees a line, and a
 // judge from a third that also reads every draft against the sheet.
 // SCRIPT_PROMPT_VERSION is stamped on every script; bump on any edit.
-export const SCRIPT_PROMPT_VERSION = 'rscript-0.1'
+export const SCRIPT_PROMPT_VERSION = 'rscript-0.2'
+// 0.2 (Dec 5 2026, Candy: "good with the realtor joke lab from Reddit, crawl
+// more"): the list of what agents joke about is about four times longer and
+// in two parts: the agent's own job, and the open house (shown only to the
+// three open-house videos). Read from pages that collect agents' own posts
+// and memes (Reddit itself cannot be opened from the build session). Still
+// topics only, no line copied; anything that lands on a seller, a buyer, a
+// neighbor, a visitor or a rival agent is left out.
 
 /** Each tone is its own structure (how it opens, its pace, how it closes),
  *  never the same script with different adjectives. Facts are the same in all. */
@@ -40,20 +47,49 @@ export const SCRIPT_SHOOTS: Record<string, string> = {
 }
 
 /** In-house list (Dec 5 2026) of what agents joke about among themselves,
- *  written by Shutap after reading agent humor pages and forums. Topics and
- *  mechanisms only: no line here is quoted from anyone. The joke never lands
- *  on a seller, a buyer or a neighbor, so those topics are left out. */
-export const AGENT_TOPICS = `WHAT AGENTS JOKE ABOUT (topics to build your own line on; use at most one a shot, never copy the wording):
+ *  written by Shutap after reading pages that collect agents' own posts and
+ *  memes (the record is claude/realtors/agent-joke-topics-2026-12-05.md in
+ *  the Project). Topics and mechanisms only: no line here is quoted from
+ *  anyone. The joke never lands on a seller, a buyer, a neighbor, a visitor
+ *  or another agent, so those topics are left out. */
+export const AGENT_TOPICS = `WHAT AGENTS JOKE ABOUT (topics to build your own line on; use at most one a shot, never copy the wording, and say nothing here as a fact about THIS home):
+The agent's own job
 - the phrases every agent says ("will not last", "priced to sell") and knowing they say them
-- listing-speak against plain words ("cozy", "charming", "full of potential")
+- the "flexible schedule" that means every weekend and every evening
+- the vacation that ends the moment a listing comes up
+- answering the phone at all hours; the phone that never stops buzzing with people selling the agent something
+- the polished photo against the real Tuesday; smiling through it; "it is fine, the job is fine"
 - the agent's own headshot, older than something in the house
-- the open house: the sign, the balloons, the flyers nobody takes, the cookies, the quiet first hour
-- the lockbox and the keys
-- the agent's car as an office; working every weekend
+- the agent's car as an office, a closet and a sign warehouse
+- trivia only agents carry around (how many square feet are in an acre)
+- turning any small talk into real estate the second someone says "moving"
+- what the licensing course taught against what the first month taught
+- the pep talk in the car before going in
+- the small win celebrated like a big one
+Listings and filming
+- listing-speak against plain words ("cozy", "charming", "quaint", "one of a kind", "full of potential", "updated")
+- LISTINGS WRITTEN IN ALL CAPS
+- phone photos against the photographer's; the wide-angle lens; one edit too many
+- the agent's own filming: the fourth take, the thumb in the shot, walking backwards through a doorway
+- saying the city's name one time too many
+The market and house hunting
 - the online price estimate that disagrees with everyone
-- house hunting itself: the saved searches, the refreshing, touring in socks
-- the agent's own filming and their fourth take
-- saying the city's name one time too many`
+- everyone at dinner having an opinion on the market
+- waiting for the perfect moment that is always next spring
+- house hunting itself: the saved searches, the refreshing, the shoe covers, every tour ending in the kitchen`
+
+/** The open house, from the agent's side of the door. Shown only to the
+ *  three open-house videos. */
+export const OPEN_HOUSE_TOPICS = `THE OPEN HOUSE, FROM THE AGENT'S SIDE (the same rule: topics only, the scene is the agent's, never a visitor's):
+- setting up alone: the signs at every corner, the balloons, the flyers squared on the counter
+- the thing left at the office (the pens, the sign stake, the shoe covers)
+- the quiet first hour; hearing a car slow down and keep going
+- the snacks: put out for visitors, counted by the agent, eaten by the agent
+- the sign-in sheet with one name on it, in the agent's own handwriting
+- the lockbox and the keys; the alarm the agent has thirty seconds to remember
+- rehearsing the welcome to an empty hallway
+- the two-hour window: nobody for an hour and fifty minutes, then the doorbell at closing time
+- turning every light on, then every light off, then driving home with the signs in the back seat`
 
 export const SCRIPT_RULES = `HARD RULES (every shot, every tone):
 - NOTHING ADDED. Every fact you state is on THE FACT SHEET or in THE AGENT'S OWN WORDS. No feature, finish, appliance, view, renovation, room, distance, commute, shop, park, restaurant or history that is not there. A room the sheet says nothing about is named and shown, and nothing is claimed about it. If a fact is not given, do not need it.
