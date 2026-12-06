@@ -27,7 +27,7 @@ export function getCoreEntries(): SitemapEntry[] {
   { path: "/guides", lastmod: newest([REWRITTEN, fresh(newest(GUIDES.map((g) => g.updated ?? g.published)))]), changefreq: "weekly", priority: "0.9" },
   // Nov 6 2026: the products. /humor-amplifier redirects to /bits.
   { path: "/bits", lastmod: "2026-11-06", changefreq: "monthly", priority: "0.9" },
-  { path: "/realtors", lastmod: "2026-11-06", changefreq: "monthly", priority: "0.9" },
+  { path: "/realtors", lastmod: "2026-12-06", changefreq: "monthly", priority: "0.9" },
   { path: "/toasts", lastmod: "2026-11-06", changefreq: "monthly", priority: "0.9" },
   // Nov 21 2026: Shutap for small business opened to everyone
   { path: "/smallbusiness", lastmod: "2026-12-04", changefreq: "weekly", priority: "0.9" },

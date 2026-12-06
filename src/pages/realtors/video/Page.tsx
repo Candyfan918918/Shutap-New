@@ -14,7 +14,7 @@ import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
 import './page.css'
 
-export function RealtorsVideoPage({ path }: { /** where this page is served: /realtors/video while hidden */ path: string }) {
+export function RealtorsVideoPage({ path }: { /** where this page is served: /realtors */ path: string }) {
   const [mounted, setMounted] = useState(false)
   // the information shows under the first screen only, never under a step of the flow
   const [at, setAt] = useState<string>('welcome')

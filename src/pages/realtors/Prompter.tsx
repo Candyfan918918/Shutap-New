@@ -102,7 +102,7 @@ export function Prompter({ kitId }: { kitId: string }) {
       />
     </div>
   )
-  if (err) return <div className="pr"><div className="pr-top"><span>{err}</span><Link to="/realtors">the kit page</Link></div></div>
+  if (err) return <div className="pr"><div className="pr-top"><span>{err}</span><Link to="/realtors" search={{ view: 'kit' }}>the kit page</Link></div></div>
   if (!kit) return <div className="pr"><div className="pr-top"><span>opening…</span></div></div>
 
   return (
