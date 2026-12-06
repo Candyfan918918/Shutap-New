@@ -70,6 +70,7 @@ import { Route as GuidesIndexRouteImport } from './routes/guides.index'
 import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as IsItNormalSlugRouteImport } from './routes/is-it-normal.$slug'
 import { Route as RealtorsIndexRouteImport } from './routes/realtors.index'
+import { Route as RealtorsVideoRouteImport } from './routes/realtors.video'
 import { Route as RoomsIndexRouteImport } from './routes/rooms.index'
 import { Route as RoomsIdRouteImport } from './routes/rooms.$id'
 import { Route as SitemapsCoreDotxmlRouteImport } from './routes/sitemaps/core[.]xml'
@@ -429,6 +430,11 @@ const RealtorsIndexRoute = RealtorsIndexRouteImport.update({
   path: '/realtors/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RealtorsVideoRoute = RealtorsVideoRouteImport.update({
+  id: '/realtors/video',
+  path: '/realtors/video',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RoomsIndexRoute = RoomsIndexRouteImport.update({
   id: '/rooms/',
   path: '/rooms/',
@@ -770,6 +776,7 @@ export interface FileRoutesByFullPath {
   '/funniest/$slug': typeof FunniestSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/is-it-normal/$slug': typeof IsItNormalSlugRoute
+  '/realtors/video': typeof RealtorsVideoRoute
   '/rooms/$id': typeof RoomsIdRoute
   '/sitemaps/core.xml': typeof SitemapsCoreDotxmlRoute
   '/sitemaps/outcomes.xml': typeof SitemapsOutcomesDotxmlRoute
@@ -884,6 +891,7 @@ export interface FileRoutesByTo {
   '/funniest/$slug': typeof FunniestSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/is-it-normal/$slug': typeof IsItNormalSlugRoute
+  '/realtors/video': typeof RealtorsVideoRoute
   '/rooms/$id': typeof RoomsIdRoute
   '/sitemaps/core.xml': typeof SitemapsCoreDotxmlRoute
   '/sitemaps/outcomes.xml': typeof SitemapsOutcomesDotxmlRoute
@@ -1000,6 +1008,7 @@ export interface FileRoutesById {
   '/funniest/$slug': typeof FunniestSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/is-it-normal/$slug': typeof IsItNormalSlugRoute
+  '/realtors/video': typeof RealtorsVideoRoute
   '/rooms/$id': typeof RoomsIdRoute
   '/sitemaps/core.xml': typeof SitemapsCoreDotxmlRoute
   '/sitemaps/outcomes.xml': typeof SitemapsOutcomesDotxmlRoute
@@ -1116,6 +1125,7 @@ export interface FileRouteTypes {
     | '/funniest/$slug'
     | '/guides/$slug'
     | '/is-it-normal/$slug'
+    | '/realtors/video'
     | '/rooms/$id'
     | '/sitemaps/core.xml'
     | '/sitemaps/outcomes.xml'
@@ -1230,6 +1240,7 @@ export interface FileRouteTypes {
     | '/funniest/$slug'
     | '/guides/$slug'
     | '/is-it-normal/$slug'
+    | '/realtors/video'
     | '/rooms/$id'
     | '/sitemaps/core.xml'
     | '/sitemaps/outcomes.xml'
@@ -1345,6 +1356,7 @@ export interface FileRouteTypes {
     | '/funniest/$slug'
     | '/guides/$slug'
     | '/is-it-normal/$slug'
+    | '/realtors/video'
     | '/rooms/$id'
     | '/sitemaps/core.xml'
     | '/sitemaps/outcomes.xml'
@@ -1460,6 +1472,7 @@ export interface RootRouteChildren {
   FunniestSlugRoute: typeof FunniestSlugRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
   IsItNormalSlugRoute: typeof IsItNormalSlugRoute
+  RealtorsVideoRoute: typeof RealtorsVideoRoute
   RoomsIdRoute: typeof RoomsIdRoute
   SitemapsCoreDotxmlRoute: typeof SitemapsCoreDotxmlRoute
   SitemapsOutcomesDotxmlRoute: typeof SitemapsOutcomesDotxmlRoute
@@ -1929,6 +1942,13 @@ declare module '@tanstack/react-router' {
       path: '/realtors'
       fullPath: '/realtors/'
       preLoaderRoute: typeof RealtorsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/realtors/video': {
+      id: '/realtors/video'
+      path: '/realtors/video'
+      fullPath: '/realtors/video'
+      preLoaderRoute: typeof RealtorsVideoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rooms/': {
@@ -2416,6 +2436,7 @@ const rootRouteChildren: RootRouteChildren = {
   FunniestSlugRoute: FunniestSlugRoute,
   GuidesSlugRoute: GuidesSlugRoute,
   IsItNormalSlugRoute: IsItNormalSlugRoute,
+  RealtorsVideoRoute: RealtorsVideoRoute,
   RoomsIdRoute: RoomsIdRoute,
   SitemapsCoreDotxmlRoute: SitemapsCoreDotxmlRoute,
   SitemapsOutcomesDotxmlRoute: SitemapsOutcomesDotxmlRoute,
