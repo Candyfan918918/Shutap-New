@@ -46,3 +46,32 @@
 .rv .rv-shots .w b { display: block; font-size: 14.5px; color: var(--ink); }
 .rv-test { display: flex; flex-direction: column; gap: 8px; }
 .rv-over { position: fixed; inset: 0; z-index: 1500; overflow-y: auto; }
+
+/* the phone flow (slice 4): status, the video, tone and camera, the story, the script, the end card */
+.rv .rv-links { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; }
+.rv .rv-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 0; }
+.rv .sb-card .rv-row b { display: inline; }
+.rv .rv-row em { flex-shrink: 0; font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--wine); }
+.rv .sb-card .rv-secs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.rv .rv-secs em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--wine); background: #f6e3ea; border-radius: 999px; padding: 4px 10px; }
+.rv .rv-secs i { font-style: normal; font-size: 13px; color: var(--muted); }
+.rv .rv-left { margin: 4px 0 0; align-self: center; font-size: 13px; font-weight: 700; color: var(--wine); background: #fff; border-radius: 999px; padding: 6px 12px; box-shadow: 0 2px 8px rgba(142, 16, 67, .08); }
+.rv .rv-how-pick { gap: 10px; padding-bottom: 16px; }
+.rv .rv-cap { margin: 8px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.rv .rv-hint { display: block; margin: 0; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--muted); }
+.rv .sb-label .rv-hint { margin-top: 6px; }
+.rv .rv-mic { width: 148px; height: 148px; }
+.rv .rv-mic button { width: 100px; height: 100px; }
+.rv .rv-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.rv .sb-linecard .rv-three .sb-white { padding: 0 6px; font-size: 14.5px; }
+.rv .sb-linecard .sb-white[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.rv .sb-linecard .say { display: block; }
+.rv .sb-linecard .sb-opt:disabled { opacity: .5; }
+.rv .sb-quiet:disabled { opacity: .45; cursor: default; }
+.rv .rv-photo { display: flex; align-items: center; gap: 14px; }
+.rv .rv-photo > img, .rv .rv-photo > span { flex-shrink: 0; width: 84px; height: 84px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(142, 16, 67, .10); object-fit: cover; display: grid; place-items: center; color: var(--muted); }
+.rv .rv-photo > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.rv .rv-file { display: inline-flex; align-items: center; min-height: 48px; font-size: 15px; }
+.rv .rv-ready { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; background: #fff; border-radius: 20px; padding: 12px 16px; box-shadow: 0 2px 10px rgba(142, 16, 67, .08); }
+.rv .rv-ready p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.rv .rv-ready a { color: var(--wine); font-weight: 700; }

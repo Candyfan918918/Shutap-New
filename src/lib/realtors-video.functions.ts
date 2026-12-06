@@ -283,3 +283,516 @@ export const labScriptEvals = createServerFn({ method: 'POST' })
     }
     return out
   })
+
+/* ───────────────────────── the phone flow (slice 4, Dec 5 2026) ─────────────────────────
+   Signed-in agents with a saved listing: set the listing's status, get a
+   script for one video in one tone, make each line theirs ("Funnier", edit,
+   lock), film it and keep the finished video. The Guard reads the agent's own
+   words before anything else (a crisis never sees a script or a paywall);
+   then the plan's allowance; then the two writers, the checks and the fact
+   reading. A script is free to write; a finished video is what the plan
+   counts, in the same count as a small-business video (Candy, Dec 5 2026).
+   What is stored: the agent's words about the house as typed, the script and
+   the lines they changed, and their own end-card details. */
+import type { ScriptShot } from './realtors/video/script'
+import { AGENT_FIELDS, SCRIPTS_A_DAY, TOUCHES_A_DAY, cardAllowed, cleanAgent, cleanEdits, cleanLocks, hasCard, mayFilm, scriptAllowance, videoTitle, withEdits, type AgentCard, type LineEdits, type RealtorUsage } from './realtors/video/plan'
+
+type Agent = { admin: any; userId: string; isAdmin: boolean }
+
+/** The signed-in agent this call is for, or why there is none: not signed in
+ *  with a real account, or the product is still dark for them. */
+async function agentOf(context: unknown): Promise<Agent | 'sign_in' | 'off'> {
+  if (isAnon(context)) return 'sign_in'
+  const { userId } = context as { userId: string }
+  const admin = await adminDb()
+  let isAdmin = false
+  try { const { data, error } = await admin.rpc('has_role', { _user_id: userId, _role: 'admin' }); isAdmin = !error && !!data } catch { /* a role that cannot be read is not an admin */ }
+  if (!isAdmin) {
+    const { readFlags } = await import('./flags')
+    if (!readFlags().realtorsvideo) return 'off'
+  }
+  return { admin, userId, isAdmin }
+}
+
+const me = (a: Agent): Reader => ({ subject: 'user:' + a.userId, userId: a.userId })
+
+/** Where the plan stands. Throws when a count cannot be read: the caller
+ *  refuses rather than guess. The founder tests on the live site all day, so
+ *  an admin account is never stopped by the video limit or the scripts-a-day
+ *  number; everything is still counted. */
+async function usageFor(a: Agent): Promise<RealtorUsage> {
+  const { kitTier, today } = await import('./bits/tier.server')
+  const { limitFor } = await import('./entitlements')
+  const { videosUsed } = await import('./shops/usage.server')
+  const { VIDEO_COUNT_KIND } = await import('./realtors/video/shoots')
+  const tier = await kitTier(a.admin, a.userId)
+  const v = limitFor(VIDEO_COUNT_KIND, tier)
+  const [used, scripts] = await Promise.all([
+    videosUsed(a.admin, a.userId, tier),
+    a.admin.from('realtor_scripts').select('id', { count: 'exact', head: true }).eq('user_id', a.userId).eq('day', today().day),
+  ])
+  if (scripts.error) throw new Error(scripts.error.message)
+  return {
+    tier,
+    videos: { used, cap: a.isAdmin ? null : v.cap, period: v.period === 'ever' ? 'ever' : 'day' },
+    scripts_today: scripts.count ?? 0,
+    scripts_cap: a.isAdmin ? 500 : tier === 'guest' ? 0 : SCRIPTS_A_DAY[tier],
+  }
+}
+
+/** One script as the agent has it: the shots as written, the lines they
+ *  changed and the shots they locked. */
+export type MyScript = {
+  id: string
+  listing_id: string
+  shoot: ScriptAsk['shoot']
+  tone: VideoTone
+  length: Length
+  camera: ScriptAsk['camera']
+  rooms: string[]
+  story: string
+  shots: ScriptShot[]
+  lines: LineEdits
+  locks: number[]
+  day: string
+  created_at: string
+}
+
+const SCRIPT_COLS = 'id, listing_id, shoot, tone, length, camera, rooms, story, shots, lines, locks, day, created_at'
+
+function asScript(r: any): MyScript {
+  const shots: ScriptShot[] = Array.isArray(r.shots) ? r.shots : []
+  return {
+    id: r.id, listing_id: r.listing_id, shoot: r.shoot, tone: r.tone, length: r.length, camera: r.camera,
+    rooms: Array.isArray(r.rooms) ? r.rooms.filter((x: unknown) => typeof x === 'string') : [], story: typeof r.story === 'string' ? r.story : '',
+    shots, lines: cleanEdits(r.lines, shots.length), locks: cleanLocks(r.locks, shots.length), day: r.day, created_at: r.created_at,
+  }
+}
+
+async function listingOf(a: Agent, id: string): Promise<SavedListing | null> {
+  const { data } = await a.admin.from('realtor_listings').select('*').eq('id', id).eq('user_id', a.userId).maybeSingle()
+  return data ? asSaved(data) : null
+}
+
+async function scriptOf(a: Agent, id: string): Promise<MyScript | null> {
+  const { data } = await a.admin.from('realtor_scripts').select(SCRIPT_COLS).eq('id', id).eq('user_id', a.userId).maybeSingle()
+  return data ? asScript(data) : null
+}
+
+const sheetOf = (l: SavedListing) => ({ facts: l.facts, details: l.details, must_say: l.must_say, never_say: l.never_say })
+const askOf = (s: MyScript): ScriptAsk => ({ shoot: s.shoot, tone: s.tone, length: s.length, camera: s.camera, rooms: s.rooms, story: s.story, open_house: '' })
+
+async function cardOf(a: Agent): Promise<AgentCard | null> {
+  const { data, error } = await a.admin.from('realtor_agents').select('name, brokerage, license, phone, cta, photo').eq('user_id', a.userId).maybeSingle()
+  if (error || !data) return null
+  const card = cleanAgent(data)
+  return hasCard(card) ? card : null
+}
+
+export type RealtorHome = {
+  /** false while the product is dark for this person */
+  open: boolean
+  listing: SavedListing | null
+  script: MyScript | null
+  usage: RealtorUsage | null
+  /** the agent's end-card details, once given */
+  agent: AgentCard | null
+  /** this account may have the paid end card (a paying plan; the founder's account, to test it) */
+  paid: boolean
+  admin: boolean
+}
+
+/** Everything a returning agent's screen needs in one read: their listing
+ *  (the one asked for, else the last one), the script they were on, where
+ *  the plan stands, and their end-card details. */
+export const getMyRealtorHome = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ listing_id: z.string().uuid().optional(), script_id: z.string().uuid().optional() }).parse(d ?? {}))
+  .handler(async ({ data, context }): Promise<RealtorHome> => {
+    const none: RealtorHome = { open: false, listing: null, script: null, usage: null, agent: null, paid: false, admin: false }
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return none
+    let listing = data.listing_id ? await listingOf(a, data.listing_id) : null
+    if (!listing) {
+      const { data: row } = await a.admin.from('realtor_listings').select('*').eq('user_id', a.userId).order('updated_at', { ascending: false }).limit(1).maybeSingle()
+      listing = row ? asSaved(row) : null
+    }
+    let script = data.script_id ? await scriptOf(a, data.script_id) : null
+    if (script && script.listing_id !== listing?.id) script = null
+    const [usage, agent] = await Promise.all([usageFor(a).catch(() => null), cardOf(a)])
+    return { open: true, listing, script, usage, agent, paid: a.isAdmin || (!!usage && cardAllowed(usage.tier)), admin: a.isAdmin }
+  })
+
+export type SetStatusResult = { ok: true; listing: SavedListing } | { ok: false; reason: 'off' | 'sign_in' | 'not_found' | 'failed' }
+
+/** "What's the listing's status?" The agent's answer, and for an open house
+ *  the day and time in their own words (kept on the fact sheet, so every
+ *  video for this listing can say it and none can say another). */
+export const setMyListingStatus = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ listing_id: z.string().uuid(), status: z.enum(STATUS_KEYS).optional(), open_house: z.string().max(160).optional() }).parse(d))
+  .handler(async ({ data, context }): Promise<SetStatusResult> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false, reason: a }
+    const had = await listingOf(a, data.listing_id)
+    if (!had) return { ok: false, reason: 'not_found' }
+    const patch: Record<string, unknown> = { updated_at: new Date().toISOString() }
+    if (data.status) patch['status'] = data.status
+    if (data.open_house !== undefined) patch['facts'] = cleanFacts({ ...had.facts, open_house: data.open_house })
+    const { data: row, error } = await a.admin.from('realtor_listings').update(patch).eq('id', had.id).eq('user_id', a.userId).select('*').maybeSingle()
+    if (error || !row) return { ok: false, reason: 'failed' }
+    await track(a.admin, me(a), 'realtor_status_set', { status: data.status ?? had.status, changed: !!data.status && data.status !== had.status, open_house: data.open_house === undefined ? null : !!data.open_house.trim() })
+    return { ok: true, listing: asSaved(row) }
+  })
+
+const PickIn = z.object({
+  listing_id: z.string().uuid(),
+  shoot: z.enum(SHOOT_KEYS), tone: z.enum(TONE_KEYS), length: z.number().refine((n) => (LENGTHS as readonly number[]).includes(n)),
+  camera: z.enum(CAMERA_KEYS), rooms: z.array(z.enum(ROOM_KEYS)).max(ROOM_KEYS.length), story: z.string().max(600),
+  /** "Write it again": the script this one replaces; its locked shots stay */
+  again: z.string().uuid().optional(),
+})
+
+export type WriteMyScriptResult =
+  | { ok: true; script: MyScript; usage: RealtorUsage }
+  | { ok: false; reason: 'off' | 'sign_in' | 'not_found' | 'bad_pick' | 'crisis' | 'not_set_up' | 'failed' }
+  | { ok: false; reason: 'chips'; chips: { chip: string; word: string }[] }
+  | { ok: false; reason: 'limited' | 'enough_today'; usage: RealtorUsage }
+
+/** Write my script for one video of one listing, in one tone. Free to ask
+ *  for within the day's fair-use number; the plan counts the finished video. */
+export const writeMyScript = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => PickIn.parse(d))
+  .handler(async ({ data, context }): Promise<WriteMyScriptResult> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false, reason: a }
+    const listing = await listingOf(a, data.listing_id)
+    if (!listing) return { ok: false, reason: 'not_found' }
+    if (!lengthAllowed(data.shoot, data.length) || !cameraAllowed(data.shoot, data.camera)) return { ok: false, reason: 'bad_pick' }
+    const { guardStory, keepStory, writeScriptLab } = await import('./realtors/video/script.server')
+    const { chipProblems } = await import('./realtors/video/script')
+    // the Guard overrides everything: no paywall, no script
+    const guard = await guardStory(`${data.story} ${listing.facts.open_house}`)
+    if (guard.crisis) {
+      await track(a.admin, me(a), 'realtor_guard_blocked', { category: guard.category })
+      return { ok: false, reason: 'crisis' }
+    }
+    let usage: RealtorUsage
+    try { usage = await usageFor(a) } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e)
+      console.error('[realtors-video] usage read failed', msg)
+      return { ok: false, reason: missingTable({ message: msg }) ? 'not_set_up' : 'failed' }
+    }
+    const allow = scriptAllowance(usage)
+    if (!allow.ok) {
+      await track(a.admin, me(a), 'realtor_limit_reached', { at: 'script', reason: allow.reason, tier: usage.tier, videos_used: usage.videos.used })
+      return { ok: false, reason: allow.reason, usage }
+    }
+    const sheet = sheetOf(listing)
+    const chips = chipProblems(sheet)
+    if (chips.length) return { ok: false, reason: 'chips', chips }
+    const ask: ScriptAsk = { shoot: data.shoot, tone: data.tone, length: data.length as Length, camera: data.camera, rooms: data.rooms, story: keepStory(data.story), open_house: '' }
+    // the same video already written in another tone: this one may not be it in other words
+    const { data: sibs } = await a.admin.from('realtor_scripts').select(SCRIPT_COLS).eq('user_id', a.userId).eq('listing_id', listing.id).eq('shoot', ask.shoot).eq('length', ask.length).neq('tone', ask.tone).order('created_at', { ascending: false }).limit(6)
+    const others: { tone: VideoTone; script: Script }[] = []
+    for (const r of (sibs ?? []).map(asScript)) if (!others.some((o) => o.tone === r.tone)) others.push({ tone: r.tone, script: withEdits({ shots: r.shots }, r.lines) })
+    // "Write it again": the locked shots stay, and the writer is told what it wrote last time
+    let again: { keep: Record<number, ScriptShot>; last: Script | null } | null = null
+    let locks: number[] = []
+    if (data.again) {
+      const prev = await scriptOf(a, data.again)
+      if (prev && prev.listing_id === listing.id && prev.shoot === ask.shoot && prev.tone === ask.tone && prev.length === ask.length && prev.camera === ask.camera && prev.rooms.join() === [...ask.rooms].join()) {
+        const last = withEdits({ shots: prev.shots }, prev.lines)
+        again = { keep: Object.fromEntries(prev.locks.map((i) => [i, last.shots[i]!])), last }
+        locks = prev.locks
+      }
+    }
+    const run = await writeScriptLab(sheet, ask, others.slice(0, 2), undefined, again)
+    const { SCRIPT_PROMPT_VERSION } = await import('./realtors/video/prompts.server')
+    const about = { shoot: ask.shoot, tone: ask.tone, length: ask.length, camera: ask.camera, rooms: ask.shoot === 'tour' ? ask.rooms.length : null, has_story: !!ask.story, again: !!again, locked: locks.length, ms: run.ms, standard: run.standard, judge: run.judge, tier: usage.tier, version: SCRIPT_PROMPT_VERSION, drafts: run.candidates.map((c) => `${c.model}:${c.checks.length ? 'broke ' + c.checks.length : 'clean'}`).join(', ').slice(0, 200), lost: run.lost.join('; ').slice(0, 200) }
+    if (run.winner < 0) { await track(a.admin, me(a), 'realtor_script_failed', about); return { ok: false, reason: 'failed' } }
+    const { today } = await import('./bits/tier.server')
+    const { data: row, error } = await a.admin.from('realtor_scripts').insert({
+      user_id: a.userId, listing_id: listing.id, shoot: ask.shoot, tone: ask.tone, length: ask.length, camera: ask.camera, rooms: ask.rooms, story: ask.story,
+      shots: run.candidates[run.winner]!.script.shots, lines: {}, locks, prompt_version: SCRIPT_PROMPT_VERSION, tier: usage.tier, day: today().day,
+    }).select(SCRIPT_COLS).single()
+    if (error || !row) {
+      console.error('[realtors-video] script insert failed', error?.message)
+      return { ok: false, reason: missingTable(error) || /check constraint/i.test(error?.message ?? '') ? 'not_set_up' : 'failed' }
+    }
+    await track(a.admin, me(a), 'realtor_script_written', { script_id: row.id, model: run.candidates[run.winner]!.model, ...about })
+    return { ok: true, script: asScript(row), usage: { ...usage, scripts_today: usage.scripts_today + 1 } }
+  })
+
+export type KeepLineResult = { ok: true; script: MyScript } | { ok: false; reason: 'off' | 'sign_in' | 'not_found' | 'locked' | 'failed' } | { ok: false; reason: 'rule'; rule: string }
+
+/** Keep a line the agent edited, or a "funnier" version they chose. The
+ *  agent's own words stand (their numbers, their days); the length of the
+ *  shot, fair housing and their own never-say list still hold. */
+export const keepMyScriptLine = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ script_id: z.string().uuid(), shot: z.number().int().min(0).max(ROOM_KEYS.length), line: z.string().trim().max(600).optional(), text: z.string().trim().max(200).optional(), how: z.enum(['edit', 'funnier']) }).parse(d))
+  .handler(async ({ data, context }): Promise<KeepLineResult> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false, reason: a }
+    const script = await scriptOf(a, data.script_id)
+    const listing = script ? await listingOf(a, script.listing_id) : null
+    const was = script ? withEdits({ shots: script.shots }, script.lines).shots[data.shot] : undefined
+    if (!script || !listing || !was) return { ok: false, reason: 'not_found' }
+    if (script.locks.includes(data.shot)) return { ok: false, reason: 'locked' }
+    // with "no voice" nobody speaks: the words on screen are the line
+    const line = script.camera === 'text' ? '' : data.line ?? was.line
+    const text = data.text ?? was.text
+    if ((script.camera !== 'text' && !line) || !text) return { ok: false, reason: 'rule', rule: 'a shot needs its words' }
+    const { checkShot } = await import('./realtors/video/script')
+    const broke = checkShot({ ...was, line, text }, data.shot, sheetOf(listing), askOf(script), data.how === 'edit' ? 'agent' : 'writer')
+    if (broke.length) return { ok: false, reason: 'rule', rule: broke[0]!.rule }
+    const lines: LineEdits = { ...script.lines, [String(data.shot)]: { ...(line !== script.shots[data.shot]!.line ? { line } : {}), ...(text !== script.shots[data.shot]!.text ? { text } : {}) } }
+    if (!lines[String(data.shot)]!.line && !lines[String(data.shot)]!.text) delete lines[String(data.shot)]
+    const { data: row, error } = await a.admin.from('realtor_scripts').update({ lines, updated_at: new Date().toISOString() }).eq('id', script.id).eq('user_id', a.userId).select(SCRIPT_COLS).single()
+    if (error || !row) return { ok: false, reason: 'failed' }
+    await track(a.admin, me(a), data.how === 'edit' ? 'realtor_line_edited' : 'realtor_line_funnier_kept', { script_id: script.id, shot: data.shot + 1, tone: script.tone, shoot: script.shoot })
+    return { ok: true, script: asScript(row) }
+  })
+
+export type TouchLineResult = { ok: true; options: string[] } | { ok: false; reason: 'off' | 'sign_in' | 'not_found' | 'locked' | 'failed' | 'enough_today' }
+
+/** "Funnier" on one shot (in Trustworthy and Luxury: the same line another
+ *  way): up to three other versions, each checked like a written line. */
+export const touchMyScriptLine = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ script_id: z.string().uuid(), shot: z.number().int().min(0).max(ROOM_KEYS.length), tried: z.array(z.string().max(600)).max(12) }).parse(d))
+  .handler(async ({ data, context }): Promise<TouchLineResult> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false, reason: a }
+    const script = await scriptOf(a, data.script_id)
+    const listing = script ? await listingOf(a, script.listing_id) : null
+    if (!script || !listing || !script.shots[data.shot]) return { ok: false, reason: 'not_found' }
+    if (script.locks.includes(data.shot)) return { ok: false, reason: 'locked' }
+    const { count } = await a.admin.from('events').select('id', { count: 'exact', head: true }).eq('user_id', a.userId).eq('name', 'realtor_line_funnier').gte('created_at', new Date(Date.now() - 24 * 3600 * 1000).toISOString())
+    if (!a.isAdmin && (count ?? 0) >= TOUCHES_A_DAY) return { ok: false, reason: 'enough_today' }
+    const { touchLine } = await import('./realtors/video/script.server')
+    const options = await touchLine(sheetOf(listing), askOf(script), withEdits({ shots: script.shots }, script.lines), data.shot, data.tried)
+    await track(a.admin, me(a), 'realtor_line_funnier', { script_id: script.id, shot: data.shot + 1, tone: script.tone, shoot: script.shoot, got: options?.length ?? 0 })
+    return options ? { ok: true, options } : { ok: false, reason: 'failed' }
+  })
+
+/** Lock a shot, or unlock it. A locked shot is not edited or rewritten, and
+ *  "Write it again" keeps it word for word. */
+export const lockMyScriptLine = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ script_id: z.string().uuid(), shot: z.number().int().min(0).max(ROOM_KEYS.length), on: z.boolean() }).parse(d))
+  .handler(async ({ data, context }): Promise<{ ok: true; script: MyScript } | { ok: false }> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false }
+    const script = await scriptOf(a, data.script_id)
+    if (!script || !script.shots[data.shot]) return { ok: false }
+    const locks = cleanLocks(data.on ? [...script.locks, data.shot] : script.locks.filter((i) => i !== data.shot), script.shots.length)
+    const { data: row, error } = await a.admin.from('realtor_scripts').update({ locks, updated_at: new Date().toISOString() }).eq('id', script.id).eq('user_id', a.userId).select(SCRIPT_COLS).single()
+    if (error || !row) return { ok: false }
+    await track(a.admin, me(a), 'realtor_line_locked', { script_id: script.id, shot: data.shot + 1, on: data.on })
+    return { ok: true, script: asScript(row) }
+  })
+
+/* ───────────────────────── the video (slice 4) ─────────────────────────
+   The video is made on the agent's phone from the shots they filmed. Making
+   one is recorded here: it is what the plan counts, in the same table and
+   the same count as a small-business video. The finished file goes from the
+   phone straight to the private bucket and is kept 30 days in My creations;
+   the nightly job that deletes small-business videos deletes these too. */
+const VIDEO_COLS = 'id, title, day, delete_on, saved, created_at'
+
+async function videoToday(a: Agent, scriptId: string, day: string): Promise<{ id: string } | null> {
+  const { data } = await a.admin.from('shop_videos').select('id').eq('user_id', a.userId).eq('script_id', scriptId).eq('day', day).order('created_at', { ascending: true }).limit(1).maybeSingle()
+  return (data as { id: string } | null) ?? null
+}
+
+export type ReadyToFilmResult =
+  | { ok: true; usage: RealtorUsage; made_today: boolean }
+  | { ok: false; reason: 'limited'; usage: RealtorUsage }
+  | { ok: false; reason: 'off' | 'sign_in' | 'not_found' | 'not_set_up' | 'failed' }
+
+/** "Film it": may this script become a video now? Asked before the camera
+ *  opens, so nobody films a video the plan will not keep. */
+export const readyToFilm = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ script_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }): Promise<ReadyToFilmResult> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false, reason: a }
+    const script = await scriptOf(a, data.script_id)
+    if (!script) return { ok: false, reason: 'not_found' }
+    try {
+      const { today } = await import('./bits/tier.server')
+      const [usage, had] = await Promise.all([usageFor(a), videoToday(a, script.id, today().day)])
+      if (!mayFilm(usage, !!had)) {
+        await track(a.admin, me(a), 'realtor_limit_reached', { at: 'film', reason: 'limited', tier: usage.tier, videos_used: usage.videos.used })
+        return { ok: false, reason: 'limited', usage }
+      }
+      return { ok: true, usage, made_today: !!had }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e)
+      console.error('[realtors-video] ready-to-film failed', msg)
+      return { ok: false, reason: missingTable({ message: msg }) ? 'not_set_up' : 'failed' }
+    }
+  })
+
+export type RecordRealtorVideoResult = { ok: true; video_id: string; again: boolean; usage: RealtorUsage | null } | { ok: false; reason: 'off' | 'sign_in' | 'not_found' | 'limited' | 'not_set_up' | 'failed' }
+
+/** A video was made from this script. Counts one video on the agent's plan.
+ *  Making the same script's video again the same day (a re-film, another
+ *  text style) is the same video and is not counted twice. */
+export const recordMyRealtorVideo = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ script_id: z.string().uuid(), seconds: z.number().min(0).max(180), ext: z.enum(['mp4', 'webm']), audio: z.boolean(), facing: z.enum(['front', 'back']), style: z.string().max(30), shots: z.number().int().min(1).max(ROOM_KEYS.length + 1), card: z.boolean() }).parse(d))
+  .handler(async ({ data, context }): Promise<RecordRealtorVideoResult> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false, reason: a }
+    const script = await scriptOf(a, data.script_id)
+    const listing = script ? await listingOf(a, script.listing_id) : null
+    if (!script || !listing) return { ok: false, reason: 'not_found' }
+    const { today } = await import('./bits/tier.server')
+    const { deleteDay } = await import('./shops/shop')
+    const day = today().day
+    const had = await videoToday(a, script.id, day)
+    let id = had?.id ?? null
+    if (!id) {
+      let usage: RealtorUsage
+      try { usage = await usageFor(a) } catch { return { ok: false, reason: 'failed' } }
+      if (!mayFilm(usage, false)) return { ok: false, reason: 'limited' }
+      const ins = await a.admin.from('shop_videos').insert({ user_id: a.userId, shop_id: null, product: 'realtors', listing_id: listing.id, script_id: script.id, title: videoTitle(listing.facts.address, script.shoot), day, delete_on: deleteDay(day), tier: usage.tier }).select('id').single()
+      if (ins.error || !ins.data) {
+        console.error('[realtors-video] video insert failed', ins.error?.message)
+        return { ok: false, reason: missingTable(ins.error) || /null value|violates/i.test(ins.error?.message ?? '') ? 'not_set_up' : 'failed' }
+      }
+      id = (ins.data as { id: string }).id
+    }
+    await track(a.admin, me(a), 'realtor_video_made', { script_id: script.id, video_id: id, again: !!had, shoot: script.shoot, tone: script.tone, length: script.length, camera: script.camera, shots: data.shots, seconds: data.seconds, ext: data.ext, audio: data.audio, facing: data.facing, style: data.style, card: data.card, edited: Object.keys(script.lines).length, locked: script.locks.length })
+    return { ok: true, video_id: id, again: !!had, usage: await usageFor(a).catch(() => null) }
+  })
+
+async function myVideo(a: Agent, id: string): Promise<{ id: string; storage_path: string | null } | null> {
+  const { data } = await a.admin.from('shop_videos').select('id, storage_path').eq('id', id).eq('user_id', a.userId).is('deleted_at', null).maybeSingle()
+  return (data as { id: string; storage_path: string | null } | null) ?? null
+}
+
+/** A one-time link the phone uploads the finished video to. Making the same
+ *  video again (another text style) replaces the file. */
+export const realtorVideoUploadLink = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ video_id: z.string().uuid(), ext: z.enum(['mp4', 'webm']) }).parse(d))
+  .handler(async ({ data, context }): Promise<{ ok: true; path: string; token: string } | { ok: false }> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false }
+    const row = await myVideo(a, data.video_id)
+    if (!row) return { ok: false }
+    const { VIDEO_BUCKET, videoPath } = await import('./shops/creations.server')
+    const path = videoPath(a.userId, data.video_id, data.ext)
+    if (row.storage_path && row.storage_path !== path) await a.admin.storage.from(VIDEO_BUCKET).remove([row.storage_path])
+    const link = await a.admin.storage.from(VIDEO_BUCKET).createSignedUploadUrl(path, { upsert: true })
+    if (link.error || !link.data) { console.error('[realtors-video] upload link failed', link.error?.message); return { ok: false } }
+    return { ok: true, path, token: link.data.token }
+  })
+
+/** The upload finished: remember where the file is. */
+export const realtorVideoStored = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ video_id: z.string().uuid(), ext: z.enum(['mp4', 'webm']), bytes: z.number().int().min(1).max(90_000_000) }).parse(d))
+  .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false }
+    const { videoPath } = await import('./shops/creations.server')
+    const { data: row, error } = await a.admin.from('shop_videos').update({ storage_path: videoPath(a.userId, data.video_id, data.ext) }).eq('id', data.video_id).eq('user_id', a.userId).is('deleted_at', null).select('id').maybeSingle()
+    if (error || !row) return { ok: false }
+    await track(a.admin, me(a), 'realtor_video_stored', { video_id: data.video_id, ext: data.ext, mb: Math.round(data.bytes / 104857.6) / 10 })
+    return { ok: true }
+  })
+
+/** The agent saved the video to their phone, or shared it from the share
+ *  sheet, or downloaded it again from My creations. */
+export const markMyRealtorVideo = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ video_id: z.string().uuid(), how: z.string().max(20), from: z.enum(['ready', 'creations']) }).parse(d))
+  .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false }
+    const { data: row, error } = await a.admin.from('shop_videos').update({ saved: true }).eq('id', data.video_id).eq('user_id', a.userId).select('id').maybeSingle()
+    if (error || !row) return { ok: false }
+    await track(a.admin, me(a), 'realtor_video_saved', { video_id: data.video_id, how: data.how, from: data.from })
+    return { ok: true }
+  })
+
+/** A video in My creations: `url` is a link to the agent's own file, good
+ *  for an hour; null while it is still on its way up or was never stored. */
+export type RealtorCreation = { id: string; title: string; day: string; saved: boolean; created_at: string; url: string | null; ext: 'mp4' | 'webm' | null; deletes: { text: string; soon: boolean } }
+
+/** My creations: every video still kept, newest first (small-business videos
+ *  on the same account included: it is one list), each with the day it will
+ *  be deleted and an hour-long link to the agent's own file. */
+export const getMyRealtorCreations = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({}).parse(d ?? {}))
+  .handler(async ({ context }): Promise<{ ok: boolean; videos: RealtorCreation[] }> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false, videos: [] }
+    const { today } = await import('./bits/tier.server')
+    const { deleteLabel } = await import('./shops/shop')
+    const { VIDEO_BUCKET } = await import('./shops/creations.server')
+    const day = today().day
+    const { data, error } = await a.admin.from('shop_videos').select(`${VIDEO_COLS}, storage_path`).eq('user_id', a.userId).is('deleted_at', null).gt('delete_on', day).order('created_at', { ascending: false }).limit(60)
+    if (error) { console.error('[realtors-video] creations read failed', error.message); return { ok: false, videos: [] } }
+    const rows = (data ?? []) as { id: string; title: string; day: string; saved: boolean; created_at: string; storage_path: string | null }[]
+    const paths = rows.map((r) => r.storage_path).filter((p): p is string => !!p)
+    const links = new Map<string, string>()
+    if (paths.length) {
+      const signed = await a.admin.storage.from(VIDEO_BUCKET).createSignedUrls(paths, 3600)
+      for (const x of signed.data ?? []) if (x.path && x.signedUrl) links.set(x.path, x.signedUrl)
+    }
+    return { ok: true, videos: rows.map(({ storage_path, ...v }) => ({ ...v, url: storage_path ? links.get(storage_path) ?? null : null, ext: storage_path ? (storage_path.endsWith('.webm') ? 'webm' : 'mp4') : null, deletes: deleteLabel(v.day, day) })) }
+  })
+
+/** The agent deletes one of their videos now. The file goes; the row stays
+ *  marked, so a video that was made still counts as made. */
+export const deleteMyRealtorVideo = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ video_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false }
+    const row = await myVideo(a, data.video_id)
+    if (!row) return { ok: false }
+    const { VIDEO_BUCKET } = await import('./shops/creations.server')
+    if (row.storage_path) { const rm = await a.admin.storage.from(VIDEO_BUCKET).remove([row.storage_path]); if (rm.error) { console.error('[realtors-video] video delete failed', rm.error.message); return { ok: false } } }
+    const up = await a.admin.from('shop_videos').update({ deleted_at: new Date().toISOString(), storage_path: null }).eq('id', data.video_id).eq('user_id', a.userId)
+    if (up.error) return { ok: false }
+    await track(a.admin, me(a), 'realtor_video_deleted', { video_id: data.video_id, by: 'agent' })
+    return { ok: true }
+  })
+
+/* ───────────────────────── the agent's end card (slice 4) ─────────────────────────
+   Paid plans only (the brief, section 6): the agent's name, brokerage,
+   license number, phone, last line and headshot or logo, asked once after
+   paying and shown at the end of every video they make from then on. */
+const CardIn = z.object({
+  ...Object.fromEntries(AGENT_FIELDS.map((f) => [f.key, z.string().max(f.max * 2)])) as Record<(typeof AGENT_FIELDS)[number]['key'], z.ZodString>,
+  photo: z.string().max(220_000).nullable(),
+})
+
+export type SaveAgentResult = { ok: true; agent: AgentCard } | { ok: false; reason: 'off' | 'sign_in' | 'not_paid' | 'no_name' | 'not_set_up' | 'failed' }
+
+export const saveMyAgentCard = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ card: CardIn }).parse(d))
+  .handler(async ({ data, context }): Promise<SaveAgentResult> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false, reason: a }
+    const { kitTier } = await import('./bits/tier.server')
+    if (!a.isAdmin && !cardAllowed(await kitTier(a.admin, a.userId))) return { ok: false, reason: 'not_paid' }
+    const card = cleanAgent(data.card)
+    if (!hasCard(card)) return { ok: false, reason: 'no_name' }
+    const { error } = await a.admin.from('realtor_agents').upsert({ user_id: a.userId, ...card, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+    if (error) { console.error('[realtors-video] agent card save failed', error.message); return { ok: false, reason: missingTable(error) ? 'not_set_up' : 'failed' } }
+    await track(a.admin, me(a), 'realtor_agent_saved', { brokerage: !!card.brokerage, license: !!card.license, phone: !!card.phone, photo: !!card.photo, own_cta: card.cta !== '' })
+    return { ok: true, agent: card }
+  })
