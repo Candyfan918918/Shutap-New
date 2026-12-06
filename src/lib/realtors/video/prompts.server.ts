@@ -5,7 +5,11 @@
 // writers from different families, checks before anyone sees a line, and a
 // judge from a third that also reads every draft against the sheet.
 // SCRIPT_PROMPT_VERSION is stamped on every script; bump on any edit.
-export const SCRIPT_PROMPT_VERSION = 'rscript-0.3'
+export const SCRIPT_PROMPT_VERSION = 'rscript-0.4'
+// 0.4 (Dec 5 2026, Candy: "more instruction based on the selected scripts"):
+// every shot carries "how": a few words on how to say the line, or how to
+// move when nobody speaks, in the tone picked. The filming screen shows it
+// under the line, with tips for the room, the camera and the seconds.
 // 0.3 (Dec 5 2026, Candy on the topics left out: "those are ok, and I
 // believe no specific names mentioned"): Funny may joke about sellers,
 // buyers, open-house visitors and a curious neighbor as types everyone in
@@ -128,6 +132,7 @@ export const SCRIPT_RULES = `HARD RULES (every shot, every tone):
 - ONE SHOT, ONE JOB. Follow THE SHOT LIST exactly: the same number of shots, in the same order, each doing its job, in its room when a room is given. No two shots say the same thing.
 - "move" is what to film, said to the agent in one or two short commands ("Front camera. Stand by the door." / "Pan slowly across the counters."). One action a person alone with a phone can do in the seconds given. Never ask them to film people, children, family photos, a license plate or another home.
 - "line" is said aloud in one breath: at most the shot's spoken words. Plain words a person would say to a friend.
+- "how" is how to deliver this shot, at most 8 words, for the agent's eyes only: how to say the line ("dry; pause before the last word", "smile on 'Saturday'") or, when nobody speaks, how to move the phone ("slow push toward the window"). It fits THE TONE and this line; it states no fact about the home.
 - "text" is the words on screen for that shot: at most the shot's words on screen. Not a transcript of the line; a label a viewer with the sound off can read in two seconds.
 - No emojis. No hashtags. US English.`
 
@@ -157,7 +162,7 @@ Where a shot has no room given, choose one of: {{PLACES}}.
 ${SCRIPT_RULES}
 {{TOPICS}}{{STANDARD}}{{OTHERS}}
 Return only JSON, no prose:
-{"shots":[{"room":"where it is filmed","move":"what to film","line":"what the agent says","text":"the words on screen"}]}`
+{"shots":[{"room":"where it is filmed","move":"what to film","line":"what the agent says","how":"how to say it","text":"the words on screen"}]}`
 
 /** One call does two jobs: read every draft against the sheet (a fact the
  *  sheet does not give drops the draft), then pick the one to show. */

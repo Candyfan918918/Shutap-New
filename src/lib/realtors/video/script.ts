@@ -42,6 +42,9 @@ export type ScriptShot = {
   line: string
   /** the words on screen */
   text: string
+  /** how to deliver the shot, a few words: how to say the line, or how to
+   *  move when nobody speaks. Shown on the filming screen. May be empty. */
+  how?: string
 }
 export type Script = { shots: ScriptShot[] }
 
@@ -119,6 +122,7 @@ export function placesFor(type: string): string[] {
   return [...roomsFor(kind).map((r) => roomName(r, kind)), 'The street', 'The sign out front']
 }
 
+const EMOJI = /\p{Extended_Pictographic}/u
 const tidy = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
 const unquote = (s: string): string => s.replace(/^["“”]+|["“”]+$/g, '').trim()
 export const wordCount = (s: string): number => (s.trim() ? s.trim().split(/\s+/).length : 0)
@@ -133,7 +137,9 @@ export function parseScript(raw: unknown, plan: PlannedShot[], camera: VideoCame
   for (let i = 0; i < plan.length; i++) {
     const s = list[i] as Record<string, unknown> | null
     const p = plan[i]!
-    const shot: ScriptShot = { room: p.room ?? tidy(s?.['room']).slice(0, 40), move: tidy(s?.['move']).slice(0, 200), seconds: p.seconds, line: camera === 'text' ? '' : unquote(tidy(s?.['line'])), text: unquote(tidy(s?.['text'])) }
+    // the delivery note is kept short and never fails a script: guidance, not content
+    const how = tidy(s?.['how']).replace(/^[("“”]+|[)"“”]+$/g, '').split(/\s+/).filter(Boolean).slice(0, 12).join(' ').slice(0, 90)
+    const shot: ScriptShot = { room: p.room ?? tidy(s?.['room']).slice(0, 40), move: tidy(s?.['move']).slice(0, 200), seconds: p.seconds, line: camera === 'text' ? '' : unquote(tidy(s?.['line'])), text: unquote(tidy(s?.['text'])), ...(how && !EMOJI.test(how) ? { how } : {}) }
     if (!shot.room || !shot.move || !shot.text) return null
     if (camera !== 'text' && !shot.line) return null
     shots.push(shot)
@@ -143,7 +149,6 @@ export function parseScript(raw: unknown, plan: PlannedShot[], camera: VideoCame
 
 export type ScriptCheck = { rule: string; where: string; line: string }
 
-const EMOJI = /\p{Extended_Pictographic}/u
 const AT_A_PERSON = /\b(fat|ugly|stupid|idiot|dumb|moron|broke|poor|crazy|psycho|karen)\b/i
 const PEOPLE = /\b(sellers?|buyers?|neighbou?rs?|owners?|tenants?)\b/i
 /** This home's own people: the agent's client, and whoever lives next to it. */

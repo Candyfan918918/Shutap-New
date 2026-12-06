@@ -11,7 +11,11 @@ import { EMPTY_FACTS, FACT_FIELDS, type Facts } from '@/lib/realtors/video/facts
 import { OVERLAP_MAX, shotPlan, type Script } from '@/lib/realtors/video/script'
 import { CAMERAS, ROOM_KEYS, SHOOTS, TONES, defaultLength, lengthLabel, propertyKind, roomName, roomsFor, shootByKey, type Length, type RoomKey, type ShootKey, type VideoCamera, type VideoTone } from '@/lib/realtors/video/shoots'
 import { anonSessionId } from '@/pages/home/joke/jokeClient'
+import { clipKey, endCardFor } from '@/lib/realtors/video/film'
+import { RealtorFilm } from './Film'
 import '@/components/feed/feed.css'
+import '@/pages/smallbusiness/smallbusiness.css'
+import './video.css'
 
 type SheetForm = { facts: Facts; details: string; must_say: string; never_say: string }
 type AskForm = { shoot: ShootKey; length: Length; camera: VideoCamera; rooms: RoomKey[]; story: string; open_house: string }
@@ -51,6 +55,7 @@ function ScriptRows({ script, quiet }: { script: Script; quiet?: boolean }) {
         <div key={i} style={{ background: quiet ? 'transparent' : '#fdf6f8', borderRadius: 12, padding: quiet ? '2px 0' : 10 }}>
           <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: '#c2185b' }}>SHOT {i + 1} OF {script.shots.length} · {s.room.toUpperCase()} · {s.seconds} SEC</p>
           {s.line && <p style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 600 }}>{s.line}</p>}
+          {s.how && <p style={{ margin: '2px 0 0', fontSize: 12.5, color: '#c2185b' }}><span style={{ color: '#8f898d', fontSize: 12 }}>how: </span>{s.how}</p>}
           <p style={{ margin: '2px 0 0', fontSize: 13.5 }}><span style={{ color: '#8f898d', fontSize: 12 }}>on screen: </span>{s.text}</p>
           <p style={{ margin: '2px 0 0', fontSize: 12.5, color: '#4e4549' }}><span style={{ color: '#8f898d', fontSize: 12 }}>film: </span>{s.move}</p>
         </div>
@@ -66,6 +71,8 @@ export function RealtorsLab() {
   const [ledger, setLedger] = useState<LabScriptLedger | null>(null)
   const [source, setSource] = useState('')
   const [reading, setReading] = useState<string | null>(null)
+  /** a written script being filmed on this phone */
+  const [filming, setFilming] = useState<{ script: Script; camera: VideoCamera; tone: VideoTone; shoot: ShootKey; facts: Facts } | null>(null)
   const busy = runs.some((r) => Object.values(r.tones).some((t) => t.state === 'writing' || t.state === 'waiting'))
 
   const refresh = () => { labScriptEvals({ data: {} }).then(setLedger).catch(() => {}) }
@@ -129,6 +136,17 @@ export function RealtorsLab() {
       </div>
     </div>
   )
+
+  if (filming) {
+    return (
+      <div className="sb rv rv-over">
+        <div className="sb-phone">
+          <div className="sb-top" />
+          <RealtorFilm clipKey={clipKey(filming.script, filming.camera)} title={filming.facts.address} shots={filming.script.shots} camera={filming.camera} tone={filming.tone} shoot={filming.shoot} end={endCardFor(filming.facts)} marked onDone={() => setFilming(null)} onBack={() => setFilming(null)} />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="fd">
@@ -216,6 +234,7 @@ export function RealtorsLab() {
                   {res && !res.ok && res.reason === 'chips' && <p style={{ margin: 0, color: '#b3261e' }}>Not written. These describe people, not the property, so fair-housing rules do not allow them; an agent would be asked to change or remove them: {res.chips.map((c) => `“${c.chip}” (${c.word})`).join(', ')}</p>}
                   {failedRun && <p style={{ margin: 0, color: '#b3261e' }}>No draft passed. An agent would see “try again”. What was flagged is below.</p>}
                   {res?.ok && <ScriptRows script={res.script} />}
+                  {res?.ok && <div><button type="button" className="fd-chip" onClick={() => setFilming({ script: res.script, camera: run.ask.camera, tone: t.key, shoot: run.ask.shoot, facts: run.sheet.facts })}>film this script on this phone</button></div>}
                   {okRun?.why && <p style={{ margin: 0, fontSize: 12.5, color: '#4e4549' }}>why this one: {okRun.why}</p>}
                   {okRun && okRun.overlap.length > 0 && <p style={{ margin: 0, fontSize: 12.5, color: '#4e4549' }}>same words as the other tones: {okRun.overlap.map((o) => `${toneName(o.tone)} ${Math.round(o.share * 100)}%`).join(' · ')} (over {Math.round(OVERLAP_MAX * 100)}% is rejected)</p>}
                   {shown && (shown.candidates.length > 0 || shown.lost.length > 0) && (

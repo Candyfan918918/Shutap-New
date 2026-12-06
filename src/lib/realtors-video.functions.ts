@@ -213,7 +213,7 @@ const AskIn = z.object({
   shoot: z.enum(SHOOT_KEYS), tone: z.enum(TONE_KEYS), length: z.number().refine((n) => (LENGTHS as readonly number[]).includes(n)),
   camera: z.enum(CAMERA_KEYS), rooms: z.array(z.enum(ROOM_KEYS)).max(ROOM_KEYS.length), story: z.string().max(600), open_house: z.string().max(160),
 })
-const ScriptIn = z.object({ shots: z.array(z.object({ room: z.string().max(60), move: z.string().max(240), seconds: z.number(), line: z.string().max(400), text: z.string().max(200) })).min(1).max(ROOM_KEYS.length + 1) })
+const ScriptIn = z.object({ shots: z.array(z.object({ room: z.string().max(60), move: z.string().max(240), seconds: z.number(), line: z.string().max(400), text: z.string().max(200), how: z.string().max(120).optional() })).min(1).max(ROOM_KEYS.length + 1) })
 
 export type LabScriptResult =
   | { ok: true; eval_id: string | null; prompt_version: string; script: Script; run: ScriptRun }

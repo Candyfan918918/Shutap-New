@@ -19,14 +19,21 @@ import { anonSessionId } from '@/pages/home/joke/jokeClient'
 import { LoadingDots, SignInButtons, SignInLegal } from '@/components/signin/SignIn'
 import { getMyListing, readListingSheet, saveMyListing, type ReadListingSheetResult } from '@/lib/realtors-video.functions'
 import { CHIP_MAX, DETAILS_MAX, EMPTY_FACTS, FACT_FIELDS, SAY_MAX, type FactKey, type Facts } from '@/lib/realtors/video/facts'
-import type { SaleStatus } from '@/lib/realtors/video/shoots'
+import { lengthLabel, type Length, type SaleStatus, type ShootKey } from '@/lib/realtors/video/shoots'
+import { cameraTestScript, clipKey, endCardFor } from '@/lib/realtors/video/film'
+import { RealtorFilm } from './Film'
 import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
 
 export const RV_PATH = '/realtors/video'
 
-type Step = 'link' | 'paste' | 'sheet' | 'signin' | 'saved'
+type Step = 'link' | 'paste' | 'sheet' | 'signin' | 'saved' | 'film'
 const BACK: Partial<Record<Step, Step>> = { paste: 'link', sheet: 'link', signin: 'sheet', saved: 'sheet' }
+
+/** The camera test on the holding screen (slice 3, admin only): the three
+ *  sizes a video comes in, filmed with stand-in lines until the script
+ *  screens are built. Removed when the real flow reaches the camera. */
+const CAMERA_TESTS: { shoot: ShootKey; length: Length }[] = [{ shoot: 'reveal', length: 15 }, { shoot: 'invite', length: 30 }, { shoot: 'tour', length: 60 }]
 
 type Draft = {
   step: Step
@@ -95,13 +102,15 @@ export function RealtorsVideoFlow() {
   const [chip, setChip] = useState<Record<ChipGroup, string>>({ details: '', must_say: '', never_say: '' })
   const edited = useRef(new Set<string>())
   const saving = useRef(false)
+  const [test, setTest] = useState<{ shoot: ShootKey; length: Length } | null>(null)
 
   const step = d.step
   const go = (s: Step, keepNote = false) => { if (!keepNote) setNote(null); setD((x) => ({ ...x, step: s })); ev('rv_step', { step: s }); try { window.scrollTo({ top: 0 }) } catch { /* noop */ } }
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }))
 
   // the draft comes back after a sign-in round trip, and is saved as it changes
-  useEffect(() => { setD(readDraft()); setLoaded(true); ev('rv_open') }, [])
+  // the camera is never where a visit starts: a draft left on it reopens the holding screen
+  useEffect(() => { const was = readDraft(); setD(was.step === 'film' ? { ...was, step: 'saved' } : was); setLoaded(true); ev('rv_open') }, [])
   useEffect(() => { if (loaded) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)) } catch { /* noop */ } } }, [d, loaded])
 
   // signed in on another phone, nothing started here: the last listing comes back
@@ -205,6 +214,7 @@ export function RealtorsVideoFlow() {
   }
 
   const back = BACK[step]
+  const testScript = step === 'film' && test ? cameraTestScript(d.facts, { ...test, rooms: [], tone: 'trust', camera: 'me' }) : null
   const hasAddress = d.facts.address.trim().length >= 3
   const summary = [d.facts.price, d.facts.beds && `${d.facts.beds} bd`, d.facts.baths && `${d.facts.baths} ba`].filter(Boolean).join(' · ')
   // an open-house time shows when the listing gave one, to be checked like every
@@ -222,7 +232,13 @@ export function RealtorsVideoFlow() {
           ) : <span />}
         </div>
 
-        {busy || !loaded ? (
+        {testScript ? (
+          <RealtorFilm
+            clipKey={clipKey(testScript, 'me')} title={d.facts.address} shots={testScript.shots} camera="me" tone="trust" shoot={test?.shoot} end={endCardFor(d.facts)} marked
+            onMade={(v) => ev('rv_camera_test_made', { shots: v.shots, seconds: v.seconds, ext: v.ext })}
+            onDone={() => { setTest(null); go('saved') }} onBack={() => { setTest(null); go('saved') }}
+          />
+        ) : busy || !loaded ? (
           <div className="sb-screen"><div className="sb-mid" style={{ alignItems: 'center' }}><LoadingDots label={busy ?? 'Loading'} />{busy && <p className="sb-small">{busy}</p>}</div></div>
         ) : step === 'link' ? (
           <div className="sb-screen">
@@ -324,6 +340,11 @@ export function RealtorsVideoFlow() {
                 {d.details.length > 0 && <span>Can mention: {d.details.join(', ')}</span>}
                 {d.must_say.length > 0 && <span>Must say: {d.must_say.join(', ')}</span>}
                 {d.never_say.length > 0 && <span>Never say: {d.never_say.join(', ')}</span>}
+              </div>
+              <div className="rv-test">
+                <p className="sb-small">Camera test</p>
+                <p className="sb-note" style={{ textAlign: 'left' }}>Film with stand-in lines to try the camera. Each shot is kept on this phone as you go.</p>
+                {CAMERA_TESTS.map((t) => <button key={t.shoot} type="button" className="sb-white" onClick={() => { ev('rv_camera_test', t); setTest(t); go('film') }}>Film {lengthLabel(t.shoot, t.length)}</button>)}
               </div>
             </div>
             <div className="sb-foot">
