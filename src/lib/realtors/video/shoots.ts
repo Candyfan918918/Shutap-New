@@ -123,3 +123,32 @@ export function secondsPerShot(length: Length, shots: number): number {
 export function lengthLabel(shoot: ShootKey, length: Length, ticked: readonly string[] = ROOM_KEYS): string {
   return `${length} sec · ${shotCount(shoot, length, ticked)} shots`
 }
+
+/** What kind of property the sheet's "Type" names, for the shot list
+ *  (slice 2): a condo has a building and no yard of its own, land has no
+ *  rooms. Anything else films as a house. */
+export type PropertyKind = 'house' | 'condo' | 'land'
+export function propertyKind(type: string): PropertyKind {
+  if (/\b(land|lot|acreage|acres)\b/i.test(type) && !/\b(home|house|condo|town)/i.test(type)) return 'land'
+  if (/\b(condo|co-?op|apartment|loft|flat)\b/i.test(type)) return 'condo'
+  return 'house'
+}
+
+/** The rooms a tour can film for this kind of property, in walking order. */
+export function roomsFor(kind: PropertyKind): RoomKey[] {
+  return kind === 'land' ? ['front', 'yard'] : [...ROOM_KEYS]
+}
+
+/** What a room is called on the script and the filming screen. */
+export function roomName(key: RoomKey, kind: PropertyKind = 'house'): string {
+  if (kind === 'condo') {
+    if (key === 'front') return 'Building entrance'
+    if (key === 'yard') return 'Balcony or patio'
+    if (key === 'garage') return 'Parking'
+  }
+  if (kind === 'land') {
+    if (key === 'front') return 'The road in'
+    if (key === 'yard') return 'The land'
+  }
+  return ROOMS.find((r) => r.key === key)!.name
+}

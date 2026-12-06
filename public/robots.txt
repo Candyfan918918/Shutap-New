@@ -51,6 +51,7 @@ Disallow: /bit-eval
 Disallow: /kit-lab
 Disallow: /toast-lab
 Disallow: /smallbusiness-lab
+Disallow: /realtors-lab
 Disallow: /realtors/shoot
 Disallow: /realtors/video
 Disallow: /toasts/edit
