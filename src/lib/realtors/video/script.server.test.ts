@@ -31,6 +31,9 @@ test('the prompt carries the sheet, the agent’s words and the exact shot list,
     assert.ok(p.includes(`${length} seconds, ${plan.length} shots`))
     assert.ok(p.includes(`${plan.length}. `) && !p.includes(`\n${plan.length + 1}. `), `${s.key} ${length}: the shot list has ${plan.length} shots`)
   }
+  // the rundown: three takes, each a paragraph
+  const rundown = promptFor(SHEET, { ...ASK, shoot: 'rundown', length: 60 }, [])
+  assert.ok(rundown.includes('THE FULL RUNDOWN') && rundown.includes('60 seconds, 3 shots') && rundown.includes('at most 52 spoken words'))
   const p = promptFor(SHEET, ASK, [])
   assert.ok(p.includes('Address: 412 Alder Lane'))
   assert.ok(p.includes('Price: $2,150,000'))

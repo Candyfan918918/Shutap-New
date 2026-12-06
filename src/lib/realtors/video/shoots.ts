@@ -33,6 +33,10 @@ export const SHOOTS = [
   { key: 'reveal', status: 'listed', name: 'Quick reveal', lengths: [15, 30] },
   { key: 'tour', status: 'listed', name: 'The tour', lengths: [60, 30] },
   { key: 'neighborhood', status: 'listed', name: 'Neighborhood and schools', lengths: [30, 15] },
+  // Dec 5 2026 (Candy: "teleprompter to tell the detailed listing information
+  // with jokes"; "build the rundown"): the eighth video. The agent reads the
+  // whole fact sheet off a scrolling teleprompter, in three takes.
+  { key: 'rundown', status: 'listed', name: 'The full rundown', lengths: [60] },
   { key: 'invite', status: 'open', name: 'The invite', lengths: [15, 30] },
   { key: 'moment', status: 'open', name: 'Open-house moment', lengths: [15] },
   { key: 'doors', status: 'open', name: 'Doors are open', lengths: [15] },
@@ -74,6 +78,22 @@ export const ROOMS = [
 export type RoomKey = (typeof ROOMS)[number]['key']
 export const ROOM_KEYS = ROOMS.map((r) => r.key) as [RoomKey, ...RoomKey[]]
 
+/** The full rundown is three takes of about 20 seconds: a stumble costs one
+ *  take to redo, not the whole minute. */
+export const RUNDOWN_TAKES = 3
+
+/** What one piece of a video is called: the rundown is filmed in takes (the
+ *  agent talking, reading the teleprompter), every other video in shots. */
+export function unitFor(shoot: ShootKey | undefined): 'take' | 'shot' {
+  return shoot === 'rundown' ? 'take' : 'shot'
+}
+
+/** Who can be on camera for a video. The rundown is read aloud, so "no
+ *  voice" is not offered for it. */
+export function cameraAllowed(shoot: ShootKey, camera: VideoCamera): boolean {
+  return !(shoot === 'rundown' && camera === 'text')
+}
+
 /** A 30-second tour films the first four ticked rooms, then the closing shot. */
 export const TOUR_30_ROOMS = 4
 
@@ -110,6 +130,7 @@ export function tourRooms(ticked: readonly string[], length: Length): RoomKey[] 
  *  shot (8 with all seven rooms). A tour films at least one room. */
 export function shotCount(shoot: ShootKey, length: Length, ticked: readonly string[] = ROOM_KEYS): number {
   if (shoot === 'tour') return Math.max(1, tourRooms(ticked, length).length) + 1
+  if (shoot === 'rundown') return RUNDOWN_TAKES
   return length === 30 ? 5 : 3
 }
 
@@ -121,7 +142,7 @@ export function secondsPerShot(length: Length, shots: number): number {
 /** The label on every video card and every length button, so the difference
  *  between lengths is marked in the product: "15 sec · 3 shots". */
 export function lengthLabel(shoot: ShootKey, length: Length, ticked: readonly string[] = ROOM_KEYS): string {
-  return `${length} sec · ${shotCount(shoot, length, ticked)} shots`
+  return `${length} sec · ${shotCount(shoot, length, ticked)} ${unitFor(shoot)}s`
 }
 
 /** What kind of property the sheet's "Type" names, for the shot list

@@ -55,9 +55,11 @@ export function cameraTestScript(facts: Facts, ask: Pick<ScriptAsk, 'shoot' | 'l
   return {
     shots: plan.map((p, i) => {
       const room = p.room ?? (i === 0 ? 'Front door' : i === last ? 'The street' : `Stop ${i + 1}`)
-      const words = i === 0 ? `Camera test. ${end.name || 'This listing'}.` : i === last ? (end.place ? `${end.place}.` : 'The last shot.') : `Shot ${i + 1}: ${room.toLowerCase()}.`
-      const move = i === 0 && ask.camera === 'me' ? 'Front camera. Say the line to the lens.' : `Film ${room.toLowerCase()}. Move the phone slowly.`
-      return { room, move, seconds: p.seconds, line: ask.camera === 'text' ? '' : words, text: i === last && end.place ? end.place : `Shot ${i + 1} of ${plan.length}` } satisfies ScriptShot
+      const short = i === 0 ? `Camera test. ${end.name || 'This listing'}.` : i === last ? (end.place ? `${end.place}.` : 'The last shot.') : `Shot ${i + 1}: ${room.toLowerCase()}.`
+      // the rundown is read off the teleprompter: a stand-in paragraph long enough to scroll
+      const words = ask.shoot === 'rundown' ? `Teleprompter test, take ${i + 1} of ${plan.length}. ${short} These are stand-in words, here only so you can try reading from the screen. They scroll when you tap record. Read them at the pace they move, and keep your eyes near the lens. If the pace is not yours, stop, set Slower or Faster, and film the take again.` : short
+      const move = ask.shoot === 'rundown' ? (ask.camera === 'me' ? 'Front camera. Hold the phone at eye level and read to the lens.' : `Film ${room.toLowerCase()} while you read. Move the phone slowly.`) : i === 0 && ask.camera === 'me' ? 'Front camera. Say the line to the lens.' : `Film ${room.toLowerCase()}. Move the phone slowly.`
+      return { room, move, seconds: p.seconds, line: ask.camera === 'text' ? '' : words, text: i === last && end.place ? end.place : `${ask.shoot === 'rundown' ? 'Take' : 'Shot'} ${i + 1} of ${plan.length}` } satisfies ScriptShot
     }),
   }
 }

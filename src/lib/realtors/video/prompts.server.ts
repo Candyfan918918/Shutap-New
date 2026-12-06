@@ -5,7 +5,11 @@
 // writers from different families, checks before anyone sees a line, and a
 // judge from a third that also reads every draft against the sheet.
 // SCRIPT_PROMPT_VERSION is stamped on every script; bump on any edit.
-export const SCRIPT_PROMPT_VERSION = 'rscript-0.4'
+export const SCRIPT_PROMPT_VERSION = 'rscript-0.5'
+// 0.5 (Dec 5 2026, Candy: "teleprompter to tell the detailed listing
+// information with jokes"; "build the rundown"): an eighth video, The full
+// rundown. Three takes of about 20 seconds; each line is a short paragraph
+// read off a scrolling teleprompter; every fact on the sheet is said once.
 // 0.4 (Dec 5 2026, Candy: "more instruction based on the selected scripts"):
 // every shot carries "how": a few words on how to say the line, or how to
 // move when nobody speaks, in the tone picked. The filming screen shows it
@@ -50,6 +54,7 @@ export const SCRIPT_CAMERAS: Record<string, string> = {
 export const SCRIPT_SHOOTS: Record<string, string> = {
   reveal: 'QUICK REVEAL (just listed). A short first look: this home just came on the market. One strong detail, the facts, how to see it.',
   tour: 'THE TOUR (just listed). A walk through the whole home, one shot for every room on the shot list, in that order, then the closing shot. Every room gets its own shot even when the sheet says nothing about it.',
+  rundown: 'THE FULL RUNDOWN (just listed). The agent talks through the whole fact sheet, reading off a teleprompter, in three takes of about 20 seconds. Here "line" is a short paragraph of several sentences, not one breath: keep every sentence short and easy to read aloud at sight, with no tongue-twisters and no long lists (three items at most in a row). Every fact on the sheet is said once, in the take its job names, and none is said twice; every number on the sheet is said. In Funny, a small joke sits between facts (about one for every two or three facts), and each fact is said correctly before any joke about it. Each take can stand alone if the agent re-films it.',
   neighborhood: 'NEIGHBORHOOD AND SCHOOLS (just listed). Where the home is. Everything said about the area comes from the agent\'s own words or is a name the sheet gives (the city, the neighborhood, the schools the listing names). You know nothing else about this place.',
   invite: 'THE INVITE (open house). An invitation to the open house: when (only if the agent gave the day and time), where, and a reason to come.',
   moment: 'OPEN-HOUSE MOMENT (open house, filmed during it). One small scene of the agent at their own open house: the waiting, the sign, the flyers, the cookies, the door. Three beats: setup, worse, turn. The scene is the agent\'s; a visitor may be in the story as a type everyone knows, never described and never filmed.',
@@ -131,7 +136,7 @@ export const SCRIPT_RULES = `HARD RULES (every shot, every tone):
 - MUST SAY: every phrase under MUST SAY appears word for word somewhere in the script. NEVER SAY: no phrase under NEVER SAY appears anywhere.
 - ONE SHOT, ONE JOB. Follow THE SHOT LIST exactly: the same number of shots, in the same order, each doing its job, in its room when a room is given. No two shots say the same thing.
 - "move" is what to film, said to the agent in one or two short commands ("Front camera. Stand by the door." / "Pan slowly across the counters."). One action a person alone with a phone can do in the seconds given. Never ask them to film people, children, family photos, a license plate or another home.
-- "line" is said aloud in one breath: at most the shot's spoken words. Plain words a person would say to a friend.
+- "line" is said aloud: at most the shot's spoken words (one breath for a short shot; a short paragraph for a rundown take). Plain words a person would say to a friend.
 - "how" is how to deliver this shot, at most 8 words, for the agent's eyes only: how to say the line ("dry; pause before the last word", "smile on 'Saturday'") or, when nobody speaks, how to move the phone ("slow push toward the window"). It fits THE TONE and this line; it states no fact about the home.
 - "text" is the words on screen for that shot: at most the shot's words on screen. Not a transcript of the line; a label a viewer with the sound off can read in two seconds.
 - No emojis. No hashtags. US English.`

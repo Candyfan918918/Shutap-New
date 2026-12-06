@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EMPTY_FACTS } from './facts'
-import { OVERLAP_MAX, checkScript, chipProblems, fairHousingIn, lineWordCap, parseScript, placesFor, planRooms, shotPlan, textWordCap, toneOverlap, type Script, type ScriptAsk, type Sheet } from './script'
-import { SHOOTS, TONE_KEYS, lengthLabel, propertyKind, roomName, roomsFor, shotCount } from './shoots'
+import { OVERLAP_MAX, checkScript, chipProblems, fairHousingIn, lineWordCap, parseScript, placesFor, planRooms, rundownMissing, shotPlan, textWordCap, toneOverlap, type Script, type ScriptAsk, type Sheet } from './script'
+import { SHOOTS, TONE_KEYS, lengthLabel, propertyKind, roomName, roomsFor, shotCount, unitFor } from './shoots'
 
 // An invented listing, never a real one.
 const SHEET: Sheet = {
@@ -29,7 +29,7 @@ test('the shot list follows the length for every video, and matches the label in
   for (const s of SHOOTS) for (const length of s.lengths) for (const tone of TONE_KEYS) {
     const plan = shotPlan({ shoot: s.key, length, tone, camera: 'me', rooms: [] })
     assert.equal(plan.length, shotCount(s.key, length), `${s.key} ${length}`)
-    assert.ok(lengthLabel(s.key, length).endsWith(`${plan.length} shots`))
+    assert.ok(lengthLabel(s.key, length).endsWith(`${plan.length} ${unitFor(s.key)}s`))
     assert.ok(Math.abs(plan.reduce((n, p) => n + p.seconds, 0) - length) <= plan.length, `${s.key} ${length} adds up`)
   }
   assert.equal(shotPlan({ shoot: 'reveal', length: 15, tone: 'funny', camera: 'me', rooms: [] }).length, 3)
@@ -174,4 +174,32 @@ test('two tones that say the same thing are caught; the shared facts are not cou
   assert.ok(toneOverlap(a, b, SHEET) < OVERLAP_MAX, String(toneOverlap(a, b, SHEET)))
   const copy = parseScript({ shots: GOOD.shots.map((s, i) => (i === 1 ? { ...s, line: 'The floors are the original, lovely hardwood.' } : s)) }, plan, 'me')!
   assert.ok(toneOverlap(a, copy, SHEET) > OVERLAP_MAX)
+})
+
+test('the full rundown: three takes of 20 seconds, each a paragraph, and every number on the sheet is said', () => {
+  const ask: ScriptAsk = { ...ASK, shoot: 'rundown', length: 60, tone: 'funny' }
+  const plan = shotPlan(ask, SHEET.facts.type)
+  assert.deepEqual(plan.map((p) => p.seconds), [20, 20, 20])
+  assert.ok(plan.every((p) => p.room === null && p.line_words === 52 && p.text_words === 6))
+  // Luxury still says the least, and a paragraph is far more than a breath
+  assert.ok(shotPlan({ ...ask, tone: 'luxury' }).every((p) => p.line_words === 36))
+  assert.ok(plan[0]!.line_words > shotPlan({ ...ASK, shoot: 'tour', length: 60, tone: 'funny' })[0]!.line_words * 2)
+  const takes = { shots: [
+    shot('Just listed in Menlo Park: 412 Alder Lane. Three bedrooms, two baths, listed at $2,150,000. I know every agent says a home will not last. I say it too.', '412 Alder Lane'),
+    shot('Inside, 1,640 square feet, built in 1952, with the original hardwood floors and a remodeled kitchen. The floors are older than my headshot and in better shape.', 'Built in 1952', 'Front camera. Stay where you are.', 'Living room'),
+    shot('Outside, a 6,200 square foot lot with a heritage oak and a 2-car garage, in the Menlo Park City School District. Open house Saturday, 1 to 4.', 'Saturday 1 to 4', 'Front camera. End on a smile.', 'Backyard'),
+  ] }
+  assert.deepEqual(run(takes, ask), [])
+  const script = parseScript(takes, plan, 'me')!
+  assert.deepEqual(rundownMissing(script, SHEET), [])
+  // leave the lot and the price out: both are named
+  const thin = { shots: takes.shots.map((s, i) => ({ ...s, line: i === 0 ? 'Just listed in Menlo Park: 412 Alder Lane. Three bedrooms, two baths.' : i === 2 ? 'Outside, a heritage oak and a 2-car garage. Open house Saturday, 1 to 4.' : s.line })) }
+  const fails = run(thin, ask)
+  assert.ok(fails.some((r) => r.includes('the price is missing')))
+  assert.ok(fails.some((r) => r.includes('the lot size is missing')))
+  assert.ok(!fails.some((r) => r.includes('the beds')))
+  // a sheet with no price or lot asks for neither
+  assert.deepEqual(rundownMissing(parseScript(thin, plan, 'me')!, { ...SHEET, facts: { ...SHEET.facts, price: '', lot: '' } }), [])
+  // other videos are never asked to say every number
+  assert.ok(!run(GOOD, { ...ASK, tone: 'funny' }).some((r) => r.includes('every number')))
 })

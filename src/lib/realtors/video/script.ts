@@ -52,6 +52,14 @@ export type Script = { shots: ScriptShot[] }
 export type PlannedShot = { job: string; room: string | null; seconds: number; line_words: number; text_words: number }
 
 const JOBS: Record<Exclude<ShootKey, 'tour'>, { 3: string[]; 5?: string[] }> = {
+  // the full rundown: three takes, each a short paragraph read off the teleprompter
+  rundown: {
+    3: [
+      'Take one, the basics: this home just came on the market, the address and the city, the price if the sheet has one, the beds and the baths.',
+      'Take two, inside: the home\'s size and the year built if the sheet has them, then everything the sheet says the videos can mention about the inside.',
+      'Take three, outside and the rest: the lot, the parking, the HOA, the neighborhood and the schools the listing names, anything on the sheet not yet said, then how to see it.',
+    ],
+  },
   reveal: {
     3: ['The opening: what just came on the market and where.', 'The one best thing about the home, from the sheet.', 'The facts (beds, baths, the price if the sheet has one) and how to see it.'],
     5: ['The opening: what just came on the market and where.', 'The best thing about the home, from the sheet.', 'A second thing from the sheet, in another room.', 'The outside or the lot, from the sheet.', 'The facts (beds, baths, the price if the sheet has one) and how to see it.'],
@@ -99,8 +107,10 @@ export function planRooms(ask: Pick<ScriptAsk, 'rooms' | 'length'>, kind: Proper
  *  room plus a closing shot). */
 export function shotPlan(ask: Pick<ScriptAsk, 'shoot' | 'length' | 'rooms' | 'tone' | 'camera'>, type = ''): PlannedShot[] {
   const kind = propertyKind(type)
-  // a long shot (land filmed in three) still gets one breath of words, not a speech
-  const slot = (job: string, room: string | null, seconds: number): PlannedShot => ({ job, room, seconds, line_words: lineWordCap(Math.min(seconds, 10), ask.tone), text_words: textWordCap(Math.min(seconds, 10), ask.camera, ask.tone) })
+  // a long shot (land filmed in three) still gets one breath of words, not a
+  // speech; only the rundown's takes are meant to be a paragraph each
+  const breath = (seconds: number) => (ask.shoot === 'rundown' ? seconds : Math.min(seconds, 10))
+  const slot = (job: string, room: string | null, seconds: number): PlannedShot => ({ job, room, seconds, line_words: lineWordCap(breath(seconds), ask.tone), text_words: textWordCap(Math.min(seconds, 10), ask.camera, ask.tone) })
   if (ask.shoot === 'tour') {
     const rooms = planRooms(ask, kind)
     const seconds = secondsPerShot(ask.length, rooms.length + 1)
@@ -262,8 +272,27 @@ export function checkScript(script: Script, sheet: Sheet, ask: ScriptAsk): Scrip
   const all = script.shots.map((s) => `${s.line} ${s.text}`).join(' ').toLowerCase()
   for (const w of sheet.must_say.map((x) => x.trim()).filter(Boolean)) if (!all.includes(w.toLowerCase())) fail(`must say is missing: "${w}"`, 'script', '')
   if (ask.shoot === 'alert' && price && !digits(all).includes(price)) fail('a price alert says the new price', 'script', '')
+  if (ask.shoot === 'rundown') for (const miss of rundownMissing(script, sheet)) fail(`the rundown says every number on the sheet: ${miss} is missing`, 'script', '')
   const lines = script.shots.map((s) => (s.line || s.text).toLowerCase())
   if (new Set(lines).size !== lines.length) fail('no two shots say the same thing', 'script', '')
+  return out
+}
+
+/** The numbers on the sheet that a rundown has not said: the price, the home
+ *  and lot sizes, the year, and the beds and baths. The rundown's whole point
+ *  is the full fact sheet, so each is said once. */
+export function rundownMissing(script: Script, sheet: Sheet): string[] {
+  const said = script.shots.map((s) => `${s.line} ${s.text}`).join(' ')
+  const nums = new Set(digits(said))
+  const f = sheet.facts
+  const out: string[] = []
+  for (const [label, value] of [['the price', f.price], ['the home size', f.home], ['the lot size', f.lot], ['the year built', f.year]] as const) {
+    const d = digits(value)[0]
+    if (d && !nums.has(d)) out.push(label)
+  }
+  const counts = [...said.matchAll(ROOM_COUNT)].map((m) => (/^bed/i.test(m[2]!) ? 'beds' : 'baths'))
+  if (digits(f.beds)[0] && !counts.includes('beds')) out.push('the beds')
+  if (digits(f.baths)[0] && !counts.includes('baths')) out.push('the baths')
   return out
 }
 

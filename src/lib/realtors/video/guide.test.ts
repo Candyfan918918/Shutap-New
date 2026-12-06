@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fairHousingHit } from '../listing'
-import { cameraTip, filmPlan, placeTip, shotGuide, speakSeconds, timingTip } from './guide'
+import { PROMPTER_SPEEDS, cameraTip, filmPlan, needsPrompter, placeTip, prompterSeconds, shotGuide, speakSeconds, timingTip } from './guide'
 import { prompterFor } from './film'
 import { parseScript, shotPlan, type ScriptShot } from './script'
 import { ROOM_KEYS, roomName } from './shoots'
@@ -72,4 +72,21 @@ test('before you film: the shot list as chosen, and what to get ready for this v
 test('no tip describes who should live in the home', () => {
   const all = [...ROOM_KEYS.flatMap((r) => (['house', 'condo', 'land'] as const).map((k) => placeTip(roomName(r, k)))), placeTip('The street'), placeTip('The sign out front'), placeTip('Closing shot'), cameraTip('front', 'me'), cameraTip('back', 'voice'), cameraTip('back', 'text')]
   for (const t of all) assert.equal(fairHousingHit(t), null, t)
+})
+
+test('a paragraph is read off the teleprompter: it scrolls at reading pace and is done before the take ends', () => {
+  const short = 'Just listed in Menlo Park.'
+  const long = Array.from({ length: 50 }, (_, i) => `word${i}`).join(' ')
+  assert.equal(needsPrompter(short), false)
+  assert.equal(needsPrompter(long), true)
+  // 50 words at an easy pace is about 19 seconds; a 20-second take leaves a second spare
+  assert.equal(prompterSeconds(long, 20), 19)
+  assert.ok(prompterSeconds(long, 20, PROMPTER_SPEEDS[2]) < prompterSeconds(long, 20, PROMPTER_SPEEDS[1]))
+  // slower never runs past the end of the take
+  assert.equal(prompterSeconds(long, 20, PROMPTER_SPEEDS[0]), 19)
+  assert.equal(prompterSeconds(short, 5), 3)
+  assert.match(timingTip(shot({ line: long, seconds: 20 })), /scroll when you tap record/)
+  const plan = filmPlan([shot({ line: long, seconds: 20 }), shot({ line: long, seconds: 20 }), shot({ line: long, seconds: 20 })], { camera: 'me', tone: 'funny', shoot: 'rundown' })
+  assert.equal(plan.summary, '3 takes · about 60 seconds of filming')
+  assert.ok(plan.prep.some((x) => x.startsWith('You read every take off the screen')))
 })

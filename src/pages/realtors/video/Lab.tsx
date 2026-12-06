@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 import { labScriptEvals, labWriteScript, rateLabScript, readListingSheet, type LabScriptLedger, type LabScriptResult } from '@/lib/realtors-video.functions'
 import { EMPTY_FACTS, FACT_FIELDS, type Facts } from '@/lib/realtors/video/facts'
 import { OVERLAP_MAX, shotPlan, type Script } from '@/lib/realtors/video/script'
-import { CAMERAS, ROOM_KEYS, SHOOTS, TONES, defaultLength, lengthLabel, propertyKind, roomName, roomsFor, shootByKey, type Length, type RoomKey, type ShootKey, type VideoCamera, type VideoTone } from '@/lib/realtors/video/shoots'
+import { CAMERAS, ROOM_KEYS, SHOOTS, TONES, cameraAllowed, unitFor, defaultLength, lengthLabel, propertyKind, roomName, roomsFor, shootByKey, type Length, type RoomKey, type ShootKey, type VideoCamera, type VideoTone } from '@/lib/realtors/video/shoots'
 import { anonSessionId } from '@/pages/home/joke/jokeClient'
 import { clipKey, endCardFor } from '@/lib/realtors/video/film'
 import { RealtorFilm } from './Film'
@@ -48,12 +48,12 @@ const list = (s: string) => s.split(/[,\n]/).map((x) => x.trim()).filter(Boolean
 const toneName = (t: VideoTone) => TONES.find((x) => x.key === t)!.name
 const blankTones = (): Record<VideoTone, ToneRun> => ({ funny: { state: 'waiting', notes: '' }, trust: { state: 'waiting', notes: '' }, luxury: { state: 'waiting', notes: '' } })
 
-function ScriptRows({ script, quiet }: { script: Script; quiet?: boolean }) {
+function ScriptRows({ script, quiet, unit = 'shot' }: { script: Script; quiet?: boolean; unit?: 'shot' | 'take' }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       {script.shots.map((s, i) => (
         <div key={i} style={{ background: quiet ? 'transparent' : '#fdf6f8', borderRadius: 12, padding: quiet ? '2px 0' : 10 }}>
-          <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: '#c2185b' }}>SHOT {i + 1} OF {script.shots.length} · {s.room.toUpperCase()} · {s.seconds} SEC</p>
+          <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: '#c2185b' }}>{unit.toUpperCase()} {i + 1} OF {script.shots.length} · {s.room.toUpperCase()} · {s.seconds} SEC</p>
           {s.line && <p style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 600 }}>{s.line}</p>}
           {s.how && <p style={{ margin: '2px 0 0', fontSize: 12.5, color: '#c2185b' }}><span style={{ color: '#8f898d', fontSize: 12 }}>how: </span>{s.how}</p>}
           <p style={{ margin: '2px 0 0', fontSize: 13.5 }}><span style={{ color: '#8f898d', fontSize: 12 }}>on screen: </span>{s.text}</p>
@@ -191,9 +191,9 @@ export function RealtorsLab() {
             <div><label style={LABEL}>never say (comma-separated)</label><input style={INPUT} value={sheet.never_say} onChange={(e) => setSheet({ ...sheet, never_say: e.target.value })} /></div>
           </div>
 
-          {pick('the video', ask.shoot, SHOOTS.map((s) => ({ key: s.key, name: `${s.name} · ${lengthLabel(s.key, defaultLength(s.key), ask.rooms)}` })), (v) => setAsk({ ...ask, shoot: v, length: defaultLength(v) }))}
+          {pick('the video', ask.shoot, SHOOTS.map((s) => ({ key: s.key, name: `${s.name} · ${lengthLabel(s.key, defaultLength(s.key), ask.rooms)}` })), (v) => setAsk({ ...ask, shoot: v, length: defaultLength(v), camera: cameraAllowed(v, ask.camera) ? ask.camera : 'me' }))}
           {pick('length', ask.length, shoot.lengths.map((l) => ({ key: l as Length, name: lengthLabel(ask.shoot, l as Length, ask.rooms) })), (v) => setAsk({ ...ask, length: v }))}
-          {pick('who’s on camera', ask.camera, CAMERAS.map((c) => ({ key: c.key, name: c.name })), (v) => setAsk({ ...ask, camera: v }))}
+          {pick('who’s on camera', ask.camera, CAMERAS.filter((c) => cameraAllowed(ask.shoot, c.key)).map((c) => ({ key: c.key, name: c.name })), (v) => setAsk({ ...ask, camera: v }))}
           {ask.shoot === 'tour' && (
             <div>
               <label style={LABEL}>rooms to film · one shot each</label>
@@ -231,9 +231,10 @@ export function RealtorsLab() {
                   {tr.error && <p style={{ margin: 0, color: '#b3261e' }}>{tr.error}</p>}
                   {res && !res.ok && res.reason === 'crisis' && <p style={{ margin: 0, color: '#b3261e' }}>The Guard stopped this: the agent’s words read as a crisis. An agent would see the fixed help block, no script.</p>}
                   {res && !res.ok && res.reason === 'bad_length' && <p style={{ margin: 0, color: '#b3261e' }}>This video is not made at that length.</p>}
+                  {res && !res.ok && res.reason === 'bad_camera' && <p style={{ margin: 0, color: '#b3261e' }}>This video is read aloud, so “no voice” is not offered for it.</p>}
                   {res && !res.ok && res.reason === 'chips' && <p style={{ margin: 0, color: '#b3261e' }}>Not written. These describe people, not the property, so fair-housing rules do not allow them; an agent would be asked to change or remove them: {res.chips.map((c) => `“${c.chip}” (${c.word})`).join(', ')}</p>}
                   {failedRun && <p style={{ margin: 0, color: '#b3261e' }}>No draft passed. An agent would see “try again”. What was flagged is below.</p>}
-                  {res?.ok && <ScriptRows script={res.script} />}
+                  {res?.ok && <ScriptRows script={res.script} unit={unitFor(run.ask.shoot)} />}
                   {res?.ok && <div><button type="button" className="fd-chip" onClick={() => setFilming({ script: res.script, camera: run.ask.camera, tone: t.key, shoot: run.ask.shoot, facts: run.sheet.facts })}>film this script on this phone</button></div>}
                   {okRun?.why && <p style={{ margin: 0, fontSize: 12.5, color: '#4e4549' }}>why this one: {okRun.why}</p>}
                   {okRun && okRun.overlap.length > 0 && <p style={{ margin: 0, fontSize: 12.5, color: '#4e4549' }}>same words as the other tones: {okRun.overlap.map((o) => `${toneName(o.tone)} ${Math.round(o.share * 100)}%`).join(' · ')} (over {Math.round(OVERLAP_MAX * 100)}% is rejected)</p>}
@@ -246,7 +247,7 @@ export function RealtorsLab() {
                           <div key={ci} style={{ borderTop: '1px solid #f1e4ea', paddingTop: 8 }}>
                             <p style={{ margin: 0, fontSize: 12.5, color: '#8f898d' }}>{ci === shown.winner ? <b style={{ color: '#c2185b' }}>shown · </b> : null}{c.model} · {(c.ms / 1000).toFixed(1)}s · {c.checks.length ? `${c.checks.length} flagged` : 'passed every check'}</p>
                             {c.checks.map((k, ki) => <p key={ki} style={{ margin: 0, fontSize: 12.5, color: '#b3261e' }}>✕ {k.where}: {k.rule}{k.line ? ` — “${k.line}”` : ''}</p>)}
-                            {ci !== shown.winner && <ScriptRows script={c.script} quiet />}
+                            {ci !== shown.winner && <ScriptRows script={c.script} quiet unit={unitFor(run.ask.shoot)} />}
                           </div>
                         ))}
                       </div>

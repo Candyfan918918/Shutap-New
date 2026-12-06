@@ -25,6 +25,18 @@
 .rv-full .sb-brief .rv-how { margin-top: 6px; font-size: 13.5px; font-weight: 600; line-height: 1.35; color: #f7b6cf; }
 .rv-full .sb-brief .rv-tips { margin: 8px 0 0; padding: 8px 0 0 16px; border-top: 1px solid rgba(255, 255, 255, .16); display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, .86); }
 .rv-full .sb-brief .rv-tips-toggle { margin-top: 6px; border: 0; background: transparent; padding: 4px 0; font: 600 12px var(--inter); letter-spacing: .04em; color: rgba(255, 255, 255, .7); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.rv-full .sb-brief .rv-pick { margin-top: 6px; font-size: 16px; line-height: 1.35; color: #fff; }
+.rv-full .sb-brief .rv-read { margin-top: 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #f7b6cf; }
+/* the teleprompter: big words near the top of the phone, by the lens. Before recording it scrolls by hand so the take can be read through; while recording it rolls by itself */
+/* the panel never runs under the record button: past that height it scrolls inside itself */
+.rv-full .sb-brief { max-height: calc(100dvh - 350px); overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.rv-full .sb-brief::-webkit-scrollbar { display: none; }
+.rv-full .rv-prompter { margin-top: 4px; height: 26vh; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; background: rgba(0, 0, 0, .3); padding: 12px 14px; }
+.rv-full .rv-prompter.rolling { overflow: hidden; }
+.rv-full .rv-prompter p { margin: 0; padding-bottom: 14vh; font-size: 23px; font-weight: 700; line-height: 1.36; letter-spacing: -.005em; will-change: transform; }
+.rv-full .rv-pace { margin-top: 8px; display: flex; gap: 6px; }
+.rv-full .rv-pace button { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .22); background: transparent; color: #fff; font: 600 13px var(--inter); cursor: pointer; }
+.rv-full .rv-pace button[aria-pressed='true'] { background: #fff; color: var(--ink); border-color: #fff; }
 .rv .rv-plan { gap: 12px; padding-bottom: 16px; }
 .rv .rv-list { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
 .rv .rv-shots { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
