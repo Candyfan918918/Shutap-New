@@ -102,9 +102,18 @@ test('fair housing: the property, never who should live there; the sheet’s own
   assert.equal(fairHousingIn('Walk to church', SHEET), 'church')
 })
 
-test('never the seller, buyers or neighbors; no schools unless the listing names one', () => {
+test('people: Funny may joke about sellers and buyers as types, never this home’s seller or neighbors; the other tones talk about the home', () => {
   assert.ok(withLine(1, 'The sellers loved these floors.').some((r) => r.startsWith('talk about the home')))
   assert.ok(withLine(1, 'Buyers ask about these floors first.').some((r) => r.startsWith('talk about the home')))
+  const funny: ScriptAsk = { ...ASK, tone: 'funny' }
+  assert.deepEqual(withLine(1, 'Every seller says the floors are original. These actually are.', funny), [])
+  assert.deepEqual(withLine(1, 'A buyer who is just looking will open every cabinet here.', funny), [])
+  assert.deepEqual(withLine(1, 'A neighbor has waited years to see these floors.', funny), [])
+  assert.ok(withLine(1, 'The seller swears these floors are original.', funny).some((r) => r.startsWith('sellers, buyers and visitors as types only')))
+  assert.ok(withLine(1, 'My sellers painted over the good part.', funny).some((r) => r.startsWith('sellers, buyers and visitors as types only')))
+  assert.ok(withLine(1, 'The neighbors will hate how nice these floors are.', funny).some((r) => r.startsWith('sellers, buyers and visitors as types only')))
+  // fair housing does not bend for a joke
+  assert.ok(withLine(1, 'Buyers with kids will fight over these floors.', funny).some((r) => r.startsWith('fair housing')))
   assert.deepEqual(withLine(1, 'It is in the Menlo Park City School District.'), [])
   const bare: Sheet = { ...SHEET, facts: { ...SHEET.facts, schools: '' } }
   assert.ok(withLine(1, 'It is near the schools.', ASK, bare).some((r) => r.startsWith('no school is named')))

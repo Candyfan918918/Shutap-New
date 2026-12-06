@@ -164,11 +164,16 @@ test('a second tone that says the first one again is rejected', async () => {
   assert.ok(r.candidates.every((c) => c.checks.some((k) => k.rule.startsWith('too close to the Trustworthy script'))))
 })
 
-test('the topic lists never point a joke at a seller, a buyer, a neighbor or a visitor', () => {
+test('the topic lists have people as types only: no children, no "the seller", no "the neighbors", nothing fair housing forbids', async () => {
+  const { fairHousingHit } = await import('../listing')
   for (const list of [AGENT_TOPICS, OPEN_HOUSE_TOPICS]) {
     const topics = list.split('\n').filter((l) => l.startsWith('- '))
-    assert.ok(topics.length >= 9)
-    for (const t of topics) assert.ok(!/\b(sellers?|buyers?|neighbou?rs?|owners?|tenants?|clients?|tire.?kickers?|children|kids)\b/i.test(t), t)
+    assert.ok(topics.length >= 12)
+    for (const t of topics) {
+      assert.ok(!/\b(children|kids|the sellers?|the owners?|the neighbou?rs?|my (?:seller|client)s?)\b/i.test(t), t)
+      assert.equal(fairHousingHit(t), null, t)
+    }
   }
-  assert.ok(AGENT_TOPICS.split('\n').filter((l) => l.startsWith('- ')).length >= 20)
+  assert.ok(AGENT_TOPICS.includes('Sellers, as a type (never this home\'s seller)') && AGENT_TOPICS.includes('Buyers, as a type'))
+  assert.ok(AGENT_TOPICS.split('\n').filter((l) => l.startsWith('- ')).length >= 30)
 })

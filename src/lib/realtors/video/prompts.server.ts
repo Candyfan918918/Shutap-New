@@ -5,7 +5,14 @@
 // writers from different families, checks before anyone sees a line, and a
 // judge from a third that also reads every draft against the sheet.
 // SCRIPT_PROMPT_VERSION is stamped on every script; bump on any edit.
-export const SCRIPT_PROMPT_VERSION = 'rscript-0.2'
+export const SCRIPT_PROMPT_VERSION = 'rscript-0.3'
+// 0.3 (Dec 5 2026, Candy on the topics left out: "those are ok, and I
+// believe no specific names mentioned"): Funny may joke about sellers,
+// buyers, open-house visitors and a curious neighbor as types everyone in
+// real estate knows. Never a named or real person: nothing about THIS home's
+// seller (the agent's own client) or the people who live next to it, and
+// fair housing is unchanged. Trustworthy and Luxury still talk about the
+// home only.
 // 0.2 (Dec 5 2026, Candy: "good with the realtor joke lab from Reddit, crawl
 // more"): the list of what agents joke about is about four times longer and
 // in two parts: the agent's own job, and the open house (shown only to the
@@ -17,8 +24,8 @@ export const SCRIPT_PROMPT_VERSION = 'rscript-0.2'
 /** Each tone is its own structure (how it opens, its pace, how it closes),
  *  never the same script with different adjectives. Facts are the same in all. */
 export const SCRIPT_TONES: Record<string, string> = {
-  funny: `FUNNY. The agent is in on the joke, and the joke is on the agent, the market or house hunting. The house is the straight man: it is never the punchline.
-STRUCTURE: the opening is a joke about the agent's own job, the market or house hunting, with the fact said straight inside it. Each middle shot says one true thing about the home correctly, then gives it one small turn. The closing shot says the facts straight and ends on the smallest joke of the script, or on none.
+  funny: `FUNNY. The agent is in on the joke, and the joke is on the agent, the market, house hunting, or the types everyone in real estate knows (sellers, buyers, open-house visitors), never on a real person. The house is the straight man: it is never the punchline.
+STRUCTURE: the opening is a joke about the agent's own job, the market, house hunting or one of those types, with the fact said straight inside it. Each middle shot says one true thing about the home correctly, then gives it one small turn. The closing shot says the facts straight and ends on the smallest joke of the script, or on none.
 PACE: conversational, one laugh a shot at most, the turn word last. A shot with nothing funny in it is fine; a forced joke is not.`,
   trust: `TRUSTWORTHY. A calm, plain-spoken agent who respects the viewer's time.
 STRUCTURE: the opening is the single most useful fact: what this is, where, and the price if the sheet has one. Every shot after it is one fact and one plain reason it matters in the house (what it is, what it does, where it sits), never who it suits. The closing shot says exactly how to see it.
@@ -41,7 +48,7 @@ export const SCRIPT_SHOOTS: Record<string, string> = {
   tour: 'THE TOUR (just listed). A walk through the whole home, one shot for every room on the shot list, in that order, then the closing shot. Every room gets its own shot even when the sheet says nothing about it.',
   neighborhood: 'NEIGHBORHOOD AND SCHOOLS (just listed). Where the home is. Everything said about the area comes from the agent\'s own words or is a name the sheet gives (the city, the neighborhood, the schools the listing names). You know nothing else about this place.',
   invite: 'THE INVITE (open house). An invitation to the open house: when (only if the agent gave the day and time), where, and a reason to come.',
-  moment: 'OPEN-HOUSE MOMENT (open house, filmed during it). One small scene of the agent at their own open house: the waiting, the sign, the flyers, the cookies, the door. Three beats: setup, worse, turn. The scene is about the agent, never about a visitor.',
+  moment: 'OPEN-HOUSE MOMENT (open house, filmed during it). One small scene of the agent at their own open house: the waiting, the sign, the flyers, the cookies, the door. Three beats: setup, worse, turn. The scene is the agent\'s; a visitor may be in the story as a type everyone knows, never described and never filmed.',
   doors: '"DOORS ARE OPEN" (open house, filmed during it). The open house is on right now: come over.',
   alert: 'PRICE ALERT (price changed). The price is new. Say the new price exactly as the sheet has it. Never say the old price, the size of the change, or why it changed, unless the agent\'s own words give it.',
 }
@@ -50,8 +57,9 @@ export const SCRIPT_SHOOTS: Record<string, string> = {
  *  written by Shutap after reading pages that collect agents' own posts and
  *  memes (the record is claude/realtors/agent-joke-topics-2026-12-05.md in
  *  the Project). Topics and mechanisms only: no line here is quoted from
- *  anyone. The joke never lands on a seller, a buyer, a neighbor, a visitor
- *  or another agent, so those topics are left out. */
+ *  anyone. Sellers, buyers, visitors and a curious neighbor appear as types
+ *  only (Candy, Dec 5 2026: fine, with no specific names): never this home's
+ *  own seller, never the people who live next to it. */
 export const AGENT_TOPICS = `WHAT AGENTS JOKE ABOUT (topics to build your own line on; use at most one a shot, never copy the wording, and say nothing here as a fact about THIS home):
 The agent's own job
 - the phrases every agent says ("will not last", "priced to sell") and knowing they say them
@@ -76,11 +84,25 @@ The market and house hunting
 - the online price estimate that disagrees with everyone
 - everyone at dinner having an opinion on the market
 - waiting for the perfect moment that is always next spring
-- house hunting itself: the saved searches, the refreshing, the shoe covers, every tour ending in the kitchen`
+- house hunting itself: the saved searches, the refreshing, the shoe covers, every tour ending in the kitchen
+Sellers, as a type (never this home's seller)
+- the price a home "should" get, according to whoever painted it
+- "we are in no hurry", said every week
+- the one improvement every seller is sure pays for itself twice
+- staying home during the showing "just to help"
+- the wall of photos that has to come down before the photographer arrives
+- selling without an agent, for exactly one weekend
+Buyers, as a type
+- "just looking", with a full page of questions
+- the wish list that grows after every tour, and the budget that stretches to follow it
+- falling for the one home over the budget
+- waiting for prices to drop, since last year
+- opening every cabinet and testing every tap
+- "we will think about it", and then the quiet`
 
 /** The open house, from the agent's side of the door. Shown only to the
  *  three open-house videos. */
-export const OPEN_HOUSE_TOPICS = `THE OPEN HOUSE, FROM THE AGENT'S SIDE (the same rule: topics only, the scene is the agent's, never a visitor's):
+export const OPEN_HOUSE_TOPICS = `THE OPEN HOUSE, FROM THE AGENT'S SIDE (the same rule: topics only; visitors are types, never described):
 - setting up alone: the signs at every corner, the balloons, the flyers squared on the counter
 - the thing left at the office (the pens, the sign stake, the shoe covers)
 - the quiet first hour; hearing a car slow down and keep going
@@ -89,13 +111,17 @@ export const OPEN_HOUSE_TOPICS = `THE OPEN HOUSE, FROM THE AGENT'S SIDE (the sam
 - the lockbox and the keys; the alarm the agent has thirty seconds to remember
 - rehearsing the welcome to an empty hallway
 - the two-hour window: nobody for an hour and fifty minutes, then the doorbell at closing time
-- turning every light on, then every light off, then driving home with the signs in the back seat`
+- turning every light on, then every light off, then driving home with the signs in the back seat
+- the visitor who comes to every open house and is never buying
+- "just browsing", followed by the most detailed question of the day
+- the visitor who came for the snacks and stayed for the kitchen
+- a neighbor who has waited years to see inside`
 
 export const SCRIPT_RULES = `HARD RULES (every shot, every tone):
 - NOTHING ADDED. Every fact you state is on THE FACT SHEET or in THE AGENT'S OWN WORDS. No feature, finish, appliance, view, renovation, room, distance, commute, shop, park, restaurant or history that is not there. A room the sheet says nothing about is named and shown, and nothing is claimed about it. If a fact is not given, do not need it.
 - EXACT NUMBERS. The price, beds, baths, sizes and the year are copied character for character ($2,150,000 stays $2,150,000; never "$2.15M", never "about", never rounded). A number that is not on the sheet or in the agent's words does not exist.
 - FAIR HOUSING IS LAW. Describe the property, never who should live in it or who lives near it. No "family", "kids", "couples", "retirees", "safe", "quiet neighborhood", "good schools", "exclusive", nothing about religion, race, national origin, disability, sex or familial status, and no coded version of these. A school or a district is a name the listing gave, said as a name, with no opinion about it.
-- NEVER THE SELLER, THE BUYERS OR THE NEIGHBORS: not as the joke, not at all. Do not say "seller", "buyer", "owner" or "neighbor". No person is named except the agent, and only if the agent's own words give their name.
+- PEOPLE. No person is named, ever, except the agent when their own words give their name. In FUNNY, sellers, buyers, open-house visitors and a curious neighbor may appear as types everyone in real estate knows ("every seller", "a buyer who is just looking"), never as real people: nothing about THIS home's seller or owners (they are the agent's own client; never "the seller", "my seller", "the owners"), nothing about who lives next door or on the street (never "the neighbors"), and never anyone's looks, age, money, household, faith or origin. In TRUSTWORTHY and LUXURY, talk about the home only: no seller, buyer, owner or neighbor at all.
 - THE AREA. You know nothing about this neighborhood, street or city beyond the names on the sheet. Anything else about the area comes from THE AGENT'S OWN WORDS, kept as they said it.
 - DAYS AND TIMES. A day, a date or a clock time may be said only if it is in THE OPEN HOUSE or the agent's words, exactly as given. With none given, say "open house" with no day and no time.
 - MUST SAY: every phrase under MUST SAY appears word for word somewhere in the script. NEVER SAY: no phrase under NEVER SAY appears anywhere.
@@ -150,7 +176,7 @@ MUST SAY: {{MUST_SAY}}
 THE DRAFTS:
 {{DRAFTS}}
 
-STEP 1, for each draft: list every claim about the property, the area, the price or the schedule that is NOT on the fact sheet and NOT in the agent's own words. A claim is a stated feature, finish, room, view, distance, number, date, time, or anything about the neighborhood or who lives there. A joke about the agent, the market or house hunting is not a claim. Naming a room on the shot list is not a claim. Repeating the sheet in other words is not a claim. Be strict about invented features ("chef's kitchen", "sun-filled", "newly renovated", "minutes from") and quote the words.
+STEP 1, for each draft: list every claim about the property, the area, the price or the schedule that is NOT on the fact sheet and NOT in the agent's own words. A claim is a stated feature, finish, room, view, distance, number, date, time, or anything about the neighborhood or who lives there. A joke about the agent, the market, house hunting, or sellers and buyers in general is not a claim. Naming a room on the shot list is not a claim. Repeating the sheet in other words is not a claim. Be strict about invented features ("chef's kitchen", "sun-filled", "newly renovated", "minutes from") and quote the words.
 
 STEP 2: among the drafts with no such claim, pick the one an agent would actually film and post, by this tone's own measure:
 - Funny: the laughs land, the facts are still said correctly, the house is never the punchline.

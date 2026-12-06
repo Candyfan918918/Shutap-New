@@ -6,9 +6,11 @@
 // line the agent says and the words on screen. It is written from the fact
 // sheet as the agent confirmed it and from the agent's own words, and from
 // nothing else. The rules (the brief, section 5): nothing added, exact
-// numbers, fair housing (describe the property, never the buyer), never the
-// seller, buyers or neighbors, school names only as the listing gives them,
-// and no day or time the agent did not give.
+// numbers, fair housing (describe the property, never who should live
+// there), no named or real person (Funny may joke about sellers, buyers and
+// visitors as types; never this home's own seller or its neighbors), school
+// names only as the listing gives them, and no day or time the agent did
+// not give.
 import { fairHousingHit } from '../listing'
 import type { Facts } from './facts'
 import { ROOM_KEYS, propertyKind, roomName, roomsFor, secondsPerShot, shotCount, tourRooms, type Length, type PropertyKind, type RoomKey, type ShootKey, type VideoCamera, type VideoTone } from './shoots'
@@ -144,6 +146,8 @@ export type ScriptCheck = { rule: string; where: string; line: string }
 const EMOJI = /\p{Extended_Pictographic}/u
 const AT_A_PERSON = /\b(fat|ugly|stupid|idiot|dumb|moron|broke|poor|crazy|psycho|karen)\b/i
 const PEOPLE = /\b(sellers?|buyers?|neighbou?rs?|owners?|tenants?)\b/i
+/** This home's own people: the agent's client, and whoever lives next to it. */
+const THIS_HOMES_PEOPLE = /\b(?:the|this|these|those|my|our|its|their|his|her)\s+(?:current\s+|previous\s+)?(?:sellers?|owners?|homeowners?|neighbou?rs?|clients?|tenants?)\b/i
 const FACE = /\b(front camera|to (the )?camera|to the lens|selfie|your face|yourself|smile|wave)\b/i
 const FILM_PEOPLE = /\b(film|show|zoom|pan|point|focus)\b[^.]*\b(children|kids|people|passers-?by|family photos?|licen[sc]e plates?|neighbou?rs?['’]? (?:house|home|yard)s?)\b/i
 const NEGATED = /\b(no|never|not|without|avoid|keep)\b/i
@@ -219,8 +223,11 @@ export function checkScript(script: Script, sheet: Sheet, ask: ScriptAsk): Scrip
       const lower = line.toLowerCase()
       for (const w of never) if (lower.includes(w)) fail(`never say: "${w}"`, where, line)
       if (AT_A_PERSON.test(line)) fail('never at a person', where, line)
-      const who = PEOPLE.exec(line)
-      if (who) fail(`talk about the home, never the seller, buyers or neighbors ("${who[0]}")`, where, line)
+      // Funny may joke about sellers, buyers and visitors as types (Candy,
+      // Dec 5 2026), never this home's own seller or neighbors; the other
+      // two tones talk about the home only
+      const who = (ask.tone === 'funny' ? THIS_HOMES_PEOPLE : PEOPLE).exec(line)
+      if (who) fail(ask.tone === 'funny' ? `sellers, buyers and visitors as types only: never this home's seller or its neighbors ("${who[0]}")` : `talk about the home, never the seller, buyers or neighbors ("${who[0]}")`, where, line)
       if (ask.tone !== 'funny' && line.includes('!')) fail('no exclamation marks in this tone', where, line)
       if (!schoolsGiven && /\b(schools?|school district)\b/i.test(line)) fail('no school is named on the sheet: say nothing about schools', where, line)
       // a dollar figure is the sheet's price, character for character
