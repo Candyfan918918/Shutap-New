@@ -36,14 +36,16 @@ import { AGENT_FIELDS, EMPTY_AGENT, endCard, hasCard, videoTitle, videosLeftLine
 import { PLANS, usd } from '@/lib/pricing'
 import { fileName, give } from '@/pages/smallbusiness/Film'
 import { RealtorFilm, type MadeVideo } from './Film'
+import { RealtorsDesk, isDesk } from './Desk'
+import { Welcome } from './Welcome'
 import { useDictation } from './dictate'
 import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
 
 export const RV_PATH = '/realtors/video'
 
-type Step = 'link' | 'paste' | 'sheet' | 'signin' | 'board' | 'status' | 'video' | 'how' | 'story' | 'script' | 'agent' | 'film' | 'creations' | 'limit' | 'crisis'
-const BACK: Partial<Record<Step, Step>> = { paste: 'link', sheet: 'link', signin: 'sheet', status: 'board', video: 'board', how: 'video', story: 'how', script: 'story', agent: 'script', creations: 'board', limit: 'board' }
+type Step = 'welcome' | 'link' | 'paste' | 'sheet' | 'signin' | 'board' | 'status' | 'video' | 'how' | 'story' | 'script' | 'agent' | 'film' | 'creations' | 'limit' | 'crisis'
+const BACK: Partial<Record<Step, Step>> = { link: 'welcome', paste: 'link', sheet: 'link', signin: 'sheet', status: 'board', video: 'board', how: 'video', story: 'how', script: 'story', agent: 'script', creations: 'board', limit: 'board' }
 /** The screens that need an account and a saved listing. */
 const AFTER_SIGNIN: Step[] = ['board', 'status', 'video', 'how', 'story', 'script', 'agent', 'film', 'creations', 'limit', 'crisis']
 /** The screens that need a script. */
@@ -83,9 +85,9 @@ type Draft = {
   /** the paid end-card details were offered and put off: asked once */
   card_asked: boolean
 }
-const EMPTY: Draft = { step: 'link', link: '', source: 'typed', url: null, host: null, facts: EMPTY_FACTS, details: [], offered: [], must_say: [], never_say: [], status: 'listed', filmable: true, open_read: false, id: null, shoot: null, length: 15, tone: 'funny', camera: 'me', rooms: [...ROOM_KEYS], story: '', script_id: null, card_asked: false }
+const EMPTY: Draft = { step: 'welcome', link: '', source: 'typed', url: null, host: null, facts: EMPTY_FACTS, details: [], offered: [], must_say: [], never_say: [], status: 'listed', filmable: true, open_read: false, id: null, shoot: null, length: 15, tone: 'funny', camera: 'me', rooms: [...ROOM_KEYS], story: '', script_id: null, card_asked: false }
 const DRAFT_KEY = 'shutap_rv_draft'
-const STEPS = new Set<string>(['link', 'paste', 'sheet', 'signin', ...AFTER_SIGNIN])
+const STEPS = new Set<string>(['welcome', 'link', 'paste', 'sheet', 'signin', ...AFTER_SIGNIN])
 
 function readDraft(): Draft {
   try {
@@ -94,7 +96,7 @@ function readDraft(): Draft {
       const d = JSON.parse(raw) as Partial<Draft> & { step?: string }
       const out: Draft = { ...EMPTY, ...d, facts: { ...EMPTY_FACTS, ...(d.facts ?? {}) }, rooms: Array.isArray(d.rooms) ? d.rooms : [...ROOM_KEYS] }
       // a draft from before the flow had these screens ('saved', 'done'), or one this build does not know
-      if (!STEPS.has(out.step)) out.step = out.id ? 'board' : 'link'
+      if (!STEPS.has(out.step)) out.step = out.id ? 'board' : 'welcome'
       return out
     }
   } catch { /* a draft is a convenience, never required */ }
@@ -196,7 +198,10 @@ async function smallPhoto(file: File): Promise<string | null> {
   } catch { return null }
 }
 
-export function RealtorsVideoFlow() {
+export function RealtorsVideoFlow({ onStep }: { /** told which screen is showing ('desk' for the computer page), so the page shows its information only under the first one */ onStep?: (at: string) => void } = {}) {
+  // a computer gets the page that explains it and a code to scan (admins may carry on).
+  // The flow only ever mounts in the browser, so it can tell on its first paint.
+  const [desk, setDesk] = useState<boolean>(() => isDesk())
   const { userId, ready } = useCurrentAlias()
   const [d, setD] = useState<Draft>(EMPTY)
   const [loaded, setLoaded] = useState(false)
@@ -234,6 +239,7 @@ export function RealtorsVideoFlow() {
   const [good, setGood] = useState<string | null>(null)
 
   const step = d.step
+  useEffect(() => { onStep?.(desk ? 'desk' : step) }, [desk, step, onStep])
   const go = (s: Step, keepNote = false) => { if (!keepNote) setNote(null); if (s !== 'board') setGood(null); setD((x) => ({ ...x, step: s })); ev('rv_step', { step: s }); try { window.scrollTo({ top: 0 }) } catch { /* noop */ } }
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }))
 
@@ -257,7 +263,7 @@ export function RealtorsVideoFlow() {
       setScript(sc)
       setD((x) => {
         const l = r.listing
-        if (l && (x.step === 'link' && !x.link && !x.facts.address)) return { ...x, step: 'board', source: l.source, url: l.url, link: l.url ?? '', facts: l.facts, details: l.details, offered: [], must_say: l.must_say, never_say: l.never_say, status: l.status, open_read: !!l.facts.open_house, id: l.id }
+        if (l && ((x.step === 'link' || x.step === 'welcome') && !x.link && !x.facts.address)) return { ...x, step: 'board', source: l.source, url: l.url, link: l.url ?? '', facts: l.facts, details: l.details, offered: [], must_say: l.must_say, never_say: l.never_say, status: l.status, open_read: !!l.facts.open_house, id: l.id }
         // a draft past sign-up with no saved listing behind it goes back to the fact sheet
         if (AFTER_SIGNIN.includes(x.step) && x.step !== 'creations' && !x.id) return { ...x, step: x.facts.address ? 'sheet' : 'link', script_id: null }
         // a draft that says "your script" with no script to show goes back to picking the video
@@ -280,7 +286,7 @@ export function RealtorsVideoFlow() {
   // old draft): back to the last screen a visitor can use
   useEffect(() => {
     if (!ready || !loaded || userId) return
-    setD((x) => (AFTER_SIGNIN.includes(x.step) ? { ...x, step: x.facts.address ? 'sheet' : 'link', id: null, script_id: null } : x))
+    setD((x) => (AFTER_SIGNIN.includes(x.step) ? { ...x, step: x.facts.address ? 'sheet' : 'welcome', id: null, script_id: null } : x))
   }, [ready, loaded, userId])
 
   function take(r: Extract<ReadListingSheetResult, { ok: true }>) {
@@ -376,7 +382,7 @@ export function RealtorsVideoFlow() {
     setMade(false)
     setBoard(null)
     setGood(null)
-    setD({ ...EMPTY, card_asked: d.card_asked })
+    setD({ ...EMPTY, step: 'link', card_asked: d.card_asked })
     setNote(null)
   }
 
@@ -694,6 +700,8 @@ export function RealtorsVideoFlow() {
   // a signed-in agent's screens wait for their account to be read once
   const waiting = !loaded || (!!userId && AFTER_SIGNIN.includes(step) && !home)
 
+  if (desk) return <RealtorsDesk admin={admin} onContinue={() => setDesk(false)} />
+
   return (
     <div className="sb rv">
       <div className="sb-phone">
@@ -715,6 +723,8 @@ export function RealtorsVideoFlow() {
           <ScriptWait />
         ) : busy || waiting ? (
           <div className="sb-screen"><div className="sb-mid" style={{ alignItems: 'center' }}><LoadingDots label={busy ?? 'Loading'} />{busy && <p className="sb-small">{busy}</p>}</div></div>
+        ) : step === 'welcome' ? (
+          <Welcome onStart={() => { ev('rv_start'); go('link') }} />
         ) : step === 'link' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">Paste <b>your listing link</b></h1><p className="sb-sub">Zillow, Redfin, Realtor.com or your brokerage page.</p></div>
