@@ -93,8 +93,8 @@ export const SB_SCREENS: { title: string; short: string; body: string }[] = [
   { title: 'Confirm your business', short: 'Find it on Google. Confirm it once.', body: 'Type your business name and city in one box. Shutap finds it on Google with its address and logo. Confirm it and add what you are known for. You do this once.' },
   { title: 'Say what happened today', short: 'Talk or type one sentence.', body: 'Tap the mic and talk, or type one sentence: a funny customer, a weird order, the thing everyone asked for. Nothing happened? Tap “Surprise me”.' },
   { title: 'Pick today’s skit', short: 'Three skits. Pick one.', body: 'Shutap drafts three short skits about your business. Open each one to see its hook and its three shots, and pick the one that sounds like you.' },
-  { title: 'Change any line', short: 'Tap “Funnier”, or edit it.', body: 'Every line of the video is on one screen. Tap “Funnier” for three other ways to say a line, or edit it yourself.' },
-  { title: 'Film it, shot by shot', short: 'Three clips, the line on screen.', body: 'Three short clips. The screen shows what to say and what to film for each one, like a teleprompter. Redo any shot you do not like.' },
+  { title: 'Change any line', short: 'Tap “Funnier”, or edit it.', body: 'What you say and what you film, shot by shot, on one screen. Tap “Funnier” for three other ways to say a line, or edit the words and the direction yourself.' },
+  { title: 'Film it, shot by shot', short: 'Three clips, the line on screen.', body: 'Three short clips. For each one the screen shows two steps: what to film, then the exact words to say, just as you approved them. Redo any shot you do not like.' },
   { title: 'Save it and post it', short: 'Save it. Post it anywhere.', body: 'Your phone joins the clips with the words on screen and ends on your logo, name and address. Save the video and post it on TikTok, Instagram or anywhere else. Shutap does not post for you.' },
 ]
 
