@@ -14,6 +14,8 @@
 //   kit        a realtor kit written (a rewrite is one too)  0     1 ever 20/month  ∞
 //   toast      a toast written ("change a line" is a new one) 0    1 ever 1/month   ∞
 //   shopvideo  a small-business video made (Nov 21 2026)     0     3 ever 1/day     ∞
+//              Dec 5 2026 (Candy): a realtor video counts here too. One count
+//              across both products: the 3 free and Basic's 1 a day are shared.
 //   download   the video, picture, PDF or a copied line      0     ∞ mark ∞         ∞     (never counted)
 //   touch      "funnier" on one line (AI on demand)          1*    ∞      ∞         ∞
 // * Nov 12 2026: a guest's one bit (their own words, readable, nothing else
