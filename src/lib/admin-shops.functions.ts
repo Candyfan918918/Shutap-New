@@ -74,14 +74,19 @@ export const adminShopsReport = createServerFn({ method: 'POST' })
 
     const notAdmin = (q: any) => (admins.size ? q.not('user_id', 'in', `(${[...admins].join(',')})`) : q)
     const count = async (q: any) => { const { count: n } = await q; return n ?? 0 }
+    // A realtor video is kept in the same table (one count across products):
+    // it is not a small-business video. Until the database file that adds
+    // the product column has been run, the count falls back to every video.
+    const sbCount = async (build: (onlyShops: boolean) => any): Promise<number> => { const { count: n, error } = await build(true); return error ? count(build(false)) : n ?? 0 }
+    const videos = (onlyShops: boolean) => { const q = notAdmin(db.from('shop_videos').select('id', { count: 'exact', head: true })); return onlyShops ? q.eq('product', 'smallbusiness') : q }
     const [businesses, fromGoogle, withLogo, remindOn, made, saved, kept, sets, says] = await Promise.all([
       count(notAdmin(db.from('shops').select('id', { count: 'exact', head: true }))),
       count(notAdmin(db.from('shops').select('id', { count: 'exact', head: true }).not('place_id', 'is', null))),
       count(notAdmin(db.from('shops').select('id', { count: 'exact', head: true }).not('logo', 'is', null))),
       count(notAdmin(db.from('shops').select('id', { count: 'exact', head: true }).eq('remind', true))),
-      count(notAdmin(db.from('shop_videos').select('id', { count: 'exact', head: true }).gte('created_at', since))),
-      count(notAdmin(db.from('shop_videos').select('id', { count: 'exact', head: true }).gte('created_at', since).eq('saved', true))),
-      count(notAdmin(db.from('shop_videos').select('id', { count: 'exact', head: true }).not('storage_path', 'is', null).is('deleted_at', null))),
+      sbCount((only) => videos(only).gte('created_at', since)),
+      sbCount((only) => videos(only).gte('created_at', since).eq('saved', true)),
+      sbCount((only) => videos(only).not('storage_path', 'is', null).is('deleted_at', null)),
       count(notAdmin(db.from('shop_skit_sets').select('id', { count: 'exact', head: true }).gte('created_at', since))),
       (async () => { const { data: rows } = await notAdmin(db.from('shops').select('code_says').gt('code_says', 0).limit(5000)); return ((rows ?? []) as { code_says: number }[]).reduce((a, r) => a + Number(r.code_says ?? 0), 0) })(),
     ])
