@@ -96,6 +96,7 @@ import { Route as AuthenticatedAdminGuestsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminJokenetRouteImport } from './routes/_authenticated/admin.jokenet'
 import { Route as AuthenticatedAdminOverviewRouteImport } from './routes/_authenticated/admin.overview'
 import { Route as AuthenticatedAdminPollRouteImport } from './routes/_authenticated/admin.poll'
+import { Route as AuthenticatedAdminRealtorsRouteImport } from './routes/_authenticated/admin.realtors'
 import { Route as AuthenticatedAdminRedditRouteImport } from './routes/_authenticated/admin.reddit'
 import { Route as AuthenticatedAdminRelateRouteImport } from './routes/_authenticated/admin.relate'
 import { Route as AuthenticatedAdminSmallbusinessRouteImport } from './routes/_authenticated/admin.smallbusiness'
@@ -569,6 +570,12 @@ const AuthenticatedAdminPollRoute = AuthenticatedAdminPollRouteImport.update({
   path: '/admin/poll',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminRealtorsRoute =
+  AuthenticatedAdminRealtorsRouteImport.update({
+    id: '/admin/realtors',
+    path: '/admin/realtors',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminRedditRoute =
   AuthenticatedAdminRedditRouteImport.update({
     id: '/admin/reddit',
@@ -811,6 +818,7 @@ export interface FileRoutesByFullPath {
   '/admin/jokenet': typeof AuthenticatedAdminJokenetRoute
   '/admin/overview': typeof AuthenticatedAdminOverviewRoute
   '/admin/poll': typeof AuthenticatedAdminPollRoute
+  '/admin/realtors': typeof AuthenticatedAdminRealtorsRoute
   '/admin/reddit': typeof AuthenticatedAdminRedditRoute
   '/admin/relate': typeof AuthenticatedAdminRelateRoute
   '/admin/smallbusiness': typeof AuthenticatedAdminSmallbusinessRoute
@@ -927,6 +935,7 @@ export interface FileRoutesByTo {
   '/admin/jokenet': typeof AuthenticatedAdminJokenetRoute
   '/admin/overview': typeof AuthenticatedAdminOverviewRoute
   '/admin/poll': typeof AuthenticatedAdminPollRoute
+  '/admin/realtors': typeof AuthenticatedAdminRealtorsRoute
   '/admin/reddit': typeof AuthenticatedAdminRedditRoute
   '/admin/relate': typeof AuthenticatedAdminRelateRoute
   '/admin/smallbusiness': typeof AuthenticatedAdminSmallbusinessRoute
@@ -1045,6 +1054,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/jokenet': typeof AuthenticatedAdminJokenetRoute
   '/_authenticated/admin/overview': typeof AuthenticatedAdminOverviewRoute
   '/_authenticated/admin/poll': typeof AuthenticatedAdminPollRoute
+  '/_authenticated/admin/realtors': typeof AuthenticatedAdminRealtorsRoute
   '/_authenticated/admin/reddit': typeof AuthenticatedAdminRedditRoute
   '/_authenticated/admin/relate': typeof AuthenticatedAdminRelateRoute
   '/_authenticated/admin/smallbusiness': typeof AuthenticatedAdminSmallbusinessRoute
@@ -1163,6 +1173,7 @@ export interface FileRouteTypes {
     | '/admin/jokenet'
     | '/admin/overview'
     | '/admin/poll'
+    | '/admin/realtors'
     | '/admin/reddit'
     | '/admin/relate'
     | '/admin/smallbusiness'
@@ -1279,6 +1290,7 @@ export interface FileRouteTypes {
     | '/admin/jokenet'
     | '/admin/overview'
     | '/admin/poll'
+    | '/admin/realtors'
     | '/admin/reddit'
     | '/admin/relate'
     | '/admin/smallbusiness'
@@ -1396,6 +1408,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/jokenet'
     | '/_authenticated/admin/overview'
     | '/_authenticated/admin/poll'
+    | '/_authenticated/admin/realtors'
     | '/_authenticated/admin/reddit'
     | '/_authenticated/admin/relate'
     | '/_authenticated/admin/smallbusiness'
@@ -2139,6 +2152,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPollRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/realtors': {
+      id: '/_authenticated/admin/realtors'
+      path: '/admin/realtors'
+      fullPath: '/admin/realtors'
+      preLoaderRoute: typeof AuthenticatedAdminRealtorsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/reddit': {
       id: '/_authenticated/admin/reddit'
       path: '/admin/reddit'
@@ -2348,6 +2368,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminJokenetRoute: typeof AuthenticatedAdminJokenetRoute
   AuthenticatedAdminOverviewRoute: typeof AuthenticatedAdminOverviewRoute
   AuthenticatedAdminPollRoute: typeof AuthenticatedAdminPollRoute
+  AuthenticatedAdminRealtorsRoute: typeof AuthenticatedAdminRealtorsRoute
   AuthenticatedAdminRedditRoute: typeof AuthenticatedAdminRedditRoute
   AuthenticatedAdminRelateRoute: typeof AuthenticatedAdminRelateRoute
   AuthenticatedAdminSmallbusinessRoute: typeof AuthenticatedAdminSmallbusinessRoute
@@ -2365,6 +2386,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminJokenetRoute: AuthenticatedAdminJokenetRoute,
   AuthenticatedAdminOverviewRoute: AuthenticatedAdminOverviewRoute,
   AuthenticatedAdminPollRoute: AuthenticatedAdminPollRoute,
+  AuthenticatedAdminRealtorsRoute: AuthenticatedAdminRealtorsRoute,
   AuthenticatedAdminRedditRoute: AuthenticatedAdminRedditRoute,
   AuthenticatedAdminRelateRoute: AuthenticatedAdminRelateRoute,
   AuthenticatedAdminSmallbusinessRoute: AuthenticatedAdminSmallbusinessRoute,

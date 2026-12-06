@@ -8,8 +8,9 @@
 // days in My creations.
 //
 // "No link yet" is a normal path: paste the listing's text, or type the
-// basics. The listing board comes in the next slice; until then the flow ends
-// on a short "what next" screen.
+// basics. A returning agent starts on their listing board (slice 5): the
+// listing, the videos made and next for its status, "Refresh facts", where the
+// plan stands, their other listings.
 // The whole page is dark behind the realtorsvideo flag (admins see it).
 //
 // What the agent typed before signing up is kept in this browser (the
@@ -24,12 +25,13 @@ import { supabase } from '@/integrations/supabase/client'
 import { anonSessionId } from '@/pages/home/joke/jokeClient'
 import { LoadingDots, SignInButtons, SignInLegal } from '@/components/signin/SignIn'
 import {
-  deleteMyRealtorVideo, getMyRealtorCreations, getMyRealtorHome, keepMyScriptLine, lockMyScriptLine, markMyRealtorVideo, readListingSheet, readyToFilm, realtorVideoStored, realtorVideoUploadLink,
-  recordMyRealtorVideo, saveMyAgentCard, saveMyListing, setMyListingStatus, touchMyScriptLine, writeMyScript, type MyScript, type ReadListingSheetResult, type RealtorCreation,
+  deleteMyRealtorVideo, getMyBoard, getMyRealtorCreations, getMyRealtorHome, keepMyScriptLine, lockMyScriptLine, markMyRealtorVideo, readListingSheet, readyToFilm, realtorVideoStored, realtorVideoUploadLink,
+  recordMyRealtorVideo, refreshMyListing, saveMyAgentCard, saveMyListing, setMyListingStatus, touchMyScriptLine, writeMyScript, type MyBoard, type MyScript, type ReadListingSheetResult, type RealtorCreation,
 } from '@/lib/realtors-video.functions'
 import { CHIP_MAX, DETAILS_MAX, EMPTY_FACTS, FACT_FIELDS, SAY_MAX, type FactKey, type Facts } from '@/lib/realtors/video/facts'
 import { CAMERAS, ROOM_KEYS, STATUSES, TONES, cameraAllowed, defaultLength, lengthLabel, propertyKind, roomName, roomsFor, shootByKey, shootsFor, unitFor, type Length, type RoomKey, type SaleStatus, type ShootKey, type VideoCamera, type VideoTone } from '@/lib/realtors/video/shoots'
 import { cameraTestScript, clipKey } from '@/lib/realtors/video/film'
+import { boardRows, changesLine, madeElsewhere, mergeRefresh } from '@/lib/realtors/video/board'
 import { AGENT_FIELDS, EMPTY_AGENT, endCard, hasCard, videoTitle, videosLeftLine, withEdits, type AgentCard, type RealtorUsage } from '@/lib/realtors/video/plan'
 import { PLANS, usd } from '@/lib/pricing'
 import { fileName, give } from '@/pages/smallbusiness/Film'
@@ -40,10 +42,10 @@ import './video.css'
 
 export const RV_PATH = '/realtors/video'
 
-type Step = 'link' | 'paste' | 'sheet' | 'signin' | 'status' | 'video' | 'how' | 'story' | 'script' | 'agent' | 'film' | 'done' | 'creations' | 'limit' | 'crisis'
-const BACK: Partial<Record<Step, Step>> = { paste: 'link', sheet: 'link', signin: 'sheet', status: 'sheet', video: 'status', how: 'video', story: 'how', script: 'story', agent: 'script', creations: 'status', limit: 'status' }
+type Step = 'link' | 'paste' | 'sheet' | 'signin' | 'board' | 'status' | 'video' | 'how' | 'story' | 'script' | 'agent' | 'film' | 'creations' | 'limit' | 'crisis'
+const BACK: Partial<Record<Step, Step>> = { paste: 'link', sheet: 'link', signin: 'sheet', status: 'board', video: 'board', how: 'video', story: 'how', script: 'story', agent: 'script', creations: 'board', limit: 'board' }
 /** The screens that need an account and a saved listing. */
-const AFTER_SIGNIN: Step[] = ['status', 'video', 'how', 'story', 'script', 'agent', 'film', 'done', 'creations', 'limit', 'crisis']
+const AFTER_SIGNIN: Step[] = ['board', 'status', 'video', 'how', 'story', 'script', 'agent', 'film', 'creations', 'limit', 'crisis']
 /** The screens that need a script. */
 const NEEDS_SCRIPT: Step[] = ['script', 'agent', 'film']
 
@@ -91,8 +93,8 @@ function readDraft(): Draft {
     if (raw) {
       const d = JSON.parse(raw) as Partial<Draft> & { step?: string }
       const out: Draft = { ...EMPTY, ...d, facts: { ...EMPTY_FACTS, ...(d.facts ?? {}) }, rooms: Array.isArray(d.rooms) ? d.rooms : [...ROOM_KEYS] }
-      // a draft from before the flow had these screens ('saved'), or one this build does not know
-      if (!STEPS.has(out.step)) out.step = out.id ? 'status' : 'link'
+      // a draft from before the flow had these screens ('saved', 'done'), or one this build does not know
+      if (!STEPS.has(out.step)) out.step = out.id ? 'board' : 'link'
       return out
     }
   } catch { /* a draft is a convenience, never required */ }
@@ -227,9 +229,12 @@ export function RealtorsVideoFlow() {
   const [creations, setCreations] = useState<RealtorCreation[] | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [askDelete, setAskDelete] = useState<string | null>(null)
+  // the listing board
+  const [board, setBoard] = useState<MyBoard | null>(null)
+  const [good, setGood] = useState<string | null>(null)
 
   const step = d.step
-  const go = (s: Step, keepNote = false) => { if (!keepNote) setNote(null); setD((x) => ({ ...x, step: s })); ev('rv_step', { step: s }); try { window.scrollTo({ top: 0 }) } catch { /* noop */ } }
+  const go = (s: Step, keepNote = false) => { if (!keepNote) setNote(null); if (s !== 'board') setGood(null); setD((x) => ({ ...x, step: s })); ev('rv_step', { step: s }); try { window.scrollTo({ top: 0 }) } catch { /* noop */ } }
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }))
 
   // the draft comes back after a sign-in round trip, and is saved as it changes
@@ -252,7 +257,7 @@ export function RealtorsVideoFlow() {
       setScript(sc)
       setD((x) => {
         const l = r.listing
-        if (l && (x.step === 'link' && !x.link && !x.facts.address)) return { ...x, step: 'status', source: l.source, url: l.url, link: l.url ?? '', facts: l.facts, details: l.details, offered: [], must_say: l.must_say, never_say: l.never_say, status: l.status, open_read: !!l.facts.open_house, id: l.id }
+        if (l && (x.step === 'link' && !x.link && !x.facts.address)) return { ...x, step: 'board', source: l.source, url: l.url, link: l.url ?? '', facts: l.facts, details: l.details, offered: [], must_say: l.must_say, never_say: l.never_say, status: l.status, open_read: !!l.facts.open_house, id: l.id }
         // a draft past sign-up with no saved listing behind it goes back to the fact sheet
         if (AFTER_SIGNIN.includes(x.step) && x.step !== 'creations' && !x.id) return { ...x, step: x.facts.address ? 'sheet' : 'link', script_id: null }
         // a draft that says "your script" with no script to show goes back to picking the video
@@ -339,13 +344,16 @@ export function RealtorsVideoFlow() {
     setBusy(null)
     if (r?.ok) {
       const l = r.listing
+      // a listing just saved for the first time picks its status next; one whose facts were changed goes back to its board
+      const next: Step = d.id ? 'board' : 'status'
       // the facts changed: a script written from the old ones is not shown again
       setScript(null)
-      setD((x) => ({ ...x, step: 'status', id: l.id, facts: l.facts, details: l.details, must_say: l.must_say, never_say: l.never_say, script_id: null }))
+      setD((x) => ({ ...x, step: next, id: l.id, facts: l.facts, details: l.details, must_say: l.must_say, never_say: l.never_say, script_id: null }))
       setOpenTime(l.facts.open_house)
       setNote(null)
-      ev('rv_saved', { source: d.source })
-      ev('rv_step', { step: 'status' })
+      setGood(d.id ? 'Your facts are saved. New scripts use them.' : null)
+      ev('rv_saved', { source: d.source, again: !!d.id })
+      ev('rv_step', { step: next })
       return
     }
     ev('rv_save_failed', { reason: r ? r.reason : 'failed' })
@@ -366,8 +374,73 @@ export function RealtorsVideoFlow() {
     setScript(null)
     setOpenTime('')
     setMade(false)
+    setBoard(null)
+    setGood(null)
     setD({ ...EMPTY, card_asked: d.card_asked })
     setNote(null)
+  }
+
+  /* ───────── the listing board ───────── */
+  // the board is read each time it opens: a video just made shows as made
+  useEffect(() => {
+    if (step !== 'board' || !d.id || !userId) return
+    let gone = false
+    void getMyBoard({ data: { listing_id: d.id } }).then((r) => { if (!gone) setBoard(r) }).catch(() => { if (!gone) setBoard({ ok: false, today: '', made: [], waiting: [], others: [] }) })
+    return () => { gone = true }
+  }, [step, d.id, userId])
+
+  /** "Refresh facts": read the link again and hand the sheet back to be checked. */
+  async function refresh() {
+    if (!d.id) return
+    ev('rv_refresh_tap')
+    setGood(null)
+    setBusy('Reading your listing again')
+    const r = await refreshMyListing({ data: { listing_id: d.id } }).catch(() => null)
+    setBusy(null)
+    ev('rv_refresh_result', r ? (r.ok ? { ok: true } : { ok: false, reason: r.reason }) : { ok: false, reason: 'no_answer' })
+    if (!r) { setNote('That didn’t go through. Check your connection and try again.'); return }
+    if (!r.ok) {
+      setNote(r.reason === 'blocked' ? 'That site didn’t let us read the page this time. Tap “Change the facts” to update them by hand.' : r.reason === 'slow_down' ? 'That’s a lot of reads for one day. Tap “Change the facts” to update them by hand.' : r.reason === 'no_link' ? 'This listing has no link to read again. Tap “Change the facts” to update them.' : r.reason === 'not_set_up' ? NOT_SET_UP : 'We couldn’t read the page just now. Try again, or tap “Change the facts”.')
+      return
+    }
+    const m = mergeRefresh({ facts: d.facts, details: d.details }, { facts: r.facts, details: r.details })
+    if (!m.changes.length && !m.added.length) { setNote(null); setGood(`Nothing changed on ${r.host}. Your facts are up to date.`); return }
+    edited.current = new Set()
+    setD((x) => ({ ...x, step: 'sheet', host: r.host, facts: m.facts, details: m.details, offered: [...x.offered, ...m.added], filmable: r.filmable, open_read: x.open_read || !!m.facts.open_house }))
+    setOpenTime(m.facts.open_house)
+    setNote(`Read again from ${r.host}. ${m.changes.length ? `Changed: ${changesLine(m.changes)}.` : 'The facts are the same.'}${m.added.length ? ` New to mention: ${m.added.join(', ')}.` : ''} Check it and tap “Yes, that’s it”.${m.changes.some((c) => c.key === 'price') ? ' A new price has its own video: set the status to “Price changed”.' : ''}`)
+    ev('rv_step', { step: 'sheet' })
+    try { window.scrollTo({ top: 0 }) } catch { /* noop */ }
+  }
+
+  /** Another of the agent's listings, from the board. */
+  async function openListing(id: string) {
+    ev('rv_switch_listing')
+    setBusy('One moment')
+    const r = await getMyRealtorHome({ data: { listing_id: id } }).catch(() => null)
+    setBusy(null)
+    const l = r?.listing
+    if (!l || l.id !== id) { setNote('We couldn’t open that listing. Try again.'); return }
+    setScript(null); setBoard(null); setGood(null); setMade(false)
+    setOpenTime(l.facts.open_house)
+    setD((x) => ({ ...x, step: 'board', source: l.source, url: l.url, link: l.url ?? '', host: null, facts: l.facts, details: l.details, offered: [], must_say: l.must_say, never_say: l.never_say, status: l.status, filmable: true, open_read: !!l.facts.open_house, id: l.id, shoot: null, script_id: null }))
+    setNote(null)
+  }
+
+  /** A script written earlier and not filmed yet, from the board. */
+  async function openScript(id: string) {
+    if (!d.id) return
+    ev('rv_open_script')
+    setBusy('One moment')
+    const r = await getMyRealtorHome({ data: { listing_id: d.id, script_id: id } }).catch(() => null)
+    setBusy(null)
+    const sc = r?.script
+    if (!sc) { setNote('We couldn’t open that script. Pick the video to write a new one.'); return }
+    setScript(sc)
+    setLi(0); setEditing(null); setOptions(null); setTried([]); setMade(false)
+    setD((x) => ({ ...x, step: 'script', script_id: sc.id, shoot: sc.shoot, tone: sc.tone, length: sc.length, camera: sc.camera, rooms: sc.shoot === 'tour' && sc.rooms.length ? (sc.rooms as RoomKey[]) : x.rooms, story: sc.story }))
+    setNote(null)
+    ev('rv_step', { step: 'script' })
   }
 
   /* ───────── status → the video → the script ───────── */
@@ -525,12 +598,13 @@ export function RealtorsVideoFlow() {
   }
 
   function openCard(from: Step) {
+    setGood(null)
     setCard(agent ?? EMPTY_AGENT)
     setCardFrom(from)
     ev('rv_card_open', { from, has: hasCard(agent) })
     go('agent')
   }
-  const afterCard = () => go(cardFrom === 'script' && script ? 'film' : 'status')
+  const afterCard = () => go(cardFrom === 'script' && script ? 'film' : 'board')
 
   async function pickPhoto(file: File | undefined) {
     if (!file) return
@@ -605,7 +679,7 @@ export function RealtorsVideoFlow() {
     setBusyId(null)
   }
 
-  const back = step === 'sheet' && d.id ? 'status' : step === 'creations' && !d.id ? 'link' : BACK[step]
+  const back = step === 'sheet' && d.id ? 'board' : step === 'creations' && !d.id ? 'link' : BACK[step]
   const testScript = step === 'film' && test ? cameraTestScript(d.facts, { ...test, rooms: [], tone: 'trust', camera: 'me' }) : null
   const hasAddress = d.facts.address.trim().length >= 3
   const summary = [d.facts.price, d.facts.beds && `${d.facts.beds} bd`, d.facts.baths && `${d.facts.baths} ba`].filter(Boolean).join(' · ')
@@ -635,7 +709,7 @@ export function RealtorsVideoFlow() {
           <RealtorFilm
             clipKey={clipKey(testScript, 'me')} title={d.facts.address} shots={testScript.shots} camera="me" tone="trust" shoot={test?.shoot} end={end} marked={false}
             onMade={(v) => ev('rv_camera_test_made', { shots: v.shots, seconds: v.seconds, ext: v.ext })}
-            onDone={() => { setTest(null); go('status') }} onBack={() => { setTest(null); go('status') }}
+            onDone={() => { setTest(null); go('board') }} onBack={() => { setTest(null); go('board') }}
           />
         ) : busy === WRITING ? (
           <ScriptWait />
@@ -732,12 +806,57 @@ export function RealtorsVideoFlow() {
               <SignInLegal />
             </div>
           </div>
+        ) : step === 'board' ? (
+          <div className="sb-screen">
+            <div className="sb-head"><h1 className="sb-h1">Your <b>listing</b></h1></div>
+            <div className="sb-mid top rv-board">
+              {good && <p className="rv-good" role="status">{good}</p>}
+              {note && <p className="rv-warn" role="status">{note}</p>}
+              <div className="sb-card" style={{ cursor: 'default' }}>
+                <b style={{ fontSize: 19 }}>{d.facts.address}</b>
+                <span>{[summary, d.facts.city].filter(Boolean).join(' · ') || 'No price, beds or baths yet'}</span>
+                <div className="rv-chips">
+                  <button type="button" className="rv-status" onClick={() => go('status')}>{STATUSES.find((x) => x.key === d.status)!.name}<i>change</i></button>
+                  {d.url ? <button type="button" className="sb-white" onClick={() => void refresh()}>Refresh facts</button> : null}
+                  <button type="button" className="sb-white" onClick={() => go('sheet')}>Change the facts</button>
+                </div>
+              </div>
+              {!d.filmable && <p className="rv-warn" role="status">The listing’s page says this home is pending or sold. Videos are for homes still for sale.</p>}
+              <p className="rv-cap">Videos for this status</p>
+              {boardRows(d.status, board?.made ?? [], board?.waiting ?? [], board?.today ?? '').map((r) => (
+                <button key={r.shoot} type="button" className="sb-card rv-vrow" onClick={() => { ev('rv_board_video', { shoot: r.shoot, state: r.state }); if (r.state === 'script' && r.script_id) void openScript(r.script_id); else pickShoot(r.shoot) }}>
+                  <b>{r.name}</b><em className={r.state}>{board ? r.tag : '…'}</em>
+                </button>
+              ))}
+              {board && madeElsewhere(d.status, board.made).length > 0 && <p className="sb-note" style={{ textAlign: 'left' }}>Also made for this listing: {madeElsewhere(d.status, board.made).join(', ')}. They’re in My creations.</p>}
+              {usage && usage.videos.cap !== null && left && (
+                <div className="sb-card rv-plan-left" style={{ cursor: 'default' }}>
+                  <b>{left}</b>
+                  <div aria-hidden="true"><i style={{ width: `${Math.round((Math.min(usage.videos.used, usage.videos.cap) / Math.max(1, usage.videos.cap)) * 100)}%` }} /></div>
+                </div>
+              )}
+              {board && board.others.length > 0 && (
+                <>
+                  <p className="rv-cap">Your other listings</p>
+                  {board.others.map((l) => <button key={l.id} type="button" className="sb-card rv-vrow" onClick={() => void openListing(l.id)}><b>{l.address.split(',')[0]}</b><em>{STATUSES.find((x) => x.key === l.status)!.name}</em></button>)}
+                </>
+              )}
+              {admin && (
+                <div className="rv-test">
+                  <p className="sb-small">Camera test (admin)</p>
+                  <p className="sb-note" style={{ textAlign: 'left' }}>Film with stand-in lines to try the camera without a script. Nothing is counted or kept.</p>
+                  {CAMERA_TESTS.map((t) => <button key={t.shoot} type="button" className="sb-white" onClick={() => { ev('rv_camera_test', t); setTest(t); go('film') }}>{t.shoot === 'rundown' ? 'Teleprompter · ' : 'Film '}{lengthLabel(t.shoot, t.length)}</button>)}
+                </div>
+              )}
+            </div>
+            <div className="sb-foot rv-foot">
+              <button type="button" className="sb-btn" onClick={() => { setGood(null); go('video') }}>{board?.made.length ? 'Make the next video' : 'Make a video'}</button>
+              <p className="rv-foot-links"><button type="button" className="sb-link" onClick={() => void openCreations()}>My creations</button> · <button type="button" className="sb-link" onClick={startOver}>Add another listing</button>{paid && <> · <button type="button" className="sb-link" onClick={() => openCard('board')}>My end card</button></>}</p>
+            </div>
+          </div>
         ) : step === 'status' ? (
           <div className="sb-screen">
-            <div className="sb-head">
-              <p className="sb-tag rv-links">{d.facts.address.split(',')[0]} · <button type="button" className="sb-link" onClick={() => go('sheet')}>change the facts</button> · <button type="button" className="sb-link" onClick={() => void openCreations()}>my creations</button>{paid && <> · <button type="button" className="sb-link" onClick={() => openCard('status')}>my end card</button></>}</p>
-              <h1 className="sb-h1">What’s <b>the listing’s status?</b></h1><p className="sb-sub">Each status has its own videos.</p>
-            </div>
+            <div className="sb-head"><h1 className="sb-h1">What’s <b>the listing’s status?</b></h1><p className="sb-sub">Each status has its own videos.</p></div>
             <div className="sb-mid top">
               {note && <p className="rv-warn" role="status">{note}</p>}
               {!d.filmable && <p className="rv-warn" role="status">The listing’s page says this home is pending or sold. Videos are for homes still for sale.</p>}
@@ -748,18 +867,8 @@ export function RealtorsVideoFlow() {
                 </button>
               ))}
               {left && <p className="rv-left">{left}</p>}
-              {admin && (
-                <div className="rv-test">
-                  <p className="sb-small">Camera test (admin)</p>
-                  <p className="sb-note" style={{ textAlign: 'left' }}>Film with stand-in lines to try the camera without a script. Nothing is counted or kept.</p>
-                  {CAMERA_TESTS.map((t) => <button key={t.shoot} type="button" className="sb-white" onClick={() => { ev('rv_camera_test', t); setTest(t); go('film') }}>{t.shoot === 'rundown' ? 'Teleprompter · ' : 'Film '}{lengthLabel(t.shoot, t.length)}</button>)}
-                </div>
-              )}
             </div>
-            <div className="sb-foot">
-              <p className="sb-note">Pending or sold? There’s nothing to film.</p>
-              <button type="button" className="sb-quiet" onClick={startOver}>Add another listing</button>
-            </div>
+            <div className="sb-foot"><p className="sb-note">Pending or sold? There’s nothing to film.</p></div>
           </div>
         ) : step === 'video' ? (
           <div className="sb-screen">
@@ -915,25 +1024,8 @@ export function RealtorsVideoFlow() {
               </div>
             )}
             onMade={videoMade} onSaved={videoSaved}
-            onDone={() => go(made ? 'done' : 'script')} onBack={() => go('script')}
+            onDone={() => { if (made) { setGood('Your video is in My creations for 30 days. Post it while the listing is fresh.'); go('board') } else go('script') }} onBack={() => go('script')}
           />
-        ) : step === 'done' ? (
-          <div className="sb-screen">
-            <div className="sb-head"><h1 className="sb-h1">That’s <b>this video</b></h1><p className="sb-sub">Post it while the listing is fresh. It’s kept in My creations for 30 days.</p></div>
-            <div className="sb-mid">
-              <div className="sb-card" style={{ cursor: 'default' }}>
-                <p className="src">{script ? shootByKey(script.shoot)?.name.toUpperCase() : 'YOUR VIDEO'}</p>
-                <b className="title">{d.facts.address.split(',')[0]}</b>
-                <span>{summary || 'Saved to your phone'}</span>
-              </div>
-              {left && <p className="rv-left">{left}</p>}
-            </div>
-            <div className="sb-foot">
-              <button type="button" className="sb-btn" onClick={() => { setMade(false); go('video') }}>Make another video for this listing</button>
-              <button type="button" className="sb-quiet" onClick={() => void openCreations()}>My creations</button>
-              <button type="button" className="sb-quiet" onClick={startOver}>Add another listing</button>
-            </div>
-          </div>
         ) : step === 'creations' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">My <b>creations</b></h1><p className="sb-sub">We keep each video for 30 days, then delete it. Download the ones you want to keep.</p></div>
@@ -950,7 +1042,7 @@ export function RealtorsVideoFlow() {
               ))}
               {note && <p className="sb-err">{note}</p>}
             </div>
-            <div className="sb-foot"><p className="sb-note">Only you can see these. <a href="/privacy" style={{ color: 'inherit' }}>Privacy</a></p><button type="button" className="sb-quiet" onClick={() => go(d.id ? 'status' : 'link')}>Back</button></div>
+            <div className="sb-foot"><p className="sb-note">Only you can see these. <a href="/privacy" style={{ color: 'inherit' }}>Privacy</a></p><button type="button" className="sb-quiet" onClick={() => go(d.id ? 'board' : 'link')}>Back</button></div>
           </div>
         ) : step === 'limit' ? (
           <div className="sb-screen">
@@ -960,7 +1052,7 @@ export function RealtorsVideoFlow() {
             </div>
             <div className="sb-foot">{free
               ? <><Link to="/pricing" className="sb-btn" onClick={() => ev('rv_limit_cta', { tier: 'free' })}>Choose Basic</Link><button type="button" className="sb-quiet" onClick={() => void openCreations()}>Not now</button></>
-              : <><button type="button" className="sb-btn" onClick={() => void openCreations()}>My creations</button><button type="button" className="sb-quiet" onClick={() => go('status')}>Back to my listing</button></>}</div>
+              : <><button type="button" className="sb-btn" onClick={() => void openCreations()}>My creations</button><button type="button" className="sb-quiet" onClick={() => go('board')}>Back to my listing</button></>}</div>
           </div>
         ) : step === 'crisis' ? (
           <div className="sb-screen">

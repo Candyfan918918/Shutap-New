@@ -6,7 +6,9 @@
 // numbers count real users only.
 export type FunnelEvent = { who: string; name: string; properties: Record<string, unknown> | null }
 
-export const FUNNEL_STEPS: { key: string; label: string; test: (e: FunnelEvent) => boolean }[] = [
+export type FunnelStep = { key: string; label: string; test: (e: FunnelEvent) => boolean }
+
+export const FUNNEL_STEPS: FunnelStep[] = [
   { key: 'opened', label: 'Opened the page', test: (e) => e.name === 'sb_step' || e.name === 'sb_desk_view' },
   { key: 'lookup', label: 'Looked up their business', test: (e) => e.name === 'sb_lookup' || e.name === 'shop_lookup' },
   { key: 'saved', label: 'Saved their business (signed up)', test: (e) => e.name === 'shop_saved' },
@@ -20,11 +22,16 @@ export const FUNNEL_STEPS: { key: string; label: string; test: (e: FunnelEvent) 
 
 export type FunnelRow = { key: string; label: string; people: number; ofFirst: number | null; ofPrevious: number | null }
 
-export function funnel(events: FunnelEvent[]): FunnelRow[] {
-  const sets = FUNNEL_STEPS.map(() => new Set<string>())
-  for (const e of events) FUNNEL_STEPS.forEach((s, i) => { if (s.test(e)) sets[i]!.add(e.who) })
+/** Distinct people at each of `steps` (shared with the realtor video funnel). */
+export function funnelOf(steps: readonly FunnelStep[], events: FunnelEvent[]): FunnelRow[] {
+  const sets = steps.map(() => new Set<string>())
+  for (const e of events) steps.forEach((s, i) => { if (s.test(e)) sets[i]!.add(e.who) })
   const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 10 : null)
-  return FUNNEL_STEPS.map((s, i) => ({ key: s.key, label: s.label, people: sets[i]!.size, ofFirst: i === 0 ? null : pct(sets[i]!.size, sets[0]!.size), ofPrevious: i === 0 ? null : pct(sets[i]!.size, sets[i - 1]!.size) }))
+  return steps.map((s, i) => ({ key: s.key, label: s.label, people: sets[i]!.size, ofFirst: i === 0 ? null : pct(sets[i]!.size, sets[0]!.size), ofPrevious: i === 0 ? null : pct(sets[i]!.size, sets[i - 1]!.size) }))
+}
+
+export function funnel(events: FunnelEvent[]): FunnelRow[] {
+  return funnelOf(FUNNEL_STEPS, events)
 }
 
 /** How many times each kind of thing happened: the problems and the limits. */

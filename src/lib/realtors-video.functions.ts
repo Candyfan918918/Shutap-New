@@ -796,3 +796,94 @@ export const saveMyAgentCard = createServerFn({ method: 'POST' })
     await track(a.admin, me(a), 'realtor_agent_saved', { brokerage: !!card.brokerage, license: !!card.license, phone: !!card.phone, photo: !!card.photo, own_cta: card.cta !== '' })
     return { ok: true, agent: card }
   })
+
+/* ───────────────────────── the listing board (slice 5, Dec 6 2026) ─────────────────────────
+   The returning agent's first screen: their listing, the videos made for it,
+   the scripts still waiting to be filmed, their other listings. And "Refresh
+   facts": the link is read again and the sheet is handed back for the agent
+   to check; nothing is saved until they confirm it. */
+import type { MadeVideo as BoardVideo, WaitingScript } from './realtors/video/board'
+
+export type BoardListing = { id: string; address: string; status: SaleStatus }
+export type MyBoard = {
+  ok: boolean
+  /** the Pacific day, for "Made today" */
+  today: string
+  /** the videos made for this listing, newest first */
+  made: BoardVideo[]
+  /** scripts for this listing whose video has not been made, newest first, one a video */
+  waiting: WaitingScript[]
+  /** the agent's other listings, most recently used first */
+  others: BoardListing[]
+}
+
+export const getMyBoard = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ listing_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }): Promise<MyBoard> => {
+    const { today } = await import('./bits/tier.server')
+    const day = today().day
+    const none: MyBoard = { ok: false, today: day, made: [], waiting: [], others: [] }
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return none
+    const [scripts, videos, listings] = await Promise.all([
+      a.admin.from('realtor_scripts').select('id, shoot, tone, day, created_at').eq('user_id', a.userId).eq('listing_id', data.listing_id).order('created_at', { ascending: false }).limit(200),
+      a.admin.from('shop_videos').select('script_id, day, created_at').eq('user_id', a.userId).eq('listing_id', data.listing_id).order('created_at', { ascending: false }).limit(200),
+      a.admin.from('realtor_listings').select('id, facts, status, updated_at').eq('user_id', a.userId).neq('id', data.listing_id).order('updated_at', { ascending: false }).limit(20),
+    ])
+    if (scripts.error || videos.error) { console.error('[realtors-video] board read failed', scripts.error?.message ?? videos.error?.message); return none }
+    const byId = new Map<string, { id: string; shoot: ScriptAsk['shoot']; tone: VideoTone; day: string }>()
+    for (const s of (scripts.data ?? []) as { id: string; shoot: ScriptAsk['shoot']; tone: VideoTone; day: string }[]) byId.set(s.id, s)
+    const made: BoardVideo[] = []
+    const filmed = new Set<string>()
+    for (const v of (videos.data ?? []) as { script_id: string | null; day: string }[]) {
+      const s = v.script_id ? byId.get(v.script_id) : undefined
+      if (!s) continue
+      filmed.add(s.id)
+      made.push({ shoot: s.shoot, tone: s.tone, day: v.day })
+    }
+    const waiting: WaitingScript[] = []
+    for (const s of byId.values()) if (!filmed.has(s.id) && !waiting.some((w) => w.shoot === s.shoot)) waiting.push({ id: s.id, shoot: s.shoot, tone: s.tone, day: s.day })
+    const others: BoardListing[] = ((listings.data ?? []) as { id: string; facts: Record<string, unknown> | null; status: string }[])
+      .map((l) => ({ id: l.id, address: cleanFacts(l.facts ?? {}).address, status: (STATUS_KEYS.includes(l.status as SaleStatus) ? l.status : 'listed') as SaleStatus }))
+      .filter((l) => l.address)
+    return { ok: true, today: day, made, waiting, others }
+  })
+
+export type RefreshListingResult =
+  | { ok: true; host: string; facts: Facts; details: string[]; status: SaleStatus; filmable: boolean }
+  | { ok: false; reason: 'off' | 'sign_in' | 'not_found' | 'no_link' | 'blocked' | 'slow_down' | 'not_set_up' | 'unavailable' }
+
+/** "Refresh facts": read the listing's link again. Counts as a link read.
+ *  Hands back what the page says now; the screen shows what changed and the
+ *  agent confirms the sheet before anything is saved. */
+export const refreshMyListing = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ listing_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }): Promise<RefreshListingResult> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false, reason: a }
+    const listing = await listingOf(a, data.listing_id)
+    if (!listing) return { ok: false, reason: 'not_found' }
+    const url = listing.url ? safeListingUrl(listing.url) : null
+    if (!url) return { ok: false, reason: 'no_link' }
+    const host = new URL(url).hostname.replace(/^www\./, '')
+    const may = await countRead(a.admin, me(a), host)
+    if (may !== 'ok') return { ok: false, reason: may === 'limit' ? 'slow_down' : may === 'not_set_up' ? 'not_set_up' : 'unavailable' }
+    const { readListingUrl } = await import('./realtors/read.server')
+    const r = await readListingUrl(url)
+    if (!r.ok) {
+      await track(a.admin, me(a), 'realtor_listing_refreshed', { host, found: false, reason: r.reason })
+      return { ok: false, reason: r.reason === 'blocked' ? 'blocked' : 'unavailable' }
+    }
+    const own = r.how === 'text' ? r.text ?? r.listing.description : r.listing.description
+    const facts = factsFromListing(r.listing, r.how === 'text' ? '' : r.text ?? '', own)
+    const details = detailsFromText(own).map((d) => d.label)
+    const { status, filmable } = statusFromListing(r.listing)
+    const { factChanges } = await import('./realtors/video/board')
+    const changed = factChanges(listing.facts, facts)
+    await a.admin.from('realtor_listings').update({ read_at: new Date().toISOString() }).eq('id', listing.id).eq('user_id', a.userId).then(() => {}, () => {})
+    // which facts changed, never what they are
+    await track(a.admin, me(a), 'realtor_listing_refreshed', { host, found: true, changed: changed.length, fields: changed.map((c) => c.key).join(','), price: changed.some((c) => c.key === 'price'), filmable })
+    return { ok: true, host, facts, details, status, filmable }
+  })
