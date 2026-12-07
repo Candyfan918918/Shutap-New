@@ -699,3 +699,35 @@
 .shp-home .x-rguide p{font-size:14px;font-weight:500;line-height:1.3;color:rgba(255,255,255,.92)}
 .shp-home .x-rguide .x-rwords p{font-size:19px;font-weight:800;line-height:1.2;letter-spacing:-.01em;color:#fff}
 .shp-home .x-rguide .x-rwords p+p{margin-top:6px}
+
+/* The Realtors section (Dec 6 2026): the product demo in place of the screenshot, search words in the heading and links, two NAR numbers. */
+.shp-home .x-re .x-in{grid-template-columns:minmax(0,1fr) 420px}
+.shp-home .x-re .x-does{font-size:16.5px}
+.shp-home .x-re-pts{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.shp-home .x-re-pts li{display:flex;gap:10px;align-items:flex-start;font:600 15.5px/1.4 'Sora',sans-serif;color:#fff}
+.shp-home .x-re-pts li i{flex-shrink:0;width:22px;height:22px;border-radius:999px;background:#f6a5c2;color:#5e1235;display:grid;place-items:center;margin-top:1px}
+.shp-home .x-re-cap{margin:24px 0 0;font:700 12px 'Sora',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f6b6cc}
+.shp-home .x-re-ideas{margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
+.shp-home .x-re-ideas p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.shp-home .x-re-ideas b{font:700 13px 'Sora',sans-serif;color:#fff;margin-right:4px;min-width:96px}
+.shp-home .x-re-ideas span{font:600 13px 'Sora',sans-serif;color:#fbe4ec;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 11px}
+.shp-home .x-re-nums{margin:24px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shp-home .x-re-nums div{background:rgba(255,255,255,.1);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.shp-home .x-re-nums b{font:800 34px/1 'Sora',sans-serif;letter-spacing:-.02em;color:#fff}
+.shp-home .x-re-nums span{font:500 13px/1.4 'Sora',sans-serif;color:#f3dfe7}
+.shp-home .x-re-src{margin:8px 0 0;font:500 11.5px/1.4 'Sora',sans-serif;color:#e9b9cb}
+.shp-home .x-re-links{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.shp-home .x-re-links a{font:600 14px 'Sora',sans-serif;color:#f6b6cc;text-decoration:underline;text-underline-offset:3px}
+.shp-home .x-re-demo{display:flex;flex-direction:column;align-items:center}
+.shp-home .x-re-stage{min-height:600px;display:flex;align-items:center;justify-content:center}
+.shp-home .x-re-stage>img{width:271px;height:566px;object-fit:cover;border-radius:30px;box-shadow:0 14px 36px rgba(0,0,0,.3)}
+.shp-home .x-re-demo .rvd-cap{color:#fff}
+.shp-home .x-re-demo .rvd-cap .dots i{background:rgba(255,255,255,.3)}
+.shp-home .x-re-demo .rvd-cap .dots i[data-on='true']{background:#f6a5c2}
+.shp-home .x-ch.x-deep .x-re-demo figcaption{max-width:380px;font-size:12px;line-height:1.5}
+@media (max-width:900px){
+.shp-home .x-re .x-in{grid-template-columns:1fr}
+.shp-home .x-re-nums b{font-size:28px}
+.shp-home .x-re-ideas b{min-width:0;flex-basis:100%}
+.shp-home .x-re-stage{min-height:520px}
+}

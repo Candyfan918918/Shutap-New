@@ -35,6 +35,8 @@ import { PLANS, usd } from '@/lib/pricing'
 import { TEXT_STYLES } from '@/lib/shops/video/styles'
 import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
+// the demo's own frame and motion (.rvd-*), so it can be shown outside the realtors page too
+import './page.css'
 
 /** The demo phone: the size the real screens are laid out at, before scaling. */
 const W = 390

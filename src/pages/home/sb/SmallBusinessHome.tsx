@@ -9,14 +9,21 @@
  * dark until launch. The markup and styles come from the approved design;
  * every link is a plain href, and every tap is tracked here (admin events and
  * PostHog) with what was tapped and where it goes. */
-import { useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from '@tanstack/react-router'
 import { trackEvent } from '@/lib/tracking'
 import { Footer } from '@/components/feed/Footer'
 import { SB_HOME_HTML } from './sbHomeMarkup'
+import { HOME_REALTORS_HTML } from './homeRealtors'
 import { forwardToBits } from '../ProductHome'
 import '@/components/feed/feed.css'
 import './sbHome.css'
+
+/** The homepage markup with the Realtors section in its place. */
+const HOME_HTML = SB_HOME_HTML.replace('<!--REALTORS-->', HOME_REALTORS_HTML)
+/** The Realtors demo (the product's own screens) is loaded after the page, so the homepage itself stays light. */
+const RvDemo = lazy(() => import('@/pages/realtors/video/Demo').then((m) => ({ default: m.RvDemo })))
 
 /** What a tap was, from the nearest section and the link's own words. */
 function describe(a: HTMLAnchorElement): Record<string, unknown> {
@@ -28,6 +35,8 @@ function describe(a: HTMLAnchorElement): Record<string, unknown> {
 export function SmallBusinessHome() {
   const ref = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
+  // where the Realtors demo goes: a box in the section's markup
+  const [demoBox, setDemoBox] = useState<HTMLElement | null>(null)
 
   useEffect(() => {
     // old links that expected the homepage write box still go to /bits
@@ -48,6 +57,8 @@ export function SmallBusinessHome() {
       }
     }
     root.addEventListener('click', onClick)
+    const box = root.querySelector<HTMLElement>('[data-rv-demo]')
+    if (box) { box.replaceChildren(); setDemoBox(box) }
     // the finished-video demos are muted loops; some browsers need a nudge
     root.querySelectorAll('video').forEach((v) => { v.muted = true; void v.play?.().catch(() => {}) })
     return () => root.removeEventListener('click', onClick)
@@ -55,7 +66,8 @@ export function SmallBusinessHome() {
 
   return (
     <div>
-      <div ref={ref} className="shp-home" dangerouslySetInnerHTML={{ __html: SB_HOME_HTML }} />
+      <div ref={ref} className="shp-home" dangerouslySetInnerHTML={{ __html: HOME_HTML }} />
+      {demoBox && createPortal(<Suspense fallback={null}><RvDemo size={1.15} /></Suspense>, demoBox)}
       <div className="fd" style={{ minHeight: 0 }}>
         <Footer />
       </div>
