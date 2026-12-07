@@ -6,7 +6,7 @@
 import { useEffect, useRef } from 'react'
 import QRCode from 'qrcode'
 import { trackEvent } from '@/lib/tracking'
-import { RV_DEFINITION, RV_DEMO_NOTE, RV_FREE_LINE, RV_H1, RV_PAGE_PATH } from '@/lib/realtors/video/page-copy'
+import { RV_POINTS, RV_DEFINITION, RV_DEMO_NOTE, RV_FREE_LINE, RV_H1, RV_PAGE_PATH } from '@/lib/realtors/video/page-copy'
 import { RvDemo } from './Demo'
 import { RealtorsInfo } from './Info'
 import './page.css'
@@ -31,6 +31,7 @@ export function RealtorsDesk({ admin, onContinue, early = false }: { admin: bool
             <p className="rvk-eye">SHUTAP FOR REALTORS</p>
             <Title className="rvk-h1">{RV_H1.lead} <b>{RV_H1.rest}</b></Title>
             <p className="rvk-lead">{RV_DEFINITION}</p>
+            <ul className="rvp-points">{RV_POINTS.map((x) => <li key={x}><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></i>{x}</li>)}</ul>
             <div className="rvk-go">
               <PhoneCode size={124} />
               <div>
@@ -43,7 +44,7 @@ export function RealtorsDesk({ admin, onContinue, early = false }: { admin: bool
           </div>
           <div className="rvk-demo"><RvDemo size={1.05} /><p className="rvp-small">{RV_DEMO_NOTE}</p></div>
         </div>
-        <nav className="rvk-wrap rvk-jump" aria-label="On this page"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a href="#about">About</a></nav>
+        <nav className="rvk-wrap rvk-jump" aria-label="On this page"><a href="#why">Why it’s hard</a><a href="#how">How it works</a><a href="#authentic">Authentic</a><a href="#funny">Funny</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a href="#about">About</a></nav>
       </section>
       <div className="rvk-wrap"><RealtorsInfo wide /></div>
     </div>

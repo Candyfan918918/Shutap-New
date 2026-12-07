@@ -153,3 +153,69 @@
 .rvk-jump { display: flex; gap: 28px; padding-top: 40px; padding-bottom: 18px; }
 .rvk-jump a { font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none; }
 .rvk-jump a:hover { color: var(--ink); }
+
+/* Dec 6 2026: the page leads with agents' problems, then what sets Shutap apart (authentic, funny).
+   Drawn, with few words: icon tiles, a comparison, two bar charts (NAR's numbers). */
+.rvp-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rvp-points li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--ink, #1d1a22); }
+.rvp-points li i { flex-shrink: 0; width: 22px; height: 22px; border-radius: 999px; background: #c2185b; color: #fff; display: grid; place-items: center; margin-top: 1px; }
+.rvk-hero .rvp-points { margin-top: 18px; }
+.rvk-hero .rvp-points li { font-size: 17px; }
+.rvp-pains { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rvp-pains > div { background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 2px 10px rgba(142, 16, 67, .08); display: flex; flex-direction: column; gap: 6px; }
+.rvp-pains span { width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--wine); display: grid; place-items: center; }
+.rvp-pains h3 { margin: 4px 0 0; font: 600 15.5px/1.25 'Sora', system-ui, sans-serif; letter-spacing: -.01em; color: var(--ink); }
+.rvp-pains p { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.rvp-vs { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 2px 10px rgba(142, 16, 67, .08); }
+.rvp-vs .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; padding: 10px 14px; border-top: 1px solid var(--line, #f1e4ea); font-size: 14.5px; line-height: 1.35; color: var(--muted); }
+.rvp-vs .row.head { border-top: 0; background: #faf5f7; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.rvp-vs .row em { grid-column: 1 / -1; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 3px; }
+.rvp-vs .us { color: var(--ink); font-weight: 700; display: flex; gap: 6px; align-items: flex-start; }
+.rvp-vs .head .us { color: var(--rose); }
+.rvp-vs .us i { flex-shrink: 0; width: 18px; height: 18px; border-radius: 999px; background: var(--rose); color: #fff; display: grid; place-items: center; margin-top: 1px; }
+.rvp-vs .us i svg { width: 10px; height: 10px; }
+.rvp-law { background: #1d1a22; color: rgba(255, 255, 255, .82); border-radius: 18px; padding: 14px 16px; font-size: 14.5px; line-height: 1.45; }
+.rvp-law b { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #f7b6cf; }
+.rvp-law strong { color: #fff; }
+.rvp-charts { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.rvp-charts .col { display: flex; flex-direction: column; gap: 12px; }
+.rvp-chart { margin: 0; background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 2px 10px rgba(142, 16, 67, .08); display: flex; flex-direction: column; gap: 12px; }
+.rvp-chart figcaption { font: 700 16px/1.3 'Sora', system-ui, sans-serif; letter-spacing: -.01em; color: var(--ink); }
+.rvp-chart ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rvp-chart li { display: grid; grid-template-columns: 104px 1fr 40px; align-items: center; gap: 10px; font-size: 13.5px; color: var(--muted); }
+.rvp-chart li i { height: 14px; border-radius: 999px; background: #f6e9ee; overflow: hidden; }
+.rvp-chart li em { display: block; height: 100%; border-radius: 999px; background: #d9c3cc; }
+.rvp-chart li b { text-align: right; font-size: 14px; font-weight: 700; color: var(--muted); }
+.rvp-chart li.us { color: var(--ink); font-weight: 700; }
+.rvp-chart li.us em { background: var(--rose); }
+.rvp-chart li.us b { color: var(--wine); }
+.rvp-chart small, .rvp-big small { font-size: 11.5px; color: var(--faint); }
+.rvp-big { background: var(--tint); border-radius: 18px; padding: 16px; display: flex; gap: 14px; align-items: center; }
+.rvp-big b { flex-shrink: 0; font: 700 44px/1 'Sora', system-ui, sans-serif; letter-spacing: -.02em; color: var(--wine); }
+.rvp-big p { font-size: 14.5px; line-height: 1.4; font-weight: 600; color: var(--ink); }
+.rvp-big small { display: block; margin-top: 3px; font-weight: 400; }
+.rvp-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.rvp-chips li { display: inline-flex; gap: 6px; align-items: center; background: #fff; border-radius: 999px; padding: 8px 12px; font-size: 13.5px; font-weight: 600; color: var(--ink); box-shadow: 0 2px 8px rgba(142, 16, 67, .08); }
+.rvp-chips li i { color: var(--rose); display: grid; place-items: center; }
+.rvp-src summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.rvp-src summary::-webkit-details-marker { display: none; }
+.rvp-src p { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.rvp-src a { color: var(--wine); }
+.rvp.wide .rvp-pains { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.rvp.wide .rvp-pains > div { padding: 20px; background: #fff7f5; box-shadow: none; }
+.rvp.wide .rvp-pains h3 { font-size: 18px; }
+.rvp.wide .rvp-pains p { font-size: 15px; }
+.rvp.wide .rvp-vs { max-width: 760px; }
+.rvp.wide .rvp-vs .row { grid-template-columns: 160px 1fr 1fr; padding: 14px 22px; font-size: 17px; }
+.rvp.wide .rvp-vs .row.head { padding-left: 194px; grid-template-columns: 1fr 1fr; font-size: 12px; }
+.rvp.wide .rvp-vs .row em { grid-column: auto; margin: 0; align-self: center; }
+.rvp.wide .rvp-law { max-width: 760px; font-size: 16px; padding: 18px 22px; }
+.rvp.wide .rvp-charts { grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.rvp.wide .rvp-chart { padding: 24px; background: #fff7f5; box-shadow: none; }
+.rvp.wide .rvp-chart figcaption { font-size: 19px; }
+.rvp.wide .rvp-chart li { grid-template-columns: 130px 1fr 46px; font-size: 15px; }
+.rvp.wide .rvp-chart li i { height: 18px; }
+.rvp.wide .rvp-big { padding: 24px; }
+.rvp.wide .rvp-big b { font-size: 64px; }
+.rvp.wide .rvp-big p { font-size: 17px; }
+.rvp.wide .rvp-chips li { font-size: 15px; padding: 10px 16px; }
