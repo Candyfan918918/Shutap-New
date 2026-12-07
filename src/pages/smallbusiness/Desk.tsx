@@ -46,7 +46,7 @@ export function DeskGate({ admin, onContinue, name = '', city = '', early = fals
             <div className="sbd-go">
               <PhoneCode size={124} name={name} city={city} />
               <div>
-                <h2>Start on your phone</h2>
+                <h2>Start shooting on your phone</h2>
                 <p>You film with your phone’s camera, so it runs there. Point your camera at the code, or type <b>shutap.com/smallbusiness</b>.</p>
                 <p className="free">First 3 videos free · no card</p>
               </div>
