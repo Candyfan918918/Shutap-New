@@ -10,7 +10,7 @@ import { trackEvent } from '@/lib/tracking'
 import { getFlags } from '@/lib/flags.functions'
 import { breadcrumbScript } from '@/lib/seo/breadcrumbs'
 import { SITE_URL } from '@/lib/site'
-import { RV_DESCRIPTION, RV_PAGE_PATH, RV_TITLE, rvStructuredData } from '@/lib/realtors/video/page-copy'
+import { RV_DESCRIPTION, RV_KEYWORDS, RV_PAGE_PATH, RV_TITLE, rvStructuredData } from '@/lib/realtors/video/page-copy'
 import { RealtorsVideoPage } from '@/pages/realtors/video/Page'
 import '@/components/feed/feed.css'
 import '@/pages/realtors/realtors.css'
@@ -48,7 +48,7 @@ export const Route = createFileRoute('/realtors/')({
   head: ({ loaderData }) => {
     if (loaderData?.video) {
       return {
-        meta: pageMeta(RV_TITLE, RV_DESCRIPTION, RV_PAGE_PATH),
+        meta: [...pageMeta(RV_TITLE, RV_DESCRIPTION, RV_PAGE_PATH), { name: 'keywords', content: RV_KEYWORDS.join(', ') }],
         links: [{ rel: 'canonical', href: `${SITE_URL}${RV_PAGE_PATH}` }],
         scripts: [
           ...rvStructuredData(SITE_URL, RV_PAGE_PATH).map((d) => ({ type: 'application/ld+json', children: JSON.stringify(d) })),

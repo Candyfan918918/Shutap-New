@@ -105,6 +105,7 @@ export function RealtorsInfo({ wide = false, onStart }: { /** a computer: every 
 
       <section className="rvp-about" id="about">
         <h2>{RV_ABOUT.title}</h2>
+        <p>{RV_ABOUT.helps}</p>
         <p>{RV_ABOUT.body}</p>
         {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('about')}>Make my first video</button>}
       </section>

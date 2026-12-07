@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { PLANS, usd } from '../../pricing'
-import { RV_ABOUT, RV_COST_LEAD, RV_DEFINITION, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_DEMO_STEPS, RV_DESCRIPTION, RV_FAQ, RV_FREE_LINE, RV_GETS, RV_GETS_LEAD, RV_H1, RV_HEADS, RV_HOW_LEAD, RV_PAIRS, RV_PAIRS_LEAD, RV_PLANS, RV_REAL, RV_STEPS, RV_TITLE, RV_TRUST, RV_VIDEOS_LINE, rvStructuredData } from './page-copy'
+import { RV_ABOUT, RV_KEYWORDS, RV_COST_LEAD, RV_DEFINITION, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_DEMO_STEPS, RV_DESCRIPTION, RV_FAQ, RV_FREE_LINE, RV_GETS, RV_GETS_LEAD, RV_H1, RV_HEADS, RV_HOW_LEAD, RV_PAIRS, RV_PAIRS_LEAD, RV_PLANS, RV_REAL, RV_STEPS, RV_TITLE, RV_TRUST, RV_VIDEOS_LINE, rvStructuredData } from './page-copy'
 import { SHOOTS } from './shoots'
 
 const all = [
-  RV_TITLE, RV_DESCRIPTION, RV_H1.lead, RV_H1.rest, RV_DEFINITION, RV_FREE_LINE, RV_HOW_LEAD, RV_PAIRS_LEAD, RV_GETS_LEAD, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_COST_LEAD, RV_REAL.title, RV_REAL.body, RV_ABOUT.title, RV_ABOUT.body,
+  RV_TITLE, RV_DESCRIPTION, RV_H1.lead, RV_H1.rest, RV_DEFINITION, RV_FREE_LINE, RV_HOW_LEAD, RV_PAIRS_LEAD, RV_GETS_LEAD, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_COST_LEAD, RV_REAL.title, RV_REAL.body, RV_ABOUT.title, RV_ABOUT.helps, RV_ABOUT.body,
   ...Object.values(RV_HEADS).flatMap((h) => [h.lead, h.rest]), ...RV_STEPS.flatMap((s) => [s.title, s.body, s.short]), ...RV_PAIRS.flatMap((p) => [p.without, p.with]), ...RV_GETS.flatMap((g) => [g.title, g.body]),
   ...RV_TRUST.flatMap((t) => [t.title, t.body]), ...RV_DEMO_STEPS, ...RV_PLANS.flatMap((p) => [p.name, p.price, p.per, p.body]), ...RV_FAQ.flatMap((x) => [x.q, x.a]),
 ].join('\n')
@@ -50,4 +50,18 @@ test('search title and description fit, and the page code carries the questions,
   assert.deepEqual((data[2]!['offers'] as { price: string }[]).map((o) => o.price), ['0', PLANS.basic.amount.toFixed(2)])
   // valid JSON, as it is placed in the page
   assert.doesNotThrow(() => JSON.parse(JSON.stringify(data)))
+})
+
+test('the five searches Candy named are answered in the questions, named in About and carried in the tags, and no views are promised', () => {
+  const searches = ['real estate video ideas', 'open house video ideas', 'real estate TikTok ideas', 'real estate videos get no views', 'video ideas for loan officers']
+  for (const q of searches) assert.ok(RV_FAQ.some((x) => x.q.toLowerCase().includes(q.toLowerCase())), q)
+  for (const k of ['real estate video ideas', 'open house video ideas', 'real estate TikTok ideas', 'real estate videos get no views', 'Loan officer video ideas']) assert.ok(RV_ABOUT.helps.includes(k), k)
+  for (const k of ['real estate video ideas', 'open house video ideas', 'real estate TikTok ideas', 'why my real estate videos get no views', 'loan officer video ideas']) assert.ok(RV_KEYWORDS.includes(k), k)
+  assert.match(RV_DESCRIPTION, /^Real estate video ideas/)
+  assert.match(RV_DESCRIPTION, /open house/)
+  const views = RV_FAQ.find((x) => x.q === 'Why do my real estate videos get no views?')!
+  assert.match(views.a, /does not promise views/)
+  // every open-house video is named in the open-house answer
+  const open = RV_FAQ.find((x) => x.q === 'What are good open house video ideas?')!
+  for (const s of SHOOTS.filter((x) => x.status === 'open')) assert.ok(open.a.includes(s.name), s.name)
 })

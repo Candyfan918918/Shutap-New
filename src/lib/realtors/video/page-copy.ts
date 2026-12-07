@@ -19,7 +19,15 @@ import { SHOOTS, STATUSES } from './shoots'
 /** Where the product lives: /realtors since Dec 6 2026 (it was built at /realtors/video, which now sends people here). */
 export const RV_PAGE_PATH = '/realtors'
 export const RV_TITLE = 'Listing Videos for Real Estate Agents, Filmed on Your Phone | Shutap'
-export const RV_DESCRIPTION = `Make a listing video on your phone: Shutap for Realtors reads your listing, drafts a short script from its facts and guides you shot by shot while you film. First ${SHOP_VIDEO_CAPS.free} videos free.`
+// Dec 6 2026 (Candy: "we help to solve For realtors: real estate video ideas,
+// open house video ideas, why my real estate videos get no views, real estate
+// TikTok ideas, loan officer video ideas. add into about and faq and
+// metatags"). The five searches are answered in RV_FAQ, named in RV_ABOUT,
+// and carried in the description and the keywords below. Nothing here
+// promises views: the "no views" answer says so.
+export const RV_DESCRIPTION = `Real estate video ideas for every listing: just listed, open house and price change. Shutap drafts the script from your listing and guides each shot on your phone. First ${SHOP_VIDEO_CAPS.free} videos free.`
+/** The searches this page answers, for the keywords tag. */
+export const RV_KEYWORDS = ['real estate video ideas', 'open house video ideas', 'real estate TikTok ideas', 'why my real estate videos get no views', 'loan officer video ideas', 'listing video script', 'listing videos for real estate agents']
 
 const BASIC = usd(PLANS.basic.amount)
 const FREE = SHOP_VIDEO_CAPS.free
@@ -32,6 +40,9 @@ export const RV_FREE_LINE = `First ${FREE} videos free · No card`
 
 /** The videos by status, as a sentence: "Just listed: Quick reveal, The tour, …". */
 export const RV_VIDEOS_LINE = STATUSES.map((s) => `${s.name}: ${SHOOTS.filter((x) => x.status === s.key).map((x) => x.name).join(', ')}.`).join(' ')
+
+const named = (status: 'listed' | 'open' | 'price') => SHOOTS.filter((x) => x.status === status)
+const OPEN = named('open')
 
 export const RV_HEADS = {
   how: { lead: 'How do I make', rest: 'a listing video on my phone?' },
@@ -97,13 +108,24 @@ export const RV_FAQ: { q: string; a: string }[] = [
   { q: 'Where do the facts in my script come from?', a: 'From your listing, after you confirm them. You can change any fact. Shutap never adds a neighborhood detail you didn’t give.' },
   { q: 'How long are the videos?', a: '15, 30 or 60 seconds, vertical. A quick reveal or an open-house invite is 15 seconds. A full tour or the full rundown is 60.' },
   { q: 'Which videos can I make?', a: RV_VIDEOS_LINE },
+  // the five searches (Candy, Dec 6 2026), each answered with what the product does today
+  { q: 'Where do I get real estate video ideas?', a: `Start with the listing you already have. Shutap turns one listing into ${SHOOTS.length} videos across three selling stages: just listed, open house and a price change. Each has its own script, drafted from that listing’s facts, so you never start from a blank page.` },
+  { q: 'What are good open house video ideas?', a: `${OPEN.length} to film: “${OPEN[0]!.name}”, posted before the day with the day, the time and one reason to come; “${OPEN[1]!.name}”, a joke filmed while the house is open; and “${OPEN[2]!.name}”, a quick clip on the day. Your video says the day and time exactly as you type them.` },
+  { q: 'What real estate TikTok ideas can I film today?', a: 'Take a listing you have and film the 15-second Quick reveal: three shots and a few words. Pick Funny for a joke about house hunting or about yourself. The video is vertical, and you add the music in TikTok.' },
+  { q: 'Why do my real estate videos get no views?', a: 'Nobody can tell you for certain, and Shutap does not promise views. The usual trouble with a listing video is that it looks like every other one: a slow walk through the rooms, no first line, nothing said about this house. Shutap gives each video a first line, a script from this listing’s own facts and its own tone, in 15, 30 or 60 seconds.' },
+  { q: 'Do you have video ideas for loan officers?', a: 'Shutap for Realtors starts from a listing, so it fits a loan officer who films with an agent partner at that agent’s listing. For videos about your own work, Shutap for Small Businesses drafts a funny video from one thing that happened in your day, and guides the filming the same way.' },
   { q: 'Can I use it on my computer?', a: 'You make videos on your phone, where the camera is. On a computer you can read how it works and scan the code to start.' },
   { q: 'What does it cost?', a: `Your first ${FREE} videos are free, with no card. Basic is ${BASIC} a month for ${SHOP_VIDEO_CAPS.basic} new video every day.` },
   { q: 'What happens to my videos?', a: `Your clips stay on your phone. Finished videos are kept for ${KEEP_DAYS} days under My creations and you can delete them sooner. Nobody at Shutap watches them.` },
   { q: 'Does Shutap post for me?', a: 'No. You save the video and post it yourself. Shutap adds no music, so add it in TikTok or Instagram.' },
 ]
 
-export const RV_ABOUT = { title: 'Who’s behind this', body: 'Shutap is built in Menlo Park, California by Candy Fan. Write to hello@shutap.com with a question.' }
+export const RV_ABOUT = {
+  title: 'Who’s behind this',
+  /** what the page is here to solve, in the words agents search with */
+  helps: 'Shutap for Realtors is here for the agent asking for real estate video ideas, open house video ideas or real estate TikTok ideas, and for the one asking why their real estate videos get no views. Loan officer video ideas are covered in the questions above. The answer is the same each time: start from one real listing, and film it yourself with a script and directions for every shot.',
+  body: 'Shutap is built in Menlo Park, California by Candy Fan. Write to hello@shutap.com with a question.',
+}
 
 /** The structured data for the page: the questions, the three steps and the
  *  product with its real prices. Used in the page's head once it is open. */
