@@ -9,14 +9,24 @@
  * dark until launch. The markup and styles come from the approved design;
  * every link is a plain href, and every tap is tracked here (admin events and
  * PostHog) with what was tapped and where it goes. */
-import { useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from '@tanstack/react-router'
 import { trackEvent } from '@/lib/tracking'
 import { Footer } from '@/components/feed/Footer'
 import { SB_HOME_HTML } from './sbHomeMarkup'
+import { HOME_REALTORS_HTML } from './homeRealtors'
 import { forwardToBits } from '../ProductHome'
 import '@/components/feed/feed.css'
 import './sbHome.css'
+
+/** The homepage markup with the Realtors section in its place. */
+const HOME_HTML = SB_HOME_HTML.replace('<!--REALTORS-->', HOME_REALTORS_HTML)
+/** The Realtors demo (the product's own screens) is loaded after the page, so the homepage itself stays light. */
+const DemoScreen = lazy(() => import('@/pages/realtors/video/Demo').then((m) => ({ default: m.DemoScreen })))
+/** One list per phone, made once, so a phone is not started again on every draw. */
+const ONE: Record<number, readonly number[]> = {}
+const only = (i: number) => (ONE[i] ??= [i])
 
 /** What a tap was, from the nearest section and the link's own words. */
 function describe(a: HTMLAnchorElement): Record<string, unknown> {
@@ -28,6 +38,8 @@ function describe(a: HTMLAnchorElement): Record<string, unknown> {
 export function SmallBusinessHome() {
   const ref = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
+  // where the Realtors demo's phones go: the boxes in the section's markup, each naming its screen
+  const [phones, setPhones] = useState<{ box: HTMLElement; at: number }[]>([])
 
   useEffect(() => {
     // old links that expected the homepage write box still go to /bits
@@ -48,6 +60,7 @@ export function SmallBusinessHome() {
       }
     }
     root.addEventListener('click', onClick)
+    setPhones([...root.querySelectorAll<HTMLElement>('[data-rv-screen]')].map((box) => ({ box, at: Number(box.dataset.rvScreen) })).filter((x) => Number.isInteger(x.at)))
     // the finished-video demos are muted loops; some browsers need a nudge
     root.querySelectorAll('video').forEach((v) => { v.muted = true; void v.play?.().catch(() => {}) })
     return () => root.removeEventListener('click', onClick)
@@ -55,7 +68,8 @@ export function SmallBusinessHome() {
 
   return (
     <div>
-      <div ref={ref} className="shp-home" dangerouslySetInnerHTML={{ __html: SB_HOME_HTML }} />
+      <div ref={ref} className="shp-home" dangerouslySetInnerHTML={{ __html: HOME_HTML }} />
+      {phones.map((x) => createPortal(<Suspense fallback={null}><DemoScreen at={only(x.at)} scale={0.7} /></Suspense>, x.box, String(x.at)))}
       <div className="fd" style={{ minHeight: 0 }}>
         <Footer />
       </div>
