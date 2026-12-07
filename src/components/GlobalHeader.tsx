@@ -18,13 +18,13 @@ import { useSmallBusinessOpen } from '@/hooks/use-smallbusiness-open'
 /** The products menu (Nov 6 2026, behind the newnav flag). */
 /** Nov 21 2026: Shutap for small business leads the menu once it is open
  *  (flag on, or an admin while it is dark). */
-export const SMALL_BUSINESS_PRODUCT = { to: '/smallbusiness', name: 'Shutap for small business', sub: 'one thing that happened today → a funny video about your business, filmed on your phone' }
+export const SMALL_BUSINESS_PRODUCT = { to: '/smallbusiness', name: 'Small Businesses', sub: 'one thing that happened today → a funny video about your business, filmed on your phone' }
 /** Dec 6 2026 (Candy): the menu is Small business, Realtors, Toasts.
  *  Bits and Enterprise are hidden from it for now (their pages still work),
  *  and Products is not listed until it opens. */
 export const PRODUCTS: Array<{ to: string; name: string; sub: string; soon?: boolean }> = [
-  { to: '/realtors', name: 'Shutap for Realtors', sub: 'paste a listing → a script from its facts, filmed on your phone' },
-  { to: '/toasts', name: 'Shutap Toasts', sub: 'best man, maid of honor, Thanksgiving, Christmas · your stories → the toast, cue cards, prompter' },
+  { to: '/realtors', name: 'Realtors', sub: 'paste a listing → a script from its facts, filmed on your phone' },
+  { to: '/toasts', name: 'Toasts', sub: 'best man, maid of honor, Thanksgiving, Christmas · your stories → the toast, cue cards, prompter' },
 ]
 
 type Variant = 'light' | 'dark'
