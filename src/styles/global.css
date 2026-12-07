@@ -142,7 +142,7 @@ html.dots-live body {
   border: 1.5px solid rgba(11, 8, 15, 0.1);
   background: #fff;
   cursor: pointer;
-  font-family: 'Newsreader', serif;
+  font-family: 'Newsreader',Georgia,'Times New Roman',serif;
   font-style: italic;
   font-size: 14px;
   color: #383136;
