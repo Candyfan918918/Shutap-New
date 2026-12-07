@@ -13,11 +13,11 @@ const PATH = '/pricing'
 const BASIC = PLANS.basic.amount
 
 const TITLE = `Pricing — Shutap plans from ${usd(BASIC)}/mo`
-const DESCRIPTION = `Free: your first ${SHOP_VIDEO_CAPS.free} small-business videos, 3 bits, your first realtor kit and your first toast. Basic ${usd(BASIC)}/month: ${SHOP_VIDEO_CAPS.basic} new small-business video every day, 3 bits a day with rewrites, 20 kits and 1 toast a month, no watermark. One kit or toast: ${usd(KIT_ONCE.amount)}. Downloads and copies always unlimited.`
+const DESCRIPTION = `Free: your first ${SHOP_VIDEO_CAPS.free} videos (small business or realtor), 3 bits, your first realtor kit and your first toast. Basic ${usd(BASIC)}/month: ${SHOP_VIDEO_CAPS.basic} new video every day (small business or realtor), 3 bits a day with rewrites, 20 kits and 1 toast a month, no watermark. One kit or toast: ${usd(KIT_ONCE.amount)}. Downloads and copies always unlimited.`
 
 const QA = [
-  { q: 'Is Shutap free?', a: `Yes. A free account gets your first ${SHOP_VIDEO_CAPS.free} small-business videos, 3 bits, your first realtor kit and your first toast. Bits, kits and toasts are marked "— shutap.com" on Free; small-business videos carry no Shutap mark.` },
-  { q: 'What does Basic include for a small business?', a: `${SHOP_VIDEO_CAPS.basic} new video every day for one business, for ${usd(BASIC)} a month. An unused day does not carry over. Each video is kept ${KEEP_DAYS} days to download again.` },
+  { q: 'Is Shutap free?', a: `Yes. A free account gets your first ${SHOP_VIDEO_CAPS.free} videos (small business or realtor), 3 bits, your first realtor kit and your first toast. Bits, kits and toasts are marked "— shutap.com" on Free; videos carry no Shutap mark.` },
+  { q: 'What does Basic include for videos?', a: `${SHOP_VIDEO_CAPS.basic} new video every day, for ${usd(BASIC)} a month: a small-business video (one business) or a realtor listing video, whichever you make first that day. An unused day does not carry over. Each video is kept ${KEEP_DAYS} days to download again.` },
   { q: 'What do I pay for?', a: 'Only for making something new. Downloads, copies, the prompter and "funnier" are always unlimited, and everything you made stays in My creations.' },
   { q: 'Can I buy just one?', a: `Yes: ${usd(KIT_ONCE.amount)} for one realtor kit or one toast, no subscription.` },
   { q: 'Can I cancel anytime?', a: 'Yes. You keep your plan until the end of the period you paid for. Payments are handled by Stripe.' },
