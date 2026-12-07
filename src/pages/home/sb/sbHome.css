@@ -743,3 +743,53 @@
 .shp-home .x-re-ideas b{min-width:0;flex-basis:100%}
 .shp-home .x-re-how{margin-top:32px}
 }
+
+/* Small business, one section (Dec 6 2026, Candy: "the same section as the creative team you don't have and the
+   demo screens smaller similar to /realtors"): the headline and the filming phone on top, then the six screens
+   small, in one row, as the Realtors section has. */
+.shp-home .x-top + .x-sbone{margin-top:48px}
+.shp-home .x-sbone .x-in{display:block;padding:56px}
+.shp-home .x-sb-top{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:center}
+.shp-home .x-sb-top > div:not(.x-fly),.shp-home .x-sb-top > figure{position:relative;z-index:1}
+.shp-home .x-sb-top > .x-fly{position:absolute;z-index:0}
+.shp-home .x-sbone .x-h1{font-size:56px;line-height:1.02;margin-top:16px}
+.shp-home .x-sbone .x-lede{font-size:18px;margin-top:18px}
+.shp-home .x-sb-cta{display:flex;align-items:center;gap:18px;margin-top:26px}
+.shp-home .x-dev.x-mid{width:250px;padding:8px;border-radius:40px;margin:0 auto}
+.shp-home .x-dev.x-mid .x-lp{width:234px;height:506px;border-radius:32px}
+.shp-home .x-dev.x-mid .x-lp-in{transform:scale(.6)}
+.shp-home .x-dev.x-mid .x-lp video{border-radius:32px}
+.shp-home .x-sb-how{margin:44px 0 0;font:700 12px 'Sora',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a63a61}
+.shp-home .x-sbone .x-sbrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) !important;gap:18px;row-gap:0 !important;justify-content:stretch;margin:16px 0 0;padding:0}
+.shp-home .x-sbone .x-sbcol{gap:0;text-align:center}
+.shp-home .x-sbone .x-sbrow .x-dev{width:165px;padding:6px;border-radius:26px;box-shadow:0 24px 40px -26px rgba(142,28,76,.5)}
+.shp-home .x-sbone .x-sbrow .x-lp{width:153px;height:331px;border-radius:20px}
+.shp-home .x-sbone .x-sbrow .x-lp-in{transform:scale(.3923)}
+.shp-home .x-sbone .x-sbrow .x-dev video{border-radius:20px}
+.shp-home .x-sbone .x-sbcol .x-n{display:block;margin-top:14px;min-height:44px;font:700 14.5px/22px 'Sora',sans-serif}
+.shp-home .x-sbone .x-sbcol .x-n b{display:inline-grid;vertical-align:top;margin-right:7px;width:22px;height:22px;font-size:12px;line-height:1}
+.shp-home .x-sbone .x-sbcol .x-dev{animation:none}
+.shp-home .x-sbone .x-sbcol .x-sub{margin:6px 0 0;max-width:none;font:500 13px/1.4 'Sora',sans-serif}
+.shp-home .x-sb-note{margin:20px auto 0;max-width:760px;text-align:center;font:500 12px/1.5 'Sora',sans-serif;color:#7a5a67}
+.shp-home .x-sb-end{margin-top:22px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.shp-home .x-sb-end .x-gets{justify-content:center;margin-top:0}
+.shp-home .x-sb-end .x-price{margin:18px 0 16px}
+@media (min-width:1101px) and (max-width:1279px){
+.shp-home .x-sbone .x-in{padding:56px 32px}
+.shp-home .x-sbone .x-sbrow .x-dev{width:144px;border-radius:24px}
+.shp-home .x-sbone .x-sbrow .x-lp{width:132px;height:286px;border-radius:18px}
+.shp-home .x-sbone .x-sbrow .x-lp-in{transform:scale(.3385)}
+}
+@media (max-width:1100px){
+.shp-home .x-sbone .x-sbrow{grid-template-columns:none !important;grid-auto-flow:column;grid-auto-columns:190px;justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.shp-home .x-sbone .x-sbcol{scroll-snap-align:start}
+.shp-home .x-top + .x-sbone{margin-top:22px}
+.shp-home .x-sbone .x-in{padding:30px 20px}
+.shp-home .x-sb-top{grid-template-columns:1fr;gap:26px}
+.shp-home .x-sbone .x-h1{font-size:38px}
+.shp-home .x-sbone .x-lede{font-size:16.5px}
+.shp-home .x-sb-cta{flex-direction:column;align-items:stretch;gap:10px}
+.shp-home .x-sb-cta .x-micro{text-align:center}
+.shp-home .x-sb-how{margin-top:32px}
+.shp-home .x-sbone .x-sbrow{margin:16px -20px 0;padding:0 20px 10px;gap:14px;scroll-padding:0 20px}
+}
