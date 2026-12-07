@@ -94,7 +94,7 @@
 .pr-seg .cue { font: 600 14px var(--sora, system-ui); letter-spacing: .1em; text-transform: uppercase; color: #c1216b; margin-bottom: 8px; }
 .pr-seg .cue small { color: #8f7f86; text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 8px; }
 .pr-seg .act { font: 400 15px/1.4 var(--sora, system-ui); color: #8f7f86; margin: 0 0 8px; }
-.pr-seg .line { font: 500 clamp(26px, 6vw, 44px)/1.25 Georgia, 'Newsreader', serif; margin: 0; }
+.pr-seg .line { font: 500 clamp(26px, 6vw, 44px)/1.25 Georgia, 'Newsreader',Georgia,'Times New Roman',serif; margin: 0; }
 .pr-bar { flex: none; display: block; padding: 10px 14px 16px; }
 .pr-bar .row { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
 .pr-bar button { background: #1f161a; color: #fff; border: 1px solid #4a3a41; border-radius: 999px; min-width: 44px; height: 40px; padding: 0 14px; font: 700 14px var(--sora, system-ui); cursor: pointer; }
@@ -141,7 +141,7 @@
 .rl-demo-pr-seg .cue small { color: #8f7f86; text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 8px; }
 .rl-demo-pr-seg .act { font: 400 13.5px/1.4 var(--sora, system-ui); color: #8f7f86; margin: 0 0 6px; }
 .rl-demo-pr-seg .say { font: italic 600 13.5px/1.4 var(--sora, system-ui); color: #ff7fb0; margin: 0 0 6px; }
-.rl-demo-pr-seg .line { font: 500 clamp(22px, 4vw, 34px)/1.25 Georgia, 'Newsreader', serif; margin: 0; }
+.rl-demo-pr-seg .line { font: 500 clamp(22px, 4vw, 34px)/1.25 Georgia, 'Newsreader',Georgia,'Times New Roman',serif; margin: 0; }
 .rl-demo-pr-foot { padding: 10px 16px 14px; font-size: 12px; color: #8f7f86; text-align: center; }
 @media (max-width: 520px) { .rl-demo-pr { height: 460px; } }
 

@@ -127,7 +127,7 @@ html.home-scroll-snap {
 }
 
 /* v3 hero: "just opened" pulse + reduced-motion ticker pause */
-[data-fresh]{display:inline-flex;align-items:center;padding:2px 7px;margin-left:6px;border-radius:999px;font-family:'Sora',sans-serif;font-weight:700;font-size:var(--fs-label);letter-spacing:.18em;text-transform:uppercase;color:#1f7a5c;background:rgba(93,202,165,.15);border:1px solid rgba(93,202,165,.45);animation:justOpened 1.6s ease-in-out infinite}
+[data-fresh]{display:inline-flex;align-items:center;padding:2px 7px;margin-left:6px;border-radius:999px;font-family:'Sora','Segoe UI','Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:var(--fs-label);letter-spacing:.18em;text-transform:uppercase;color:#1f7a5c;background:rgba(93,202,165,.15);border:1px solid rgba(93,202,165,.45);animation:justOpened 1.6s ease-in-out infinite}
 @keyframes justOpened{0%,100%{opacity:.7;box-shadow:0 0 0 0 rgba(93,202,165,.35)}50%{opacity:1;box-shadow:0 0 0 5px rgba(93,202,165,0)}}
 .home-hero-ticker:hover{animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){
@@ -137,15 +137,15 @@ html.home-scroll-snap {
 
 
 /* Shared homepage typography; the shared chrome is scoped by its home marker. */
-.home-immersive, .homepage-header { font-family:'Sora',sans-serif; font-size:var(--fs-body);font-weight:500;line-height:1.5;letter-spacing:0; }
-.home-immersive .fd { --news:'Newsreader',serif;--sora:'Sora',sans-serif;font-size:var(--fs-body);font-weight:500;line-height:1.5; }
+.home-immersive, .homepage-header { font-family:'Sora','Segoe UI','Helvetica Neue',Arial,sans-serif; font-size:var(--fs-body);font-weight:500;line-height:1.5;letter-spacing:0; }
+.home-immersive .fd { --news:'Newsreader',Georgia,'Times New Roman',serif;--sora:'Sora','Segoe UI','Helvetica Neue',Arial,sans-serif;font-size:var(--fs-body);font-weight:500;line-height:1.5; }
 .home-immersive h2.fd-h1 {font-size:var(--fs-h2);line-height:1.1;letter-spacing:0;font-weight:800;}
-.home-immersive .fd-joke,.home-reading,.home-faq-answer {font-family:'Newsreader',serif;font-size:var(--fs-read);font-weight:400;line-height:1.6;}
+.home-immersive .fd-joke,.home-reading,.home-faq-answer {font-family:'Newsreader',Georgia,'Times New Roman',serif;font-size:var(--fs-read);font-weight:400;line-height:1.6;}
 .home-immersive .fd-faint,.home-immersive .fd-muted,.home-immersive footer,.home-immersive .fd-link {font-size:var(--fs-small);line-height:1.5;}
-.homepage-header a,.homepage-header button,.homepage-header [role=button],.homepage-header [data-gh-nav] a {font-family:'Sora',sans-serif!important;font-size:var(--fs-body)!important;font-weight:500;line-height:1.5;letter-spacing:0;}
+.homepage-header a,.homepage-header button,.homepage-header [role=button],.homepage-header [data-gh-nav] a {font-family:'Sora','Segoe UI','Helvetica Neue',Arial,sans-serif!important;font-size:var(--fs-body)!important;font-weight:500;line-height:1.5;letter-spacing:0;}
 .homepage-header [data-gh-pill] {font-size:var(--fs-small)!important;font-weight:500!important;height:var(--home-control-height);}
 .homepage-header [data-gh-nav] a[aria-current=page] {font-weight:700;}
-.home-immersive .home-label {font-family:'Sora',sans-serif;font-size:var(--fs-label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.5;}
+.home-immersive .home-label {font-family:'Sora','Segoe UI','Helvetica Neue',Arial,sans-serif;font-size:var(--fs-label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.5;}
 .home-immersive b,.home-immersive strong {font-weight:700;}
 
 @media(max-width:600px){.homepage-header>div{padding:10px 8px!important;gap:4px!important;}.homepage-header>div>div{gap:4px!important;}.homepage-header>div>a{gap:4px!important;}.homepage-header>div>a>svg{width:24px;height:24px;}.homepage-header>div>a>span{font-size:var(--fs-body)!important;}.homepage-header [data-gh-nav]{gap:0!important;}.homepage-header [data-gh-nav] a,.homepage-header [data-gh-nav] button{padding:6px 4px!important;font-size:14px!important;}.homepage-header [data-gh-pill]{padding:0 8px!important;}}@media(max-width:340px){.homepage-header [data-gh-nav] a,.homepage-header [data-gh-nav] button{padding:6px 2px!important;font-size:12.5px!important;}}
