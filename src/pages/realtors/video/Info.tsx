@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { trackEvent } from '@/lib/tracking'
 import { RV_ABOUT, RV_COST_LEAD, RV_DEFINITION, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_FAQ, RV_GETS, RV_GETS_LEAD, RV_HEADS, RV_HOW_LEAD, RV_PAIRS, RV_PAIRS_LEAD, RV_PLANS, RV_REAL, RV_STEPS, RV_TRUST } from '@/lib/realtors/video/page-copy'
-import { DemoScreen, RvDemo } from './Demo'
+import { DEMO_AT, DemoScreen, RvDemo } from './Demo'
 import './page.css'
 
 const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEvent(name, { product: 'realtors', surface: 'video', ...props }) }
@@ -16,7 +16,7 @@ const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEv
 const Tick = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 const H2 = ({ h, id }: { h: { lead: string; rest: string }; id?: string }) => <h2 className="rvp-h2" id={id}>{h.lead} <b>{h.rest}</b></h2>
 /** The demo screen that goes with each of the three steps. */
-const STEP_SCREEN = [1, 3, 4]
+const STEP_SCREEN: (readonly number[])[] = [[DEMO_AT.link, DEMO_AT.sheet], [DEMO_AT.pick, DEMO_AT.script], [DEMO_AT.shot, DEMO_AT.prompter]]
 
 /** A long section: open on a computer, folded on a phone (the heading is what is tapped). */
 function Fold({ wide, h, what, children }: { wide: boolean; h: { lead: string; rest: string }; what: string; children: ReactNode }) {

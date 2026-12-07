@@ -13,6 +13,7 @@
 import { SHOP_VIDEO_CAPS } from '../../entitlements'
 import { PLANS, usd } from '../../pricing'
 import { KEEP_DAYS } from '../../shops/shop'
+import { DEMO_PLACE, DEMO_READ } from './demo-listing'
 import { SHOOTS, STATUSES } from './shoots'
 
 /** Where the product lives: /realtors since Dec 6 2026 (it was built at /realtors/video, which now sends people here). */
@@ -45,7 +46,7 @@ export const RV_HOW_LEAD = 'Three steps. You don’t need to write a script, hir
 export const RV_STEPS: { title: string; body: string; short: string }[] = [
   { title: 'Paste your listing link', body: 'Shutap reads the address, price, beds, baths and details. You fix anything that is wrong. No link yet? Paste the listing text.', short: 'Shutap reads the facts. You fix anything that is wrong.' },
   { title: 'Get a script for this house', body: 'Pick the video, the tone and who is on camera. Change any line, or tap Funnier on the one you want changed.', short: 'Pick the video, the tone and who is on camera. Change any line.' },
-  { title: 'Film it shot by shot', body: 'Your line and what to film stay on screen. The clips are joined on your phone into one video you save and post.', short: 'Your line stays on screen. Save one finished video and post it.' },
+  { title: 'Film it shot by shot', body: 'First a shot list and what to get ready. Then, on every shot: your line, how to say it, what to film and tips for that room. The full rundown scrolls like a teleprompter. The clips are joined on your phone into one video you save and post.', short: 'Your line, how to say it and what to film stay on screen. Save one finished video and post it.' },
 ]
 
 export const RV_PAIRS_LEAD = 'Most agents know video sells. The hard part is knowing what to say and what to film.'
@@ -75,10 +76,10 @@ export const RV_TRUST: { title: string; body: string }[] = [
   { title: 'Private.', body: `Your clips stay on your phone. Finished videos are kept ${KEEP_DAYS} days and never train AI.` },
 ]
 
-export const RV_DEMO_LEAD = 'Every screen, from pasting the link to the saved video, with a sample listing.'
+export const RV_DEMO_LEAD = 'The product’s own screens, from pasting the link to the saved video, with a real listing.'
 /** Under every demo: what the clips are. */
-export const RV_DEMO_NOTE = 'A demo with a sample listing. The clips are AI illustrations, not real agents or real homes. Your videos are filmed by you.'
-export const RV_DEMO_STEPS = ['Paste your listing link', 'Check the facts', 'Pick your video', 'Make the script sound like you', 'Film it, your line on screen', 'Save one finished video']
+export const RV_DEMO_NOTE = `A demo with a real listing: ${DEMO_PLACE}, read from Redfin on ${DEMO_READ}. The script was written for this demo. The clips are AI illustrations, not real agents and not this home. Your videos are filmed by you.`
+export const RV_DEMO_STEPS = ['Paste your listing link', 'Check the facts', 'Pick your video', 'Make the script sound like you', 'Film it, with directions on every shot', 'Save one finished video']
 
 export const RV_COST_LEAD = `Your first ${FREE} videos are free. After that, one plan.`
 export const RV_PLANS: { name: string; price: string; per: string; body: string }[] = [
