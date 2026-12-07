@@ -46,7 +46,7 @@ const SECTIONS = [
   },
   {
     heading: "My creations",
-    body: "Every bit, realtor kit and toast you make is saved under your profile in My creations. Once paid for, it's yours to open and download again any time.",
+    body: "Every video, bit and toast you make is saved under your profile in My creations. Once paid for, it's yours to open and download again any time.",
   },
   {
     heading: "What to post today",
@@ -66,7 +66,7 @@ const SECTIONS = [
   },
   {
     heading: "Free to start",
-    body: "A free account (one tap with Google or Apple) gets your first 3 videos (small business or realtor) with no Shutap mark, 3 free bits, your first realtor kit and your first toast, the last three marked \"— shutap.com\". Basic is $19.99 a month: 1 new video every day (small business or realtor), 3 bits a day with rewrites, 20 realtor kits and 1 toast a month, no watermark. Pro is $49.99 a month: unlimited bits, kits and toasts, plus the Mirror. One kit or one toast on its own is $12.99. You pay to make something, never to use it.",
+    body: "A free account (one tap with Google or Apple) gets your first 3 videos with no Shutap mark, 3 free bits and your first toast, the last two marked \"— shutap.com\". Basic is $19.99 a month: 1 new video every day, 3 bits a day with rewrites, 1 toast a month, no watermark. Pro is $49.99 a month: unlimited bits and toasts, plus the Mirror. One toast on its own is $12.99. You pay to make something, never to use it.",
   },
   {
     heading: "Who makes Shutap",

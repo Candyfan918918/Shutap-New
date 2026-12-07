@@ -149,7 +149,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             price: "0",
             priceCurrency: "USD",
             description:
-              "Free to start: your first 3 videos (small business or realtor) are free. Basic is $19.99/month.",
+              "Free to start: your first 3 videos are free. Basic is $19.99/month.",
           },
         }),
       },
