@@ -13,6 +13,7 @@
 import { SHOP_VIDEO_CAPS } from '../../entitlements'
 import { PLANS, usd } from '../../pricing'
 import { KEEP_DAYS } from '../../shops/shop'
+import { SB_REAL, SB_REAL_SOURCES, SB_REAL_STATS, SB_SOURCES, SB_VIEWS } from '../../shops/page-copy'
 import { DEMO_PLACE, DEMO_READ } from './demo-listing'
 import { SHOOTS, STATUSES } from './shoots'
 
@@ -46,7 +47,9 @@ const OPEN = named('open')
 
 export const RV_HEADS = {
   how: { lead: 'How do I make', rest: 'a listing video on my phone?' },
-  pairs: { lead: 'What changes when', rest: 'the script comes from your listing?' },
+  pains: { lead: 'Why is it so hard', rest: 'to post listing videos?' },
+  real: { lead: 'Stay authentic:', rest: 'buyers see you and the real house' },
+  funny: { lead: 'Be funny:', rest: 'what gets a listing video watched and shared' },
   gets: { lead: 'What do', rest: 'I get?' },
   demo: { lead: 'See', rest: 'how it looks' },
   cost: { lead: 'What does', rest: 'it cost?' },
@@ -60,15 +63,70 @@ export const RV_STEPS: { title: string; body: string; short: string }[] = [
   { title: 'Film it shot by shot', body: 'First a shot list and what to get ready. Then, on every shot: your line, how to say it, what to film and tips for that room. The full rundown scrolls like a teleprompter. The clips are joined on your phone into one video you save and post.', short: 'Your line, how to say it and what to film stay on screen. Save one finished video and post it.' },
 ]
 
-export const RV_PAIRS_LEAD = 'Most agents know video sells. The hard part is knowing what to say and what to film.'
-export const RV_PAIRS: { without: string; with: string }[] = [
-  { without: 'You stand in the living room and do not know what to say.', with: 'A script drafted from this listing’s own facts.' },
-  { without: 'One plain “just listed” tour, whatever stage the listing is at.', with: 'Videos for just listed, open house and a price change.' },
-  { without: 'You guess what to film next.', with: 'A shot list, with your next line on screen while you film.' },
-  { without: 'Every video sounds the same.', with: 'Funny, Trustworthy or Luxury, each drafted its own way.' },
-  { without: 'An AI video of a house nobody walked through.', with: 'Your own footage, filmed by you at the house.' },
-  { without: 'Editing clips late at night.', with: 'The clips are joined on your phone, ready to post.' },
+// Dec 6 2026 (Candy: "I want /realtors be like /smallbusinesses to address
+// painpoints of realtors and you can refer to momenzo and haus for pain
+// points and shutap's uniqueness is to stay authentic and be funny for social
+// media"). The page now leads with the problems agents have with video, then
+// the two things that set Shutap apart: the agent films the real house
+// (authentic), and the script can be funny (made for social media).
+//
+// The problems are the ones agents' own video tools name on their pages
+// (momenzo.com and hausvideos.app, read Dec 6 2026): not knowing what to say
+// or film, freezing on camera, editing, the cost and wait of a videographer,
+// content that looks like everyone else's, posting once and stopping. They
+// are written here in our own words; no line, number or claim of theirs is
+// used. Each answer is something the product does today, and none promises
+// views, leads or sales.
+/** What sets Shutap apart, in three lines, beside the introduction. */
+export const RV_POINTS: string[] = ['Stay authentic: you and the real house on camera, never an AI avatar.', 'Be funny: a script in your own tone, made for social media.', 'Never stuck: your line and what to film, on screen for every shot.']
+export const RV_PAINS_LEAD = 'Most agents know video sells. These are the things that stop them, and what Shutap does about each one.'
+export const RV_PAINS: { pain: string; fix: string }[] = [
+  { pain: '“I don’t know what to say on camera.”', fix: 'A script drafted from this listing’s own facts. Your line is on screen while you film, and the full rundown scrolls like a teleprompter.' },
+  { pain: '“I walk in and don’t know what to film.”', fix: 'A shot list room by room, and on every shot what to film, where to stand and how to move the phone.' },
+  { pain: '“I freeze when I hit record.”', fix: 'One short shot at a time, with the line in front of you. Redo any shot. You can also stay behind the camera.' },
+  { pain: '“My videos look like every other listing video.”', fix: 'Funny, Trustworthy or Luxury, each drafted its own way, with a first line about this house and not a template.' },
+  { pain: '“Editing eats my evening.”', fix: 'There is no editing. Your phone joins the clips, puts the words on screen and ends on the address and price.' },
+  { pain: '“A videographer for every listing costs too much and takes days.”', fix: `Your phone, the same day you get the keys. The first ${FREE} videos are free, then ${BASIC} a month.` },
+  { pain: '“I post once when it lists, then nothing.”', fix: 'One listing gives you videos for just listed, the open house and a price change. Your listing board shows which is next.' },
+  { pain: '“I’m afraid of saying something wrong.”', fix: 'Every number comes from the facts you confirmed, and scripts describe the property, never who should buy it.' },
 ]
+
+/** Stay authentic: AI listing-video tools against Shutap, row by row. */
+export const RV_REAL_SHORT = 'AI video tools turn a listing into a video nobody filmed: an avatar, a made-up voice, photos set in motion. Shutap goes the other way. It helps with the script and the shots, and the video is you and the real house, filmed on your phone.'
+export const RV_VERSUS: { what: string; ai: string; us: string }[] = [
+  { what: 'Who is on screen', ai: 'An AI avatar, or nobody', us: 'You, if you choose to be' },
+  { what: 'The voice', ai: 'A voice made by AI', us: 'Your own, recorded as you film' },
+  { what: 'The house', ai: 'Listing photos set in motion by AI', us: 'The real rooms, filmed by you' },
+  { what: 'The facts', ai: 'Whatever the tool reads or fills in', us: 'Only the facts you confirmed' },
+  { what: 'What AI does', ai: 'Makes the whole video', us: 'Drafts the script. You change it and film it' },
+  { what: 'On TikTok', ai: 'Realistic AI-made content must carry a label', us: 'Real footage, so nothing to label' },
+]
+/** Why filming it yourself matters: what a platform, a survey and a state law say (sourced), then what that means for a listing video. */
+export const RV_AUTH: { title: string; says: string; so: string }[] = [
+  { title: 'People can turn AI-made video down', says: SB_REAL[0]!.says, so: 'What you film is real footage of a real house. There is nothing AI-made in the picture or the sound to label.' },
+  { title: 'People say real people are what they trust', says: SB_REAL[1]!.says, so: 'A buyer or a seller is choosing a person. Seeing you walk the house is the point.' },
+  { title: 'California now makes agents disclose altered listing images', says: 'Since January 1, 2026, California’s AB 723 requires agents and brokers to say so when a listing image has been digitally altered, with AI or any other editing, and to give access to the original.', so: 'Shutap never changes how the home looks. It adds your words on screen and an end card, nothing else.' },
+]
+export const RV_AUTH_STATS = SB_REAL_STATS
+export const RV_AUTH_NOTE = 'No platform publishes how filmed video does against AI-made video, so we will not give you a number for it. The law is described in general terms and is not legal advice: ask your broker how your state’s advertising rules apply to your videos.'
+export const RV_AUTH_SOURCES: { name: string; href: string; date: string }[] = [
+  ...SB_REAL_SOURCES,
+  { name: 'California Assembly Bill 723 (2025), “Real estate: digitally altered images: disclosure”', href: 'https://legiscan.com/CA/text/AB723/', date: 'in effect Jan 1, 2026; read Dec 6, 2026' },
+]
+
+/** Be funny: what TikTok and Instagram say they look at (their own pages,
+ *  sourced on the small business page too), and what that means for one
+ *  listing video. Nothing here promises views. */
+export const RV_FUNNY_LEAD = 'No tool can promise views, and Shutap does not. What TikTok and Instagram say they look at is public, though: whether people watch to the end and pass it on. A short video with a joke on the last line is built for both.'
+export const RV_FUNNY_RULES = 'Funny, on your terms: jokes about the market, house hunting and yourself, gentle on the house and never about a person. When a listing calls for it, pick Trustworthy or Luxury instead.'
+const SO = [
+  'Keep it short and save the turn for the last line. A Quick reveal is 15 seconds and three shots.',
+  'Give people a reason to send it to a friend. A joke about house hunting, or about yourself, is one.',
+  'A new agent account can be seen. Each video stands on its own, so film the next one for the same listing.',
+  'Shutap records your voice with the clips, films with your phone’s camera, and puts no Shutap mark on the video.',
+]
+export const RV_FUNNY: { title: string; says: string; so: string }[] = SB_VIEWS.map((v, i) => ({ title: v.title, says: v.says, so: SO[i] ?? v.so }))
+export const RV_FUNNY_SOURCES = SB_SOURCES
 
 export const RV_GETS_LEAD = 'One finished vertical video each time, 15, 30 or 60 seconds long, ready for TikTok, Instagram and other apps.'
 export const RV_GETS: { title: string; body: string }[] = [
@@ -114,6 +172,9 @@ export const RV_FAQ: { q: string; a: string }[] = [
   { q: 'What real estate TikTok ideas can I film today?', a: 'Take a listing you have and film the 15-second Quick reveal: three shots and a few words. Pick Funny for a joke about house hunting or about yourself. The video is vertical, and you add the music in TikTok.' },
   { q: 'Why do my real estate videos get no views?', a: 'Nobody can tell you for certain, and Shutap does not promise views. The usual trouble with a listing video is that it looks like every other one: a slow walk through the rooms, no first line, nothing said about this house. Shutap gives each video a first line, a script from this listing’s own facts and its own tone, in 15, 30 or 60 seconds.' },
   { q: 'Do you have video ideas for loan officers?', a: 'Shutap for Realtors starts from a listing, so it fits a loan officer who films with an agent partner at that agent’s listing. For videos about your own work, Shutap for Small Businesses drafts a funny video from one thing that happened in your day, and guides the filming the same way.' },
+  { q: 'How is Shutap different from AI listing video tools?', a: 'AI video tools make the picture and the voice for you, from the listing’s photos. Shutap makes neither. It drafts the script, shows you what to say and film on every shot, and joins your clips with the words on screen. What people see is really you and really the house.' },
+  { q: 'How do I stay authentic if AI helps?', a: 'The facts come from your own listing, you can change every line, and you film the real house yourself, in your own voice. Nothing in the picture or the sound is made by AI.' },
+  { q: 'Do I need to be funny?', a: 'No. Pick Funny and Shutap drafts the jokes, about house hunting or about you; tap Funnier on any line for other ways to say it, or edit it. Trustworthy and Luxury have no jokes at all.' },
   { q: 'Can I use it on my computer?', a: 'You make videos on your phone, where the camera is. On a computer you can read how it works and scan the code to start.' },
   { q: 'What does it cost?', a: `Your first ${FREE} videos are free, with no card. Basic is ${BASIC} a month for ${SHOP_VIDEO_CAPS.basic} new video every day.` },
   { q: 'What happens to my videos?', a: `Your clips stay on your phone. Finished videos are kept for ${KEEP_DAYS} days under My creations and you can delete them sooner. Nobody at Shutap watches them.` },

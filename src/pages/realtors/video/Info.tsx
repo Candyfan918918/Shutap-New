@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { trackEvent } from '@/lib/tracking'
-import { RV_ABOUT, RV_COST_LEAD, RV_DEFINITION, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_FAQ, RV_GETS, RV_GETS_LEAD, RV_HEADS, RV_HOW_LEAD, RV_PAIRS, RV_PAIRS_LEAD, RV_PLANS, RV_REAL, RV_STEPS, RV_TRUST } from '@/lib/realtors/video/page-copy'
+import { RV_ABOUT, RV_AUTH, RV_AUTH_NOTE, RV_AUTH_SOURCES, RV_AUTH_STATS, RV_COST_LEAD, RV_DEFINITION, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_FAQ, RV_FUNNY, RV_FUNNY_LEAD, RV_FUNNY_RULES, RV_FUNNY_SOURCES, RV_GETS, RV_GETS_LEAD, RV_HEADS, RV_HOW_LEAD, RV_PAINS, RV_PAINS_LEAD, RV_PLANS, RV_POINTS, RV_REAL, RV_REAL_SHORT, RV_STEPS, RV_TRUST, RV_VERSUS } from '@/lib/realtors/video/page-copy'
 import { DEMO_AT, DemoScreen, RvDemo } from './Demo'
 import './page.css'
 
@@ -34,6 +34,22 @@ export function RealtorsInfo({ wide = false, onStart }: { /** a computer: every 
   return (
     <div className={wide ? 'rvp wide' : 'rvp'}>
       {!wide && <p className="rvp-def">{RV_DEFINITION}</p>}
+      {!wide && <ul className="rvp-points">{RV_POINTS.map((x) => <li key={x}><i><Tick /></i>{x}</li>)}</ul>}
+
+      {/* the problems first (Candy, Dec 6 2026: address the pain points, like /smallbusiness) */}
+      <section className="rvp-sec" id="why">
+        <H2 h={RV_HEADS.pains} />
+        <p className="rvp-lead">{RV_PAINS_LEAD}</p>
+        <div className="rvp-pairs">
+          {RV_PAINS.map((p) => (
+            <div key={p.pain} className="rvp-pair">
+              <p className="pain">{p.pain}</p>
+              <p className="us"><span>WITH SHUTAP</span>{p.fix}</p>
+            </div>
+          ))}
+        </div>
+        {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('why')}>Make my first video</button>}
+      </section>
 
       <section className="rvp-sec" id="how">
         <H2 h={RV_HEADS.how} />
@@ -49,26 +65,47 @@ export function RealtorsInfo({ wide = false, onStart }: { /** a computer: every 
         {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('how')}>Make my first video</button>}
       </section>
 
-      <Fold wide={wide} h={RV_HEADS.pairs} what="pairs">
-        <p className="rvp-lead">{RV_PAIRS_LEAD}</p>
-        <div className="rvp-pairs">
-          {RV_PAIRS.map((p) => (
-            <div key={p.without} className="rvp-pair">
-              <p><span>WITHOUT SHUTAP</span>{p.without}</p>
-              <p className="us"><span>WITH SHUTAP</span>{p.with}</p>
-            </div>
-          ))}
-        </div>
-      </Fold>
-
       <Fold wide={wide} h={RV_HEADS.gets} what="gets">
         <p className="rvp-lead">{RV_GETS_LEAD}</p>
         <div className="rvp-gets">{RV_GETS.map((g) => <article key={g.title}><h3>{g.title}</h3><p>{g.body}</p></article>)}</div>
       </Fold>
 
+      {/* what sets Shutap apart, one: the agent films the real house */}
+      <section className="rvp-sec" id="authentic">
+        <H2 h={RV_HEADS.real} />
+        <p className="rvp-lead">{RV_REAL_SHORT}</p>
+        <div className="rvp-vs" role="table" aria-label="AI video tools compared with Shutap">
+          <div className="row head" role="row"><span role="columnheader">AI video tools</span><span role="columnheader" className="us">Shutap</span></div>
+          {RV_VERSUS.map((r) => <div className="row" role="row" key={r.what}><em role="rowheader">{r.what}</em><span role="cell">{r.ai}</span><span role="cell" className="us"><i><Tick /></i>{r.us}</span></div>)}
+        </div>
+        <div className="rvp-stats">{RV_AUTH_STATS.map((x) => <div key={x.n}><b>{x.n}</b><p>{x.what}<small>{x.from}</small></p></div>)}</div>
+        <div className="rvp-pts">
+          {RV_AUTH.map((v) => <article key={v.title}><h3>{v.title}</h3><p>{v.says}</p><p className="so">{v.so}</p></article>)}
+        </div>
+        <details className="rvp-src" onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) ev('rv_info_open', { what: 'real_sources' }) }}>
+          <summary>Where these numbers come from<span aria-hidden>+</span></summary>
+          <p>{RV_AUTH_NOTE} Sources: {RV_AUTH_SOURCES.map((x, i) => <span key={x.href}>{i > 0 && '; '}<a href={x.href} target="_blank" rel="noopener noreferrer">{x.name}</a> ({x.date})</span>)}. The Animoto survey covered just over 450 US consumers and marketers.</p>
+        </details>
+      </section>
+
       <section className="rvp-real">
         <div><h2>{RV_REAL.title}</h2><p>{RV_REAL.body}</p></div>
         <ul>{RV_TRUST.map((t) => <li key={t.title}><i><Tick /></i><p><b>{t.title}</b> {t.body}</p></li>)}</ul>
+      </section>
+
+      {/* what sets Shutap apart, two: funny, for social media */}
+      <section className="rvp-sec" id="funny">
+        <H2 h={RV_HEADS.funny} />
+        <p className="rvp-lead">{RV_FUNNY_LEAD}</p>
+        <div className="rvp-pts four">
+          {RV_FUNNY.map((v, i) => <article key={v.title}><h3><b>{i + 1}</b>{v.title}</h3><p>{v.says}</p><p className="so">{v.so}</p></article>)}
+        </div>
+        <p className="rvp-lead">{RV_FUNNY_RULES}</p>
+        <details className="rvp-src" onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) ev('rv_info_open', { what: 'funny_sources' }) }}>
+          <summary>Sources<span aria-hidden>+</span></summary>
+          <p>{RV_FUNNY_SOURCES.map((x, i) => <span key={x.href}>{i > 0 && '; '}<a href={x.href} target="_blank" rel="noopener noreferrer">{x.name}</a> ({x.date})</span>)}.</p>
+        </details>
+        {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('funny')}>Make my first video</button>}
       </section>
 
       {wide && (

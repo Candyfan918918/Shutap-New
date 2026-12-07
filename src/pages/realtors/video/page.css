@@ -153,3 +153,45 @@
 .rvk-jump { display: flex; gap: 28px; padding-top: 40px; padding-bottom: 18px; }
 .rvk-jump a { font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none; }
 .rvk-jump a:hover { color: var(--ink); }
+
+/* Dec 6 2026: the page leads with agents' problems, then what sets Shutap apart (authentic, funny). */
+.rvp-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rvp-points li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--ink, #1d1a22); }
+.rvp-points li i { flex-shrink: 0; width: 22px; height: 22px; border-radius: 999px; background: #c2185b; color: #fff; display: grid; place-items: center; margin-top: 1px; }
+.rvk-hero .rvp-points { margin-top: 18px; }
+.rvk-hero .rvp-points li { font-size: 17px; }
+.rvp-pair p.pain { font: 600 16px/1.3 'Sora', system-ui, sans-serif; letter-spacing: -.01em; color: var(--ink); }
+.rvp-vs { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 2px 10px rgba(142, 16, 67, .08); }
+.rvp-vs .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; padding: 10px 14px; border-top: 1px solid var(--line, #f1e4ea); font-size: 14px; line-height: 1.35; color: var(--muted); }
+.rvp-vs .row.head { border-top: 0; background: #faf5f7; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.rvp-vs .row em { grid-column: 1 / -1; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 3px; }
+.rvp-vs .us { color: var(--ink); font-weight: 600; display: flex; gap: 6px; align-items: flex-start; }
+.rvp-vs .head .us { color: var(--rose); }
+.rvp-vs .us i { flex-shrink: 0; width: 18px; height: 18px; border-radius: 999px; background: var(--rose); color: #fff; display: grid; place-items: center; margin-top: 1px; }
+.rvp-vs .us i svg { width: 10px; height: 10px; }
+.rvp-stats { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.rvp-stats > div { background: #fff7f5; border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: baseline; }
+.rvp-stats b { flex-shrink: 0; min-width: 78px; font: 700 24px/1 'Sora', system-ui, sans-serif; color: var(--wine); }
+.rvp-stats p { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.rvp-stats small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--faint); }
+.rvp-pts { display: flex; flex-direction: column; gap: 10px; }
+.rvp-pts article { background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(142, 16, 67, .08); display: flex; flex-direction: column; gap: 6px; }
+.rvp-pts h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; display: flex; gap: 8px; align-items: baseline; }
+.rvp-pts h3 b { flex-shrink: 0; width: 22px; height: 22px; border-radius: 999px; background: var(--tint); color: var(--wine); display: inline-grid; place-items: center; font-size: 12px; }
+.rvp-pts p { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.rvp-pts p.so { color: var(--ink); font-weight: 600; }
+.rvp-src summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.rvp-src summary::-webkit-details-marker { display: none; }
+.rvp-src p { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.rvp-src a { color: var(--wine); }
+.rvp.wide .rvp-pairs { grid-template-columns: repeat(4, 1fr); }
+.rvp.wide .rvp-vs { max-width: 860px; }
+.rvp.wide .rvp-vs .row { grid-template-columns: 200px 1fr 1fr; padding: 14px 22px; font-size: 16px; }
+.rvp.wide .rvp-vs .row.head { padding-left: 234px; grid-template-columns: 1fr 1fr; font-size: 12px; }
+.rvp.wide .rvp-vs .row em { grid-column: auto; margin: 0; align-self: center; }
+.rvp.wide .rvp-stats { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.rvp.wide .rvp-stats > div { flex-direction: column; gap: 6px; padding: 20px; }
+.rvp.wide .rvp-stats b { font-size: 34px; }
+.rvp.wide .rvp-pts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.rvp.wide .rvp-pts.four { grid-template-columns: repeat(2, 1fr); }
+.rvp.wide .rvp-pts article { padding: 20px; background: #fff7f5; box-shadow: none; }

@@ -1,12 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { PLANS, usd } from '../../pricing'
-import { RV_ABOUT, RV_KEYWORDS, RV_COST_LEAD, RV_DEFINITION, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_DEMO_STEPS, RV_DESCRIPTION, RV_FAQ, RV_FREE_LINE, RV_GETS, RV_GETS_LEAD, RV_H1, RV_HEADS, RV_HOW_LEAD, RV_PAIRS, RV_PAIRS_LEAD, RV_PLANS, RV_REAL, RV_STEPS, RV_TITLE, RV_TRUST, RV_VIDEOS_LINE, rvStructuredData } from './page-copy'
+import { RV_ABOUT, RV_KEYWORDS, RV_COST_LEAD, RV_DEFINITION, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_DEMO_STEPS, RV_DESCRIPTION, RV_FAQ, RV_FREE_LINE, RV_GETS, RV_GETS_LEAD, RV_H1, RV_HEADS, RV_HOW_LEAD, RV_PAINS, RV_PAINS_LEAD, RV_POINTS, RV_VERSUS, RV_AUTH, RV_AUTH_NOTE, RV_AUTH_SOURCES, RV_AUTH_STATS, RV_FUNNY, RV_FUNNY_LEAD, RV_FUNNY_RULES, RV_FUNNY_SOURCES, RV_REAL_SHORT, RV_PLANS, RV_REAL, RV_STEPS, RV_TITLE, RV_TRUST, RV_VIDEOS_LINE, rvStructuredData } from './page-copy'
 import { SHOOTS } from './shoots'
 
 const all = [
-  RV_TITLE, RV_DESCRIPTION, RV_H1.lead, RV_H1.rest, RV_DEFINITION, RV_FREE_LINE, RV_HOW_LEAD, RV_PAIRS_LEAD, RV_GETS_LEAD, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_COST_LEAD, RV_REAL.title, RV_REAL.body, RV_ABOUT.title, RV_ABOUT.helps, RV_ABOUT.body,
-  ...Object.values(RV_HEADS).flatMap((h) => [h.lead, h.rest]), ...RV_STEPS.flatMap((s) => [s.title, s.body, s.short]), ...RV_PAIRS.flatMap((p) => [p.without, p.with]), ...RV_GETS.flatMap((g) => [g.title, g.body]),
+  RV_TITLE, RV_DESCRIPTION, RV_H1.lead, RV_H1.rest, RV_DEFINITION, RV_FREE_LINE, RV_HOW_LEAD, RV_PAINS_LEAD, RV_REAL_SHORT, RV_FUNNY_LEAD, RV_FUNNY_RULES, RV_AUTH_NOTE, ...RV_POINTS, ...RV_VERSUS.flatMap((r) => [r.what, r.ai, r.us]), ...RV_AUTH.map((x) => x.so), ...RV_FUNNY.map((x) => x.so), RV_GETS_LEAD, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_COST_LEAD, RV_REAL.title, RV_REAL.body, RV_ABOUT.title, RV_ABOUT.helps, RV_ABOUT.body,
+  ...Object.values(RV_HEADS).flatMap((h) => [h.lead, h.rest]), ...RV_STEPS.flatMap((s) => [s.title, s.body, s.short]), ...RV_PAINS.flatMap((p) => [p.pain, p.fix]), ...RV_GETS.flatMap((g) => [g.title, g.body]),
   ...RV_TRUST.flatMap((t) => [t.title, t.body]), ...RV_DEMO_STEPS, ...RV_PLANS.flatMap((p) => [p.name, p.price, p.per, p.body]), ...RV_FAQ.flatMap((x) => [x.q, x.a]),
 ].join('\n')
 
@@ -35,7 +35,7 @@ test('the questions open with what it is, and answer the camera and the computer
   assert.ok(RV_FAQ.length >= 12)
   for (const q of ['Do I have to be on camera?', 'Can I use it on my computer?']) assert.ok(RV_FAQ.some((x) => x.q === q), q)
   assert.equal(new Set(RV_FAQ.map((x) => x.q)).size, RV_FAQ.length)
-  assert.equal(RV_PAIRS.length, 6)
+  assert.equal(RV_PAINS.length, 8)
   assert.equal(RV_STEPS.length, 3)
 })
 
@@ -64,4 +64,23 @@ test('the five searches Candy named are answered in the questions, named in Abou
   // every open-house video is named in the open-house answer
   const open = RV_FAQ.find((x) => x.q === 'What are good open house video ideas?')!
   for (const s of SHOOTS.filter((x) => x.status === 'open')) assert.ok(open.a.includes(s.name), s.name)
+})
+
+test('the page leads with agents\' problems, then authentic and funny, with every outside fact sourced', () => {
+  for (const p of RV_PAINS) { assert.match(p.pain, /^“.+”$/, p.pain); assert.ok(p.fix.length > 30, p.fix) }
+  assert.ok(RV_POINTS.some((x) => x.startsWith('Stay authentic')) && RV_POINTS.some((x) => x.startsWith('Be funny')))
+  assert.equal(RV_VERSUS.length, 6)
+  // what a platform, a survey or a law says always has a source beside it, with the day it was read
+  assert.equal(RV_AUTH.length, 3)
+  assert.equal(RV_AUTH_SOURCES.length, 3)
+  assert.ok(RV_AUTH_SOURCES.some((x) => /AB723/.test(x.href)))
+  assert.equal(RV_AUTH_STATS.length, 3)
+  assert.equal(RV_FUNNY.length, 4)
+  assert.equal(RV_FUNNY_SOURCES.length, 2)
+  for (const x of [...RV_AUTH_SOURCES, ...RV_FUNNY_SOURCES]) { assert.match(x.href, /^https:\/\//); assert.match(x.date, /read (Nov|Dec) \d+, 2026/) }
+  // no views are promised, and the law is not advice
+  assert.match(RV_FUNNY_LEAD, /No tool can promise views, and Shutap does not/)
+  assert.match(RV_AUTH_NOTE, /not legal advice/)
+  // funny never targets a person or who should buy
+  assert.match(RV_FUNNY_RULES, /never about a person/)
 })
