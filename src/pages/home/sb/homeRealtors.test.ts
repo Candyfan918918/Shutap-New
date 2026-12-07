@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { HOME_REALTORS_HTML, HOME_RE_H2, HOME_RE_LINKS, HOME_RE_NUMS, HOME_RE_PRICE, HOME_RE_SRC } from './homeRealtors'
+import { HOME_REALTORS_HTML, HOME_RE_SCREENS, HOME_RE_H2, HOME_RE_LINKS, HOME_RE_NUMS, HOME_RE_PRICE, HOME_RE_SRC } from './homeRealtors'
 import { SB_HOME_HTML } from './sbHomeMarkup'
 import { SHOOTS } from '../../../lib/realtors/video/shoots'
 import { PLANS, usd } from '../../../lib/pricing'
@@ -12,7 +12,10 @@ test('the homepage has one place for the Realtors section, and the section is wh
   assert.ok(!SB_HOME_HTML.includes('id=\\"realtors\\"') && !SB_HOME_HTML.includes('id="realtors"'))
   assert.match(HOME_REALTORS_HTML, /^<article class="x-rv x-ch x-deep x-re" id="realtors"/)
   assert.match(HOME_REALTORS_HTML, /<\/article>$/)
-  assert.equal((HOME_REALTORS_HTML.match(/data-rv-demo/g) ?? []).length, 1)
+  // six phones, one for each step, each naming a screen the demo has
+  assert.deepEqual([...HOME_REALTORS_HTML.matchAll(/data-rv-screen="(\d+)"/g)].map((m) => Number(m[1])), HOME_RE_SCREENS.map((x) => x.at))
+  assert.equal(HOME_RE_SCREENS.length, 6)
+  for (const x of HOME_RE_SCREENS) assert.ok(x.at >= 0 && x.at <= 9 && x.line.length <= 64, x.line)
 })
 
 test('search words, every video, the real price and sourced numbers; nothing promised', () => {
