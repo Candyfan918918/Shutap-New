@@ -10,7 +10,7 @@
 // change name (they are Pro). basic_monthly is the Basic plan.
 import type { BitTier } from './bits/shared'
 import { BIT_CAPS } from './bits/plans'
-import { KIT_CAPS, SHOP_VIDEO_CAPS, TOAST_CAPS } from './entitlements'
+import { SHOP_VIDEO_CAPS, TOAST_CAPS } from './entitlements'
 
 /** Prices changed Nov 5 2026: Basic $7.99 → $19.99. Pro unchanged. Lookup
  *  keys never change. Nov 6 2026 (Candy): pay to create, never to use. Only
@@ -63,8 +63,8 @@ export const STRIPE_NAMES: Record<PaidPlan, string> = {
 /** The product description Stripe shows at checkout, kept in step with
  *  the plans by /api/public/payments/prices. */
 export const STRIPE_DESCRIPTIONS: Record<PaidPlan, string> = {
-  basic: `Shutap Basic: ${BIT_CAPS.basic} new bits a day (a rewrite counts as one), ${KIT_CAPS.basic} realtor kits a month and ${TOAST_CAPS.basic} toast a month. Downloads, copies and "funnier" unlimited, no watermark.`,
-  pro: 'Shutap Pro: unlimited bits, rewrites, realtor kits and toasts. Downloads and copies unlimited with no watermark, plus the Mirror.',
+  basic: `Shutap Basic: ${SHOP_VIDEO_CAPS.basic} new video every day, scripted from your real story, with a teleprompter while you film. No watermark; downloads and copies unlimited.`,
+  pro: 'Shutap Pro: unlimited bits, rewrites and toasts. Downloads and copies unlimited with no watermark, plus the Mirror.',
 }
 
 /** What each plan gives, in the same words on every surface (Nov 6 2026,
@@ -72,14 +72,16 @@ export const STRIPE_DESCRIPTIONS: Record<PaidPlan, string> = {
 export const PLAN_SUMMARY: Record<'free' | PaidPlan, string[]> = {
   // Nov 21 2026 (Candy): the small-business video leads each plan. Its videos never carry a mark;
   // the mark line is about bits, kits and toasts.
-  free: [`Your first ${SHOP_VIDEO_CAPS.free} small-business videos`, `${BIT_CAPS.free} free bits to start`, 'Your first realtor kit', 'Your first toast', 'Bits, kits and toasts marked “— shutap.com”'],
-  basic: [`${SHOP_VIDEO_CAPS.basic} new small-business video every day`, `${BIT_CAPS.basic} bits a day, with rewrites`, `${KIT_CAPS.basic} realtor kits a month`, `${TOAST_CAPS.basic} toast a month`, 'No watermark'],
+  // Dec 6 2026 (Candy): plans speak to small-business owners and realtors,
+  // so only videos are listed; bits and toasts stay in the plan, unadvertised.
+  free: [`Your first ${SHOP_VIDEO_CAPS.free} videos`, 'A script from your real story', 'A teleprompter while you film', 'No card needed'],
+  basic: [`${SHOP_VIDEO_CAPS.basic} new video every day`, 'A script from your real story, in your voice', 'A teleprompter while you film', 'No watermark', 'Your portfolio in My creations', 'Unlimited downloads and copies'],
   pro: ['Unlimited bits, kits and toasts', 'No watermark', 'The Mirror'],
 }
 export const PLAN_LINES: Record<PaidPlan, string[]> = { basic: PLAN_SUMMARY.basic, pro: PLAN_SUMMARY.pro }
 
 /** Just one, no subscription: a realtor kit or a toast. */
-export const ONE_TIME_LINE = '$12.99 for one realtor kit or one toast. No subscription.'
+export const ONE_TIME_LINE = '$12.99 for one toast. No subscription.'
 
 /** The plans side by side: the same rows on every surface that compares
  *  them (pricing page, paywall, upgrade sheet, account page), so Free never
@@ -94,15 +96,6 @@ export const PLAN_COMPARE: CompareRow[] = [
     cells: {
       free: { value: `${BIT_CAPS.free} in total`, short: `${BIT_CAPS.free} total`, on: true },
       basic: { value: `${BIT_CAPS.basic} a day, with rewrites`, short: `${BIT_CAPS.basic}/day`, on: true },
-      pro: { value: 'Unlimited', short: '∞', on: true },
-    },
-  },
-  {
-    label: 'Realtor kits',
-    short: 'Kits',
-    cells: {
-      free: { value: 'Your first', short: '1st', on: true },
-      basic: { value: `${KIT_CAPS.basic} a month`, short: `${KIT_CAPS.basic}/mo`, on: true },
       pro: { value: 'Unlimited', short: '∞', on: true },
     },
   },

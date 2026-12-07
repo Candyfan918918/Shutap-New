@@ -5,7 +5,8 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { ogImageMeta } from '@/lib/seo/meta'
 import { SITE_URL } from '@/lib/site'
 import { breadcrumbScript } from '@/lib/seo/breadcrumbs'
-import { KIT_ONCE, ONE_TIME_LINE, PLANS, PLAN_SUMMARY, usd } from '@/lib/pricing'
+import { PLANS, PLAN_SUMMARY, usd } from '@/lib/pricing'
+import { Check, Video, MessageSquareText, ScrollText, Download, FolderHeart, BadgeCheck, ShieldCheck, CreditCard, Lock } from 'lucide-react'
 import { Footer } from '@/components/feed/Footer'
 import '@/components/feed/feed.css'
 
@@ -13,13 +14,12 @@ const PATH = '/pricing'
 const BASIC = PLANS.basic.amount
 
 const TITLE = `Pricing — Shutap plans from ${usd(BASIC)}/mo`
-const DESCRIPTION = `Free: your first ${SHOP_VIDEO_CAPS.free} small-business videos, 3 bits, your first realtor kit and your first toast. Basic ${usd(BASIC)}/month: ${SHOP_VIDEO_CAPS.basic} new small-business video every day, 3 bits a day with rewrites, 20 kits and 1 toast a month, no watermark. One kit or toast: ${usd(KIT_ONCE.amount)}. Downloads and copies always unlimited.`
+const DESCRIPTION = `Free: your first ${SHOP_VIDEO_CAPS.free} videos, no card. Basic ${usd(BASIC)}/month: ${SHOP_VIDEO_CAPS.basic} new video every day, scripted from your real story, a teleprompter while you film, no watermark, unlimited downloads.`
 
 const QA = [
-  { q: 'Is Shutap free?', a: `Yes. A free account gets your first ${SHOP_VIDEO_CAPS.free} small-business videos, 3 bits, your first realtor kit and your first toast. Bits, kits and toasts are marked "— shutap.com" on Free; small-business videos carry no Shutap mark.` },
-  { q: 'What does Basic include for a small business?', a: `${SHOP_VIDEO_CAPS.basic} new video every day for one business, for ${usd(BASIC)} a month. An unused day does not carry over. Each video is kept ${KEEP_DAYS} days to download again.` },
-  { q: 'What do I pay for?', a: 'Only for making something new. Downloads, copies, the prompter and "funnier" are always unlimited, and everything you made stays in My creations.' },
-  { q: 'Can I buy just one?', a: `Yes: ${usd(KIT_ONCE.amount)} for one realtor kit or one toast, no subscription.` },
+  { q: 'Is Shutap free?', a: `Yes. Your first ${SHOP_VIDEO_CAPS.free} videos are free, with no card. Videos never carry a Shutap mark.` },
+  { q: 'What does Basic include?', a: `${SHOP_VIDEO_CAPS.basic} new video every day, for ${usd(BASIC)} a month: the script from your real story, the teleprompter while you film, no watermark and unlimited downloads. An unused day does not carry over. Each video is kept ${KEEP_DAYS} days to download again.` },
+  { q: 'What do I pay for?', a: 'Only for making a new video. Downloads and copies are always unlimited, and everything you made stays in My creations.' },
   { q: 'Can I cancel anytime?', a: 'Yes. You keep your plan until the end of the period you paid for. Payments are handled by Stripe.' },
 ]
 
@@ -44,7 +44,7 @@ export const Route = createFileRoute('/pricing')({
           '@context': 'https://schema.org',
           '@type': 'Product',
           name: 'Shutap',
-          description: 'Funny videos about your small business filmed on your phone, bits, realtor kits and toasts.',
+          description: 'Funny videos you film on your phone, scripted from your real story.',
           brand: { '@type': 'Brand', name: 'Shutap' },
           url: SITE_URL,
           offers: [
@@ -67,75 +67,154 @@ export const Route = createFileRoute('/pricing')({
   component: PricingPage,
 })
 
-/** Pricing (Nov 6 2026, Candy: "you're overcomplicating, simplify"): one
- *  set of plans for everything (bits, realtor kits, toasts), one line for
- *  buying just one, Enterprise as an inquiry link. Nothing per product. */
-function PlanCard({ plan }: { plan: 'free' | 'basic' | 'pro' }) {
-  const best = plan === 'pro'
-  const paid = plan !== 'free'
-  const name = paid ? PLANS[plan].name : 'Free'
-  const price = paid ? usd(PLANS[plan].amount) : '$0'
-  return (
-    <section className="fd-post" style={{ gap: 14, padding: 22, ...(best ? { borderColor: 'var(--rose)', boxShadow: '0 18px 40px -28px rgba(160,50,90,.55)' } : {}) }}>
-      <div className="fd-between">
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>{name}</h2>
-        {best && <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--rose-ink)', background: 'var(--surface)', borderRadius: 999, padding: '4px 10px' }}>best deal</span>}
-      </div>
-      <div>
-        <span style={{ fontSize: 40, fontWeight: 800, letterSpacing: '-.04em' }}>{price}</span>
-        {paid && <span className="fd-muted"> /month</span>}
-      </div>
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 15.5 }}>
-        {PLAN_SUMMARY[plan].map((l) => <li key={l}>{l}</li>)}
-      </ul>
-      {paid ? (
-        <a href={`/subscribe?plan=${plan}`} className={`fd-btn block${best ? '' : ' ghost'}`} style={{ marginTop: 'auto' }}>get {name}</a>
-      ) : (
-        <Link to="/" className="fd-btn ghost block" style={{ marginTop: 'auto' }}>start free</Link>
-      )}
-    </section>
-  )
+/** Pricing (Dec 6 2026, Candy: "this looks so dry I won't pay"). Leads with
+ *  what Basic makes (the real demo clips from the homepage, a small-business
+ *  owner and a realtor filming themselves), then the two plans with Basic
+ *  first in weight, then what every paid day gets, then the trust line.
+ *  Every claim here is a shipped behaviour: one video a day shared across
+ *  small business and realtor, the teleprompter while filming, no Shutap
+ *  mark, My creations, unlimited downloads. No invented numbers. */
+const PER_DAY = Math.round((BASIC / 30) * 100) // cents, a 30-day month
+
+const CSS = `
+.pr-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.pr-eyebrow{display:inline-flex;gap:6px;align-items:center;font:700 12.5px var(--sora);color:var(--rose-ink);background:#fff;border:1px solid rgba(184,69,107,.25);border-radius:999px;padding:5px 12px}
+.pr-h1{font:800 clamp(34px,5.2vw,60px)/1.02 var(--sora);letter-spacing:-.045em;margin:14px 0 14px;color:var(--ink-strong)}
+.pr-h1 em{font-style:normal;background:linear-gradient(90deg,#b8456b,#e7548a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pr-lead{font-size:18px;line-height:1.5;color:var(--text-lead);max-width:540px;margin:0}
+.pr-ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.pr-ctas .fd-btn{height:50px;padding:0 26px;font-size:15.5px}
+.pr-cta-main{background:linear-gradient(135deg,#c24d76,#e7548a)!important;box-shadow:0 14px 30px -14px rgba(184,69,107,.8)}
+.pr-small{font-size:13.5px;color:var(--text-meta);margin-top:12px;display:flex;gap:14px;flex-wrap:wrap}
+.pr-small span{display:inline-flex;gap:5px;align-items:center}
+.pr-phones{position:relative;display:flex;justify-content:center;gap:18px}
+.pr-phone{position:relative;width:min(42%,220px);aspect-ratio:9/19;border-radius:30px;padding:7px;background:#17131a;box-shadow:0 30px 60px -30px rgba(80,20,45,.55)}
+.pr-phone:nth-child(2){transform:translateY(34px)}
+.pr-phone video{width:100%;height:100%;object-fit:cover;border-radius:24px;display:block}
+.pr-tag{position:absolute;left:14px;bottom:16px;font:700 12px var(--sora);background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:5px 10px}
+.pr-cards{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;max-width:980px;width:100%;margin:0 auto}
+.pr-card{background:#fff;border:1px solid rgba(23,19,26,.12);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.pr-card.basic{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#b8456b,#f3a5c1) border-box;box-shadow:0 30px 60px -36px rgba(184,69,107,.7)}
+.pr-ribbon{align-self:flex-start;font:700 12px var(--sora);color:#fff;background:linear-gradient(135deg,#c24d76,#e7548a);border-radius:999px;padding:5px 12px}
+.pr-price{display:flex;align-items:baseline;gap:6px}
+.pr-price b{font:800 52px var(--sora);letter-spacing:-.05em}
+.pr-day{font-size:14px;color:var(--rose-ink);font-weight:700}
+.pr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px;font-size:15.5px}
+.pr-list li{display:flex;gap:10px;align-items:flex-start;line-height:1.35}
+.pr-ck{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#fbe3ec;color:var(--rose-ink);margin-top:1px}
+.pr-list li.lead{font-weight:700}
+.pr-card .fd-btn{height:48px;font-size:15px;margin-top:auto}
+.pr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:980px;width:100%;margin:0 auto}
+.pr-ben{background:#fff;border:1px solid rgba(23,19,26,.1);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.pr-ben .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#fbe3ec,#fff);color:var(--rose-ink);border:1px solid rgba(184,69,107,.2)}
+.pr-ben h3{margin:4px 0 0;font:700 16px var(--sora)}
+.pr-ben p{margin:0;font-size:14.5px;line-height:1.45;color:var(--text-muted)}
+.pr-h2{font:800 clamp(24px,3vw,34px) var(--sora);letter-spacing:-.035em;text-align:center;margin:0}
+.pr-trust{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--text-muted)}
+.pr-trust span{display:inline-flex;gap:6px;align-items:center}
+@media (max-width:860px){
+ .pr-hero{grid-template-columns:1fr;gap:28px}
+ .pr-phones{order:-1}
+ .pr-phone{width:40%}
+ .pr-cards,.pr-grid{grid-template-columns:1fr}
 }
+`
+
+const BENEFITS = [
+  { Icon: Video, h: 'A new video every day', p: 'Film yourself or your team. The people on camera are real, never AI.' },
+  { Icon: MessageSquareText, h: 'Scripted from your real day', p: 'Tell Shutap what happened. It writes a funny script in your voice, and you keep or change every line.' },
+  { Icon: ScrollText, h: 'A teleprompter while you film', p: 'Your lines on screen with what to do in each shot, so you never stand there wondering what to say.' },
+  { Icon: BadgeCheck, h: 'No watermark', p: 'Nothing you make on Basic carries a Shutap mark. It looks like yours, because it is.' },
+  { Icon: FolderHeart, h: 'Your portfolio', p: `Everything you make lives in My creations. Videos are kept ${KEEP_DAYS} days to download again.` },
+  { Icon: Download, h: 'Unlimited downloads', p: 'Download, copy and re-download as often as you like. You only pay to make a new video.' },
+]
+
+const BASIC_LIST = PLAN_SUMMARY.basic
+
+function Ck() { return <span className="pr-ck"><Check size={13} strokeWidth={3} /></span> }
 
 function PricingPage() {
   const sbOpen = useSmallBusinessOpen()
   return (
     <div className="fd">
-      <div className="fd-col" style={{ maxWidth: 'var(--page-max)', boxSizing: 'border-box', padding: '36px var(--page-pad) 64px', gap: 22 }}>
-        <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
-          <h1 className="fd-h1" style={{ fontSize: 'clamp(30px,5vw,46px)' }}>One plan for everything</h1>
-          <p className="fd-muted" style={{ fontSize: 16, maxWidth: 600, margin: 0 }}>
-            Small-business videos, bits, realtor kits and toasts. You pay to make something new; downloads and copies are always unlimited.
-          </p>
-        </div>
+      <style>{CSS}</style>
+      <div className="fd-col" style={{ maxWidth: 'var(--page-max)', boxSizing: 'border-box', padding: '44px var(--page-pad) 64px', gap: 56 }}>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 14, maxWidth: 760, width: '100%', margin: '0 auto' }}>
-          {/* Free and Basic only (Candy, Nov 21 2026): Pro is not built for video yet, so it is not offered here. Existing Pro subscribers keep their plan. */}
-          <PlanCard plan="free" />
-          <PlanCard plan="basic" />
-        </div>
-
-        {sbOpen && (
-          <section className="fd-post" style={{ padding: '16px 20px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <span style={{ fontSize: 15.5 }}><b>For your small business:</b> <span className="fd-muted">say what happened, film three clips on your phone, get one finished video. Kept {KEEP_DAYS} days to download again.</span></span>
-            <Link to="/smallbusiness" className="fd-btn ghost">make a video</Link>
-          </section>
-        )}
-
-        <section className="fd-post" style={{ padding: '16px 20px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <span style={{ fontSize: 15.5 }}><b>Just need one?</b> <span className="fd-muted">{ONE_TIME_LINE}</span></span>
-          <Link to="/realtors" search={{ view: 'kit' }} className="fd-btn ghost">buy one kit · {usd(KIT_ONCE.amount)}</Link>
+        <section className="pr-hero">
+          <div>
+            <span className="pr-eyebrow">Basic · {usd(BASIC)} a month</span>
+            <h1 className="pr-h1">A funny video, <em>every single day.</em></h1>
+            <p className="pr-lead">You and your team on camera. Shutap writes the script from what really happened and guides every shot. About {PER_DAY}¢ a day.</p>
+            <div className="pr-ctas">
+              <a href="/subscribe?plan=basic" className="fd-btn pr-cta-main">get Basic</a>
+              <Link to="/" className="fd-btn ghost">start free</Link>
+            </div>
+            <div className="pr-small">
+              <span><CreditCard size={15} /> Free needs no card</span>
+              <span><ShieldCheck size={15} /> Cancel anytime</span>
+              <span><Lock size={15} /> Payments by Stripe</span>
+            </div>
+          </div>
+          <div className="pr-phones" aria-hidden>
+            <div className="pr-phone">
+              <video src="/home/sb/barista-smile.mp4" poster="/home/products/sb-smile-poster.jpg" autoPlay muted loop playsInline />
+            </div>
+            <div className="pr-phone">
+              <video src="/home/realtors/tour-agent-talking.mp4" poster="/home/realtors/tour-agent-talking.jpg" autoPlay muted loop playsInline />
+            </div>
+          </div>
         </section>
 
-        <p className="fd-muted" style={{ textAlign: 'center', margin: 0 }}>
-          For a team or company: <Link to="/business" className="fd-link">Shutap Enterprise, request pricing</Link>
-        </p>
+        <section className="pr-cards">
+          <div className="pr-card basic">
+            <div className="fd-between"><h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>Basic</h2><span className="pr-ribbon">for posting every day</span></div>
+            <div>
+              <div className="pr-price"><b>{usd(BASIC)}</b><span className="fd-muted">/month</span></div>
+              <div className="pr-day">about {PER_DAY}¢ a day</div>
+            </div>
+            <ul className="pr-list">
+              {BASIC_LIST.map((l, i) => <li key={l} className={i === 0 ? 'lead' : ''}><Ck />{l}</li>)}
+            </ul>
+            <a href="/subscribe?plan=basic" className="fd-btn block pr-cta-main">get Basic</a>
+          </div>
+          <div className="pr-card">
+            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>Free</h2>
+            <div className="pr-price"><b>$0</b></div>
+            <ul className="pr-list">
+              {PLAN_SUMMARY.free.map((l) => <li key={l}><Ck />{l}</li>)}
+            </ul>
+            <Link to="/" className="fd-btn ghost block">start free</Link>
+          </div>
+        </section>
 
-        <p className="fd-faint" style={{ textAlign: 'center', margin: 0 }}>
-          Prices in USD. Tax may apply. Cancel anytime. Payments by Stripe.
-        </p>
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <h2 className="pr-h2">What you get every day on Basic</h2>
+          <div className="pr-grid">
+            {BENEFITS.map(({ Icon, h, p }) => (
+              <div key={h} className="pr-ben"><span className="ic"><Icon size={19} /></span><h3>{h}</h3><p>{p}</p></div>
+            ))}
+          </div>
+        </section>
 
-        <section style={{ marginTop: 16 }}>
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 980, width: '100%', margin: '0 auto' }}>
+          {sbOpen && (
+            <div className="fd-post" style={{ padding: '16px 20px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <span style={{ fontSize: 15.5 }}><b>Try it first:</b> <span className="fd-muted">your first {SHOP_VIDEO_CAPS.free} videos are free, no card.</span></span>
+              <Link to="/smallbusiness" className="fd-btn ghost">make a video</Link>
+            </div>
+          )}
+          <p className="fd-muted" style={{ textAlign: 'center', margin: '6px 0 0' }}>
+            For a team or company: <Link to="/business" className="fd-link">Shutap Enterprise, request pricing</Link>
+          </p>
+        </section>
+
+        <div className="pr-trust">
+          <span><ShieldCheck size={16} /> Cancel anytime, keep your plan to the end of the month</span>
+          <span><Lock size={16} /> Your stories stay yours, never used to train models</span>
+          <span><CreditCard size={16} /> Prices in USD, tax may apply</span>
+        </div>
+
+        <section style={{ maxWidth: 980, width: '100%', margin: '0 auto' }}>
           <h2 className="fd-h1" style={{ fontSize: 22, marginBottom: 10 }}>Pricing questions</h2>
           {QA.map((x) => (
             <details key={x.q} style={{ borderTop: '1px solid var(--line)', padding: '14px 0' }}>
