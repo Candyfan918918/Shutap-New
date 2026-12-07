@@ -8,7 +8,12 @@
  * index route): every small-business button goes to /smallbusiness, which is
  * dark until launch. The markup and styles come from the approved design;
  * every link is a plain href, and every tap is tracked here (admin events and
- * PostHog) with what was tapped and where it goes. */
+ * PostHog) with what was tapped and where it goes.
+ *
+ * Dec 6 2026 (Candy): small business is one section now. The headline "The
+ * creative team your small business doesn't have." and the filming phone sit
+ * on top of the six demo screens, which are small and in one row, as the
+ * Realtors section has. "Your business, funnier." and its paragraph are gone. */
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from '@tanstack/react-router'
