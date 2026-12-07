@@ -5,9 +5,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { ogImageMeta } from '@/lib/seo/meta'
 import { SITE_URL } from '@/lib/site'
 import { breadcrumbScript } from '@/lib/seo/breadcrumbs'
-import { ONE_TIME_LINE, PLANS, PLAN_SUMMARY, TOAST_ONCE, usd } from '@/lib/pricing'
-import { BIT_CAPS } from '@/lib/bits/plans'
-import { TOAST_CAPS } from '@/lib/entitlements'
+import { PLANS, PLAN_SUMMARY, usd } from '@/lib/pricing'
 import { Check, Video, MessageSquareText, ScrollText, Download, FolderHeart, BadgeCheck, ShieldCheck, CreditCard, Lock } from 'lucide-react'
 import { Footer } from '@/components/feed/Footer'
 import '@/components/feed/feed.css'
@@ -16,13 +14,12 @@ const PATH = '/pricing'
 const BASIC = PLANS.basic.amount
 
 const TITLE = `Pricing — Shutap plans from ${usd(BASIC)}/mo`
-const DESCRIPTION = `Free: your first ${SHOP_VIDEO_CAPS.free} videos, 3 bits and your first toast. Basic ${usd(BASIC)}/month: ${SHOP_VIDEO_CAPS.basic} new video every day, 3 bits a day with rewrites, 1 toast a month, no watermark. Downloads and copies always unlimited.`
+const DESCRIPTION = `Free: your first ${SHOP_VIDEO_CAPS.free} videos, no card. Basic ${usd(BASIC)}/month: ${SHOP_VIDEO_CAPS.basic} new video every day, scripted from your real story, a teleprompter while you film, no watermark, unlimited downloads.`
 
 const QA = [
-  { q: 'Is Shutap free?', a: `Yes. A free account gets your first ${SHOP_VIDEO_CAPS.free} videos, 3 bits and your first toast. Bits and toasts are marked "— shutap.com" on Free; videos carry no Shutap mark.` },
-  { q: 'What does Basic include for videos?', a: `${SHOP_VIDEO_CAPS.basic} new video every day, for ${usd(BASIC)} a month. An unused day does not carry over. Each video is kept ${KEEP_DAYS} days to download again.` },
-  { q: 'What do I pay for?', a: 'Only for making something new. Downloads, copies, the prompter and "funnier" are always unlimited, and everything you made stays in My creations.' },
-  { q: 'Can I buy just one toast?', a: `Yes: ${usd(TOAST_ONCE.amount)} for one toast, no subscription.` },
+  { q: 'Is Shutap free?', a: `Yes. Your first ${SHOP_VIDEO_CAPS.free} videos are free, with no card. Videos never carry a Shutap mark.` },
+  { q: 'What does Basic include?', a: `${SHOP_VIDEO_CAPS.basic} new video every day, for ${usd(BASIC)} a month: the script from your real story, the teleprompter while you film, no watermark and unlimited downloads. An unused day does not carry over. Each video is kept ${KEEP_DAYS} days to download again.` },
+  { q: 'What do I pay for?', a: 'Only for making a new video. Downloads and copies are always unlimited, and everything you made stays in My creations.' },
   { q: 'Can I cancel anytime?', a: 'Yes. You keep your plan until the end of the period you paid for. Payments are handled by Stripe.' },
 ]
 
@@ -47,7 +44,7 @@ export const Route = createFileRoute('/pricing')({
           '@context': 'https://schema.org',
           '@type': 'Product',
           name: 'Shutap',
-          description: 'Funny videos you film on your phone, bits and toasts.',
+          description: 'Funny videos you film on your phone, scripted from your real story.',
           brand: { '@type': 'Brand', name: 'Shutap' },
           url: SITE_URL,
           offers: [
@@ -129,17 +126,10 @@ const BENEFITS = [
   { Icon: ScrollText, h: 'A teleprompter while you film', p: 'Your lines on screen with what to do in each shot, so you never stand there wondering what to say.' },
   { Icon: BadgeCheck, h: 'No watermark', p: 'Nothing you make on Basic carries a Shutap mark. It looks like yours, because it is.' },
   { Icon: FolderHeart, h: 'Your portfolio', p: `Everything you make lives in My creations. Videos are kept ${KEEP_DAYS} days to download again.` },
-  { Icon: Download, h: 'Unlimited downloads', p: 'Download, copy and re-download as often as you like. You only pay to make something new.' },
+  { Icon: Download, h: 'Unlimited downloads', p: 'Download, copy and re-download as often as you like. You only pay to make a new video.' },
 ]
 
-const BASIC_LIST = [
-  `${SHOP_VIDEO_CAPS.basic} new video every day`,
-  `${BIT_CAPS.basic} bits a day, with rewrites`,
-  `${TOAST_CAPS.basic} toast a month`,
-  'No watermark on anything',
-  'Your portfolio in My creations',
-  'Unlimited downloads, copies and teleprompter',
-]
+const BASIC_LIST = PLAN_SUMMARY.basic
 
 function Ck() { return <span className="pr-ck"><Check size={13} strokeWidth={3} /></span> }
 
@@ -213,10 +203,6 @@ function PricingPage() {
               <Link to="/smallbusiness" className="fd-btn ghost">make a video</Link>
             </div>
           )}
-          <div className="fd-post" style={{ padding: '16px 20px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <span style={{ fontSize: 15.5 }}><b>Just need one?</b> <span className="fd-muted">{ONE_TIME_LINE}</span></span>
-            <Link to="/toasts" className="fd-btn ghost">buy one toast · {usd(TOAST_ONCE.amount)}</Link>
-          </div>
           <p className="fd-muted" style={{ textAlign: 'center', margin: '6px 0 0' }}>
             For a team or company: <Link to="/business" className="fd-link">Shutap Enterprise, request pricing</Link>
           </p>

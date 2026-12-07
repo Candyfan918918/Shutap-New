@@ -63,7 +63,7 @@ export const STRIPE_NAMES: Record<PaidPlan, string> = {
 /** The product description Stripe shows at checkout, kept in step with
  *  the plans by /api/public/payments/prices. */
 export const STRIPE_DESCRIPTIONS: Record<PaidPlan, string> = {
-  basic: `Shutap Basic: ${BIT_CAPS.basic} new bits a day (a rewrite counts as one), ${SHOP_VIDEO_CAPS.basic} new video a day and ${TOAST_CAPS.basic} toast a month. Downloads, copies and "funnier" unlimited, no watermark.`,
+  basic: `Shutap Basic: ${SHOP_VIDEO_CAPS.basic} new video every day, scripted from your real story, with a teleprompter while you film. No watermark; downloads and copies unlimited.`,
   pro: 'Shutap Pro: unlimited bits, rewrites and toasts. Downloads and copies unlimited with no watermark, plus the Mirror.',
 }
 
@@ -72,8 +72,10 @@ export const STRIPE_DESCRIPTIONS: Record<PaidPlan, string> = {
 export const PLAN_SUMMARY: Record<'free' | PaidPlan, string[]> = {
   // Nov 21 2026 (Candy): the small-business video leads each plan. Its videos never carry a mark;
   // the mark line is about bits, kits and toasts.
-  free: [`Your first ${SHOP_VIDEO_CAPS.free} videos`, `${BIT_CAPS.free} free bits to start`, 'Your first toast', 'Bits and toasts marked “— shutap.com”'],
-  basic: [`${SHOP_VIDEO_CAPS.basic} new video every day`, `${BIT_CAPS.basic} bits a day, with rewrites`, `${TOAST_CAPS.basic} toast a month`, 'No watermark', 'Your portfolio: everything you make, in My creations', 'Unlimited downloads, copies and teleprompter'],
+  // Dec 6 2026 (Candy): plans speak to small-business owners and realtors,
+  // so only videos are listed; bits and toasts stay in the plan, unadvertised.
+  free: [`Your first ${SHOP_VIDEO_CAPS.free} videos`, 'A script from your real story', 'A teleprompter while you film', 'No card needed'],
+  basic: [`${SHOP_VIDEO_CAPS.basic} new video every day`, 'A script from your real story, in your voice', 'A teleprompter while you film', 'No watermark', 'Your portfolio in My creations', 'Unlimited downloads and copies'],
   pro: ['Unlimited bits, kits and toasts', 'No watermark', 'The Mirror'],
 }
 export const PLAN_LINES: Record<PaidPlan, string[]> = { basic: PLAN_SUMMARY.basic, pro: PLAN_SUMMARY.pro }
