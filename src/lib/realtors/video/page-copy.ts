@@ -13,7 +13,6 @@
 import { SHOP_VIDEO_CAPS } from '../../entitlements'
 import { PLANS, usd } from '../../pricing'
 import { KEEP_DAYS } from '../../shops/shop'
-import { SB_REAL, SB_REAL_SOURCES, SB_REAL_STATS, SB_SOURCES, SB_VIEWS } from '../../shops/page-copy'
 import { DEMO_PLACE, DEMO_READ } from './demo-listing'
 import { SHOOTS, STATUSES } from './shoots'
 
@@ -49,7 +48,7 @@ export const RV_HEADS = {
   how: { lead: 'How do I make', rest: 'a listing video on my phone?' },
   pains: { lead: 'Why is it so hard', rest: 'to post listing videos?' },
   real: { lead: 'Stay authentic:', rest: 'buyers see you and the real house' },
-  funny: { lead: 'Be funny:', rest: 'what gets a listing video watched and shared' },
+  funny: { lead: 'Be funny:', rest: 'for social media, agents’ top lead source' },
   gets: { lead: 'What do', rest: 'I get?' },
   demo: { lead: 'See', rest: 'how it looks' },
   cost: { lead: 'What does', rest: 'it cost?' },
@@ -77,56 +76,63 @@ export const RV_STEPS: { title: string; body: string; short: string }[] = [
 // are written here in our own words; no line, number or claim of theirs is
 // used. Each answer is something the product does today, and none promises
 // views, leads or sales.
+// Later the same day (Candy: "why some data the same as /smallbusiness? be
+// more realtor and use graph or other visual tool, too wordy"): every number
+// here is about real estate and from the National Association of REALTORS'
+// own reports, read Dec 6 2026; nothing is borrowed from the small business
+// page. The sections are drawn (icons, a comparison, two bar charts), with a
+// few words each.
 /** What sets Shutap apart, in three lines, beside the introduction. */
-export const RV_POINTS: string[] = ['Stay authentic: you and the real house on camera, never an AI avatar.', 'Be funny: a script in your own tone, made for social media.', 'Never stuck: your line and what to film, on screen for every shot.']
-export const RV_PAINS_LEAD = 'Most agents know video sells. These are the things that stop them, and what Shutap does about each one.'
-export const RV_PAINS: { pain: string; fix: string }[] = [
-  { pain: '“I don’t know what to say on camera.”', fix: 'A script drafted from this listing’s own facts. Your line is on screen while you film, and the full rundown scrolls like a teleprompter.' },
-  { pain: '“I walk in and don’t know what to film.”', fix: 'A shot list room by room, and on every shot what to film, where to stand and how to move the phone.' },
-  { pain: '“I freeze when I hit record.”', fix: 'One short shot at a time, with the line in front of you. Redo any shot. You can also stay behind the camera.' },
-  { pain: '“My videos look like every other listing video.”', fix: 'Funny, Trustworthy or Luxury, each drafted its own way, with a first line about this house and not a template.' },
-  { pain: '“Editing eats my evening.”', fix: 'There is no editing. Your phone joins the clips, puts the words on screen and ends on the address and price.' },
-  { pain: '“A videographer for every listing costs too much and takes days.”', fix: `Your phone, the same day you get the keys. The first ${FREE} videos are free, then ${BASIC} a month.` },
-  { pain: '“I post once when it lists, then nothing.”', fix: 'One listing gives you videos for just listed, the open house and a price change. Your listing board shows which is next.' },
-  { pain: '“I’m afraid of saying something wrong.”', fix: 'Every number comes from the facts you confirmed, and scripts describe the property, never who should buy it.' },
+export const RV_POINTS: string[] = ['Stay authentic: you and the real house, never an AI avatar.', 'Be funny: a script in your own tone, made for social media.', 'Never stuck: your line and what to film, on every shot.']
+export const RV_PAINS_LEAD = 'What stops agents, and what Shutap does about it.'
+/** `icon` names a drawing in Info.tsx. */
+export const RV_PAINS: { icon: string; pain: string; fix: string }[] = [
+  { icon: 'say', pain: '“What do I say?”', fix: 'A script from this listing’s facts, on screen while you film.' },
+  { icon: 'film', pain: '“What do I film?”', fix: 'A shot list, room by room, with directions.' },
+  { icon: 'freeze', pain: '“I freeze on camera.”', fix: 'One short shot at a time. Redo any. Or stay behind the camera.' },
+  { icon: 'same', pain: '“Mine look like everyone’s.”', fix: 'Funny, Trustworthy or Luxury, about this house.' },
+  { icon: 'edit', pain: '“Editing eats my evening.”', fix: 'No editing. Your phone joins the clips.' },
+  { icon: 'cost', pain: '“Videographers cost too much.”', fix: `Your phone, the same day. ${FREE} videos free, then ${BASIC} a month.` },
+  { icon: 'once', pain: '“I post once, then nothing.”', fix: 'Videos for just listed, the open house and a price change.' },
+  { icon: 'wrong', pain: '“What if I say it wrong?”', fix: 'Only facts you confirmed. Never who should buy.' },
 ]
 
-/** Stay authentic: AI listing-video tools against Shutap, row by row. */
-export const RV_REAL_SHORT = 'AI video tools turn a listing into a video nobody filmed: an avatar, a made-up voice, photos set in motion. Shutap goes the other way. It helps with the script and the shots, and the video is you and the real house, filmed on your phone.'
+/** Stay authentic: AI listing-video tools against Shutap. */
+export const RV_REAL_SHORT = 'AI tools make a video nobody filmed. With Shutap, you film the real house.'
 export const RV_VERSUS: { what: string; ai: string; us: string }[] = [
-  { what: 'Who is on screen', ai: 'An AI avatar, or nobody', us: 'You, if you choose to be' },
-  { what: 'The voice', ai: 'A voice made by AI', us: 'Your own, recorded as you film' },
-  { what: 'The house', ai: 'Listing photos set in motion by AI', us: 'The real rooms, filmed by you' },
-  { what: 'The facts', ai: 'Whatever the tool reads or fills in', us: 'Only the facts you confirmed' },
-  { what: 'What AI does', ai: 'Makes the whole video', us: 'Drafts the script. You change it and film it' },
-  { what: 'On TikTok', ai: 'Realistic AI-made content must carry a label', us: 'Real footage, so nothing to label' },
+  { what: 'On screen', ai: 'An AI avatar', us: 'You, if you choose' },
+  { what: 'The voice', ai: 'Made by AI', us: 'Yours' },
+  { what: 'The house', ai: 'Photos set in motion', us: 'The real rooms' },
+  { what: 'The facts', ai: 'Whatever the tool fills in', us: 'Only what you confirmed' },
+  { what: 'AI’s job', ai: 'The whole video', us: 'The script. You film it' },
 ]
-/** Why filming it yourself matters: what a platform, a survey and a state law say (sourced), then what that means for a listing video. */
-export const RV_AUTH: { title: string; says: string; so: string }[] = [
-  { title: 'People can turn AI-made video down', says: SB_REAL[0]!.says, so: 'What you film is real footage of a real house. There is nothing AI-made in the picture or the sound to label.' },
-  { title: 'People say real people are what they trust', says: SB_REAL[1]!.says, so: 'A buyer or a seller is choosing a person. Seeing you walk the house is the point.' },
-  { title: 'California now makes agents disclose altered listing images', says: 'Since January 1, 2026, California’s AB 723 requires agents and brokers to say so when a listing image has been digitally altered, with AI or any other editing, and to give access to the original.', so: 'Shutap never changes how the home looks. It adds your words on screen and an end card, nothing else.' },
-]
-export const RV_AUTH_STATS = SB_REAL_STATS
-export const RV_AUTH_NOTE = 'No platform publishes how filmed video does against AI-made video, so we will not give you a number for it. The law is described in general terms and is not legal advice: ask your broker how your state’s advertising rules apply to your videos.'
-export const RV_AUTH_SOURCES: { name: string; href: string; date: string }[] = [
-  ...SB_REAL_SOURCES,
+/** One real-estate rule on altered listing images (California), and what it means here. Not legal advice. */
+export const RV_LAW = { tag: 'California, since Jan 1, 2026', body: 'Agents must disclose a digitally altered listing image (AB 723).', so: 'Shutap never changes how the home looks.' }
+
+export type Bar = { label: string; n: number; us?: boolean }
+/** NAR, 2025 REALTORS Technology Survey: the technology that brought agents the most quality leads. */
+export const RV_CHART_LEADS: { title: string; bars: Bar[]; from: string } = {
+  title: 'Agents’ top source of quality leads',
+  bars: [{ label: 'Social media', n: 39, us: true }, { label: 'CRM', n: 23 }, { label: 'Local MLS', n: 17 }],
+  from: 'NAR, 2025 REALTORS Technology Survey',
+}
+/** NAR, 2026 Profile of Home Buyers and Sellers, Exhibit 7-8: how agents marketed sellers' homes. */
+export const RV_CHART_MARKETED: { title: string; bars: Bar[]; from: string } = {
+  title: 'How agents marketed sellers’ homes',
+  bars: [{ label: 'MLS', n: 86 }, { label: 'Yard sign', n: 70 }, { label: 'Open house', n: 62 }, { label: 'Agent’s website', n: 50 }, { label: 'Social media', n: 26, us: true }, { label: 'Virtual tours', n: 21 }, { label: 'Video sites', n: 6, us: true }],
+  from: 'NAR, 2026 Profile of Home Buyers and Sellers',
+}
+/** The same report, Exhibit 3-2: buyers who used an online video site in their search. */
+export const RV_BUYERS = { n: 45, what: 'of buyers used an online video site in their home search', from: 'NAR, 2026 Profile of Home Buyers and Sellers' }
+export const RV_FUNNY_LEAD = 'Agents name social media first for leads. Few listings get a video there.'
+export const RV_FUNNY_CHIPS: string[] = ['15, 30 or 60 seconds, vertical', 'The joke lands on the last line', 'About house hunting and you, never a person', 'Your own voice, no Shutap mark']
+export const RV_FUNNY_NOTE = 'No tool can promise views or leads, and Shutap does not.'
+export const RV_SOURCES_NOTE = 'The law is described in general terms and is not legal advice: ask your broker how your state’s advertising rules apply to your videos.'
+export const RV_SOURCES: { name: string; href: string; date: string }[] = [
+  { name: 'National Association of REALTORS, 2025 REALTORS Technology Survey', href: 'https://www.nar.realtor/research-and-statistics/research-reports/realtor-technology-report', date: 'surveyed July 2025; read Dec 6, 2026' },
+  { name: 'National Association of REALTORS, 2026 Profile of Home Buyers and Sellers (Exhibits 3-2 and 7-8)', href: 'https://tcsr.realtor/wp-content/uploads/2026/11/2026-NAR-Profile-of-Buyers-and-Sellers.pdf', date: 'homes bought July 2025 to June 2026, 7,125 responses; read Dec 6, 2026' },
   { name: 'California Assembly Bill 723 (2025), “Real estate: digitally altered images: disclosure”', href: 'https://legiscan.com/CA/text/AB723/', date: 'in effect Jan 1, 2026; read Dec 6, 2026' },
 ]
-
-/** Be funny: what TikTok and Instagram say they look at (their own pages,
- *  sourced on the small business page too), and what that means for one
- *  listing video. Nothing here promises views. */
-export const RV_FUNNY_LEAD = 'No tool can promise views, and Shutap does not. What TikTok and Instagram say they look at is public, though: whether people watch to the end and pass it on. A short video with a joke on the last line is built for both.'
-export const RV_FUNNY_RULES = 'Funny, on your terms: jokes about the market, house hunting and yourself, gentle on the house and never about a person. When a listing calls for it, pick Trustworthy or Luxury instead.'
-const SO = [
-  'Keep it short and save the turn for the last line. A Quick reveal is 15 seconds and three shots.',
-  'Give people a reason to send it to a friend. A joke about house hunting, or about yourself, is one.',
-  'A new agent account can be seen. Each video stands on its own, so film the next one for the same listing.',
-  'Shutap records your voice with the clips, films with your phone’s camera, and puts no Shutap mark on the video.',
-]
-export const RV_FUNNY: { title: string; says: string; so: string }[] = SB_VIEWS.map((v, i) => ({ title: v.title, says: v.says, so: SO[i] ?? v.so }))
-export const RV_FUNNY_SOURCES = SB_SOURCES
 
 export const RV_GETS_LEAD = 'One finished vertical video each time, 15, 30 or 60 seconds long, ready for TikTok, Instagram and other apps.'
 export const RV_GETS: { title: string; body: string }[] = [

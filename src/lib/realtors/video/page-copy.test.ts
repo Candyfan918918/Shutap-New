@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { PLANS, usd } from '../../pricing'
-import { RV_ABOUT, RV_KEYWORDS, RV_COST_LEAD, RV_DEFINITION, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_DEMO_STEPS, RV_DESCRIPTION, RV_FAQ, RV_FREE_LINE, RV_GETS, RV_GETS_LEAD, RV_H1, RV_HEADS, RV_HOW_LEAD, RV_PAINS, RV_PAINS_LEAD, RV_POINTS, RV_VERSUS, RV_AUTH, RV_AUTH_NOTE, RV_AUTH_SOURCES, RV_AUTH_STATS, RV_FUNNY, RV_FUNNY_LEAD, RV_FUNNY_RULES, RV_FUNNY_SOURCES, RV_REAL_SHORT, RV_PLANS, RV_REAL, RV_STEPS, RV_TITLE, RV_TRUST, RV_VIDEOS_LINE, rvStructuredData } from './page-copy'
+import { RV_ABOUT, RV_KEYWORDS, RV_COST_LEAD, RV_DEFINITION, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_DEMO_STEPS, RV_DESCRIPTION, RV_FAQ, RV_FREE_LINE, RV_GETS, RV_GETS_LEAD, RV_H1, RV_HEADS, RV_HOW_LEAD, RV_PAINS, RV_PAINS_LEAD, RV_POINTS, RV_VERSUS, RV_BUYERS, RV_CHART_LEADS, RV_CHART_MARKETED, RV_FUNNY_CHIPS, RV_FUNNY_LEAD, RV_FUNNY_NOTE, RV_LAW, RV_SOURCES, RV_SOURCES_NOTE, RV_REAL_SHORT, RV_PLANS, RV_REAL, RV_STEPS, RV_TITLE, RV_TRUST, RV_VIDEOS_LINE, rvStructuredData } from './page-copy'
 import { SHOOTS } from './shoots'
 
 const all = [
-  RV_TITLE, RV_DESCRIPTION, RV_H1.lead, RV_H1.rest, RV_DEFINITION, RV_FREE_LINE, RV_HOW_LEAD, RV_PAINS_LEAD, RV_REAL_SHORT, RV_FUNNY_LEAD, RV_FUNNY_RULES, RV_AUTH_NOTE, ...RV_POINTS, ...RV_VERSUS.flatMap((r) => [r.what, r.ai, r.us]), ...RV_AUTH.map((x) => x.so), ...RV_FUNNY.map((x) => x.so), RV_GETS_LEAD, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_COST_LEAD, RV_REAL.title, RV_REAL.body, RV_ABOUT.title, RV_ABOUT.helps, RV_ABOUT.body,
+  RV_TITLE, RV_DESCRIPTION, RV_H1.lead, RV_H1.rest, RV_DEFINITION, RV_FREE_LINE, RV_HOW_LEAD, RV_PAINS_LEAD, RV_REAL_SHORT, RV_FUNNY_LEAD, RV_FUNNY_NOTE, RV_SOURCES_NOTE, RV_LAW.tag, RV_LAW.body, RV_LAW.so, RV_CHART_LEADS.title, RV_CHART_MARKETED.title, RV_BUYERS.what, ...RV_FUNNY_CHIPS, ...RV_POINTS, ...RV_VERSUS.flatMap((r) => [r.what, r.ai, r.us]), RV_GETS_LEAD, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_COST_LEAD, RV_REAL.title, RV_REAL.body, RV_ABOUT.title, RV_ABOUT.helps, RV_ABOUT.body,
   ...Object.values(RV_HEADS).flatMap((h) => [h.lead, h.rest]), ...RV_STEPS.flatMap((s) => [s.title, s.body, s.short]), ...RV_PAINS.flatMap((p) => [p.pain, p.fix]), ...RV_GETS.flatMap((g) => [g.title, g.body]),
   ...RV_TRUST.flatMap((t) => [t.title, t.body]), ...RV_DEMO_STEPS, ...RV_PLANS.flatMap((p) => [p.name, p.price, p.per, p.body]), ...RV_FAQ.flatMap((x) => [x.q, x.a]),
 ].join('\n')
@@ -66,21 +66,26 @@ test('the five searches Candy named are answered in the questions, named in Abou
   for (const s of SHOOTS.filter((x) => x.status === 'open')) assert.ok(open.a.includes(s.name), s.name)
 })
 
-test('the page leads with agents\' problems, then authentic and funny, with every outside fact sourced', () => {
-  for (const p of RV_PAINS) { assert.match(p.pain, /^“.+”$/, p.pain); assert.ok(p.fix.length > 30, p.fix) }
+test('the page leads with agents\' problems, then authentic and funny, in few words, with realtor numbers that are sourced', () => {
+  // short enough to scan: a problem in a few words, an answer in one line
+  for (const p of RV_PAINS) { assert.match(p.pain, /^“.+”$/, p.pain); assert.ok(p.pain.length <= 34, p.pain); assert.ok(p.fix.length <= 70, p.fix) }
+  assert.equal(new Set(RV_PAINS.map((p) => p.icon)).size, RV_PAINS.length)
   assert.ok(RV_POINTS.some((x) => x.startsWith('Stay authentic')) && RV_POINTS.some((x) => x.startsWith('Be funny')))
-  assert.equal(RV_VERSUS.length, 6)
-  // what a platform, a survey or a law says always has a source beside it, with the day it was read
-  assert.equal(RV_AUTH.length, 3)
-  assert.equal(RV_AUTH_SOURCES.length, 3)
-  assert.ok(RV_AUTH_SOURCES.some((x) => /AB723/.test(x.href)))
-  assert.equal(RV_AUTH_STATS.length, 3)
-  assert.equal(RV_FUNNY.length, 4)
-  assert.equal(RV_FUNNY_SOURCES.length, 2)
-  for (const x of [...RV_AUTH_SOURCES, ...RV_FUNNY_SOURCES]) { assert.match(x.href, /^https:\/\//); assert.match(x.date, /read (Nov|Dec) \d+, 2026/) }
-  // no views are promised, and the law is not advice
-  assert.match(RV_FUNNY_LEAD, /No tool can promise views, and Shutap does not/)
-  assert.match(RV_AUTH_NOTE, /not legal advice/)
-  // funny never targets a person or who should buy
-  assert.match(RV_FUNNY_RULES, /never about a person/)
+  assert.equal(RV_VERSUS.length, 5)
+  // the numbers are the National Association of REALTORS' own, as read on Dec 6 2026
+  assert.deepEqual(RV_CHART_LEADS.bars.map((b) => [b.label, b.n]), [['Social media', 39], ['CRM', 23], ['Local MLS', 17]])
+  assert.deepEqual(RV_CHART_MARKETED.bars.map((b) => b.n), [86, 70, 62, 50, 26, 21, 6])
+  assert.equal(RV_BUYERS.n, 45)
+  for (const c of [RV_CHART_LEADS, RV_CHART_MARKETED, RV_BUYERS]) assert.match(c.from, /^NAR, 202[56] /)
+  assert.equal(RV_SOURCES.length, 3)
+  assert.equal(RV_SOURCES.filter((x) => /REALTORS/.test(x.name)).length, 2)
+  assert.ok(RV_SOURCES.some((x) => /AB723/.test(x.href)))
+  for (const x of RV_SOURCES) { assert.match(x.href, /^https:\/\//); assert.match(x.date, /read Dec 6, 2026/) }
+  // nothing borrowed from the small business page's numbers
+  assert.ok(!/Animoto|1\.3 billion/.test(JSON.stringify([RV_SOURCES, RV_CHART_LEADS, RV_CHART_MARKETED, RV_BUYERS, RV_LAW])))
+  // no views or leads are promised, and the law is not advice
+  assert.match(RV_FUNNY_NOTE, /No tool can promise views or leads, and Shutap does not/)
+  assert.match(RV_SOURCES_NOTE, /not legal advice/)
+  assert.ok(RV_FUNNY_CHIPS.some((x) => /never a person/.test(x)))
+  assert.ok(RV_FUNNY_LEAD.length <= 90 && RV_REAL_SHORT.length <= 90 && RV_PAINS_LEAD.length <= 90)
 })
