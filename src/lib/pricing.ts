@@ -73,7 +73,7 @@ export const PLAN_SUMMARY: Record<'free' | PaidPlan, string[]> = {
   // Nov 21 2026 (Candy): the small-business video leads each plan. Its videos never carry a mark;
   // the mark line is about bits, kits and toasts.
   free: [`Your first ${SHOP_VIDEO_CAPS.free} small-business videos`, `${BIT_CAPS.free} free bits to start`, 'Your first realtor kit', 'Your first toast', 'Bits, kits and toasts marked “— shutap.com”'],
-  basic: [`${SHOP_VIDEO_CAPS.basic} new small-business video every day`, `${BIT_CAPS.basic} bits a day, with rewrites`, `${KIT_CAPS.basic} realtor kits a month`, `${TOAST_CAPS.basic} toast a month`, 'No watermark'],
+  basic: [`${SHOP_VIDEO_CAPS.basic} new small-business video every day`, `${BIT_CAPS.basic} bits a day, with rewrites`, `${KIT_CAPS.basic} realtor kits a month`, `${TOAST_CAPS.basic} toast a month`, 'No watermark', 'Your portfolio: everything you make, in My creations', 'Unlimited downloads, copies and teleprompter'],
   pro: ['Unlimited bits, kits and toasts', 'No watermark', 'The Mirror'],
 }
 export const PLAN_LINES: Record<PaidPlan, string[]> = { basic: PLAN_SUMMARY.basic, pro: PLAN_SUMMARY.pro }
