@@ -14,7 +14,7 @@
  * creative team your small business doesn't have." and the filming phone sit
  * on top of the six demo screens, which are small and in one row, as the
  * Realtors section has. "Your business, funnier." and its paragraph are gone. */
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, memo, useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from '@tanstack/react-router'
 import { trackEvent } from '@/lib/tracking'
@@ -25,8 +25,16 @@ import { forwardToBits } from '../ProductHome'
 import '@/components/feed/feed.css'
 import './sbHome.css'
 
-/** The homepage markup with the Realtors section in its place. */
-const HOME_HTML = SB_HOME_HTML.replace('<!--REALTORS-->', HOME_REALTORS_HTML)
+/** The homepage markup with the Realtors section in its place. One object, made once: React puts the markup
+ *  in again whenever it is handed a new one, and that throws away the boxes the demo phones sit in. */
+const HOME_PROP = { __html: SB_HOME_HTML.replace('<!--REALTORS-->', HOME_REALTORS_HTML) }
+/** The page's own markup. Drawn once and never again (nothing in it depends on what the page knows later), so
+ *  the demo phones placed inside it stay where they are.
+ *  Dec 6 2026: on the published site the six Realtors phones were empty boxes. The markup had been put in a
+ *  second time after the phones were given their boxes, so they were drawn into boxes no longer on the page. */
+const HomeMarkup = memo(function HomeMarkup({ box }: { box: RefObject<HTMLDivElement | null> }) {
+  return <div ref={box} className="shp-home" dangerouslySetInnerHTML={HOME_PROP} />
+})
 /** The Realtors demo (the product's own screens) is loaded after the page, so the homepage itself stays light. */
 const DemoScreen = lazy(() => import('@/pages/realtors/video/Demo').then((m) => ({ default: m.DemoScreen })))
 /** One list per phone, made once, so a phone is not started again on every draw. */
@@ -65,15 +73,32 @@ export function SmallBusinessHome() {
       }
     }
     root.addEventListener('click', onClick)
-    setPhones([...root.querySelectorAll<HTMLElement>('[data-rv-screen]')].map((box) => ({ box, at: Number(box.dataset.rvScreen) })).filter((x) => Number.isInteger(x.at)))
     // the finished-video demos are muted loops; some browsers need a nudge
     root.querySelectorAll('video').forEach((v) => { v.muted = true; void v.play?.().catch(() => {}) })
     return () => root.removeEventListener('click', onClick)
   }, [navigate])
 
+  // The demo phones go into the boxes the Realtors section has for them. The boxes are looked for again
+  // whenever the markup under the page changes, so a phone is never left drawing into a box that is gone.
+  useEffect(() => {
+    const root = ref.current
+    if (!root) return
+    const find = () => setPhones((old) => {
+      const now = [...root.querySelectorAll<HTMLElement>('[data-rv-screen]')].map((box) => ({ box, at: Number(box.dataset.rvScreen) })).filter((x) => Number.isInteger(x.at))
+      if (old.length === now.length && old.every((o, i) => o.box === now[i]!.box)) return old
+      // a box new to the page starts empty: anything already in it is not a phone React is drawing
+      for (const x of now) if (!old.some((o) => o.box === x.box)) x.box.replaceChildren()
+      return now
+    })
+    find()
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(find) : null
+    mo?.observe(root, { childList: true })
+    return () => mo?.disconnect()
+  }, [])
+
   return (
     <div>
-      <div ref={ref} className="shp-home" dangerouslySetInnerHTML={{ __html: HOME_HTML }} />
+      <HomeMarkup box={ref} />
       {phones.map((x) => createPortal(<Suspense fallback={null}><DemoScreen at={only(x.at)} scale={0.7} /></Suspense>, x.box, String(x.at)))}
       <div className="fd" style={{ minHeight: 0 }}>
         <Footer />
