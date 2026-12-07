@@ -72,7 +72,13 @@ function sampleVariantBehindHeader(headerEl: HTMLElement | null): Variant | null
       return luminance(rgba[0], rgba[1], rgba[2]) < 0.35 ? 'dark' : 'light'
     }
     if (bgImg && bgImg !== 'none') {
-      // Assume gradients/images are dark unless the color is also opaque light.
+      // A gradient is judged by its own colors (a pale pink hero is light);
+      // only a picture, whose colors can't be read here, is assumed dark.
+      const stops = bgImg.includes('url(') ? [] : (bgImg.match(/rgba?\([^)]*\)/g) ?? []).map(parseRgb).filter((c): c is NonNullable<ReturnType<typeof parseRgb>> => !!c && c[3] > 0.1)
+      if (stops.length) {
+        const avg = stops.reduce((t, c) => t + luminance(c[0], c[1], c[2]), 0) / stops.length
+        return avg < 0.35 ? 'dark' : 'light'
+      }
       return 'dark'
     }
     node = node.parentElement
