@@ -35,7 +35,7 @@ export function RealtorsDesk({ admin, onContinue, early = false }: { admin: bool
             <div className="rvk-go">
               <PhoneCode size={124} />
               <div>
-                <h2>Start on your phone</h2>
+                <h2>Start shooting on your phone</h2>
                 <p>Scan the code with your phone camera, or open <b>{SHOWN}</b> on your phone.</p>
                 <p className="free">{RV_FREE_LINE}</p>
               </div>
