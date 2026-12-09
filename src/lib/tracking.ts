@@ -4,6 +4,7 @@
 import { recordVisit, trackEventFn, upsertMyProfile } from './tracking.functions'
 import { phCapture, posthogIdentify } from './posthog'
 import { isProdHost } from './env'
+import { pixelSignUp } from './openai-pixel'
 import { DEFAULT_PRODUCT, type Product } from './product'
 
 
@@ -33,6 +34,8 @@ export async function trackEvent(name: string, properties: Record<string, unknow
   const props: Record<string, unknown> = { product: DEFAULT_PRODUCT as Product, ...properties }
   try { if (window.localStorage.getItem('shutap_smoke') === '1') props.smoke = true } catch { /* noop */ }
   void phCapture(name, props)
+  // ChatGPT ads: a new account counts as the "Sign up" conversion in Ads Manager
+  if (name === 'sign_up_completed') pixelSignUp()
   try {
     await trackEventFn({ data: { session_id, name, properties: props } })
   } catch { /* noop */ }
