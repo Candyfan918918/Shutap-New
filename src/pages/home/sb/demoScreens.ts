@@ -23,8 +23,9 @@ function screens(html: string): string[] {
   for (let i = html.indexOf(open, row); i >= 0 && out.length < 6; i = html.indexOf(open, i + open.length)) {
     // videos start when their screen is the one showing, not all at once on load
     const one = divAt(html, i).replace(/<video /g, '<video preload="none" ').replace(/ autoplay=""/g, '')
-      // the filming clip is the first thing the walkthrough shows, so it gets a still to paint at once
-      .replace('preload="none" src="/home/sb/barista-clean.mp4"', 'preload="auto" poster="/home/sb/barista-clean-poster.jpg" src="/home/sb/barista-clean.mp4"')
+      // the filming clip is the first thing the walkthrough shows, so it gets a still to paint at once;
+      // the clip itself waits until it plays (Dec 9 2026: on a phone it held the page back)
+      .replace('preload="none" src="/home/sb/barista-clean.mp4"', 'preload="none" poster="/home/sb/barista-clean-poster.jpg" src="/home/sb/barista-clean.mp4"')
     if (one) out.push(one)
   }
   return out

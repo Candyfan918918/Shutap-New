@@ -10,7 +10,12 @@ import { PLANS, usd } from '@/lib/pricing'
 import { SHOP_VIDEO_CAPS } from '@/lib/entitlements'
 import { SB_ABOUT, SB_FAQ, SB_GET, SB_GET_SHORT, SB_HEADS, SB_REAL_NOTE, SB_REAL_SHORT, SB_REAL_SOURCES, SB_REAL_STATS, SB_SCREENS, SB_SOURCES, SB_VERSUS, SB_VIEWS, SB_VIEWS_INTRO, SB_VIEWS_SHORT } from '@/lib/shops/page-copy'
 import { SB_DEMO_SCREENS } from '@/pages/home/sb/demoScreens'
-import { SB_BA_HTML, SB_UP_HTML } from '@/pages/home/sb/sbMoved'
+import { SB_BA_HTML as BA_HTML, SB_UP_HTML as UP_HTML } from '@/pages/home/sb/sbMoved'
+
+/** The moved homepage clips start when scrolled to, not as the page loads. */
+const quiet = (html: string) => html.replace(/ autoplay=""/g, ' preload="none"')
+const SB_UP_HTML = quiet(UP_HTML)
+const SB_BA_HTML = quiet(BA_HTML)
 import '@/pages/home/sb/sbHome.css'
 import { Benefits } from './Benefits'
 
@@ -24,7 +29,24 @@ export function SmallBusinessInfo({ onStart }: { onStart: () => void }) {
   const start = (where: string) => { ev('sb_info_cta', { where }); onStart() }
   const root = useRef<HTMLDivElement>(null)
   // the screens drawn in the how-to row play their clips, muted
-  useEffect(() => { root.current?.querySelectorAll<HTMLVideoElement>('.sbi-shot video, .sbi-x video').forEach((v) => { v.muted = true; v.loop = true; void v.play().catch(() => {}) }) }, [])
+  // Dec 9 2026: the demo clips wait for the page to finish loading, then play
+  // only while on screen, so on a phone the headline and buttons get the
+  // connection first. They look the same once they play.
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    let io: IntersectionObserver | null = null
+    const start = () => {
+      const vids = [...el.querySelectorAll<HTMLVideoElement>('.sbi-shot video, .sbi-x video')]
+      vids.forEach((v) => { v.muted = true; v.loop = true })
+      if (typeof IntersectionObserver === 'undefined') { vids.forEach((v) => void v.play().catch(() => {})); return }
+      io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target as HTMLVideoElement; if (e.isIntersecting) void v.play().catch(() => {}); else v.pause() }), { rootMargin: '200px 0px' })
+      vids.forEach((v) => io!.observe(v))
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => { window.removeEventListener('load', start); io?.disconnect() }
+  }, [])
   const opened = (what: string) => (e: SyntheticEvent<HTMLDetailsElement>) => { if (e.currentTarget.open) ev('sb_info_open', { what }) }
   const faq = (x: { q: string; a: string }) => (
     <details key={x.q} onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) ev('sb_info_faq', { q: x.q.slice(0, 60) }) }}>

@@ -1,68 +1,21 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Route as RootRoute } from "./__root";
-import { ogImageMeta } from "@/lib/seo/meta";
 import { ContentPage } from "@/components/seo/ContentPage";
 import { SeoPage } from "@/components/seo/SeoPage";
-import { SITE_URL } from "@/lib/site";
-import { breadcrumbScript } from "@/lib/seo/breadcrumbs";
 import { GUIDE_TOPICS, getTopic, guidePath, guidesInTopic, topicPath } from "@/lib/seo/guides";
+import { topicHead } from "@/lib/seo/heads.functions";
 
 // Topic hub: one cluster of guides, newest first. Grows on its own as the
 // daily article agent adds files with this topic.
 export const Route = createFileRoute("/guides/topic/$topic")({
   codeSplitGroupings: [["component"]],
-  loader: ({ params }) => {
-    const t = getTopic(params.topic);
-    if (!t || guidesInTopic(t.id).length === 0) throw notFound({ routeId: "/guides/topic/$topic" });
-    return { topic: t.id };
+  // Dec 9 2026: the head is built on the server (keeps guide text out of the main script)
+  loader: async ({ params }) => {
+    const r = await topicHead({ data: { topic: params.topic } });
+    if (!r) throw notFound({ routeId: "/guides/topic/$topic" });
+    return r;
   },
-  head: ({ params }) => {
-    const t = getTopic(params.topic);
-    if (!t) return { meta: [{ title: "Not found — Shutap" }, { name: "robots", content: "noindex, follow" }] };
-    const path = topicPath(t.id);
-    const url = `${SITE_URL}${path}`;
-    const list = guidesInTopic(t.id);
-    return {
-      meta: [
-        { title: t.title },
-        { name: "description", content: t.description },
-        { property: "og:title", content: t.title },
-        { property: "og:description", content: t.description },
-        { property: "og:type", content: "website" },
-        { property: "og:url", content: url },
-        ...ogImageMeta(),
-        { name: "twitter:title", content: t.title },
-        { name: "twitter:description", content: t.description },
-      ],
-      links: [{ rel: "canonical", href: url }],
-      scripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            name: t.label,
-            description: t.description,
-            url,
-            mainEntity: {
-              "@type": "ItemList",
-              numberOfItems: list.length,
-              itemListElement: list.map((g, i) => ({
-                "@type": "ListItem",
-                position: i + 1,
-                url: `${SITE_URL}${guidePath(g.slug)}`,
-                name: g.h1,
-              })),
-            },
-          }),
-        },
-        breadcrumbScript([
-          { name: "Guides", path: "/guides" },
-          { name: t.label, path },
-        ]),
-      ],
-    };
-  },
+  head: ({ loaderData }) => loaderData?.head ?? { meta: [{ title: "Not found — Shutap" }, { name: "robots", content: "noindex, follow" }] },
   component: TopicRoute,
   errorComponent: (props) => {
     const ErrorPage = RootRoute.options.errorComponent;

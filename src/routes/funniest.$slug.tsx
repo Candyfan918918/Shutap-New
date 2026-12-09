@@ -1,10 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { ogImageMeta } from "@/lib/seo/meta";
 import { SeoPage } from "@/components/seo/SeoPage";
 import { FunniestPage } from "@/components/seo/FunniestPage";
-import { SITE_URL } from "@/lib/site";
-import { breadcrumbScript } from "@/lib/seo/breadcrumbs";
 import { FUNNIEST, FUNNIEST_HUB, funniestPath, getFunniest, type FunniestEntry } from "@/lib/seo/funniest";
+import { funniestHead } from "@/lib/seo/heads.functions";
 
 /** Related entries, falling back to the newest other entries so every page links two siblings. */
 function siblings(e: FunniestEntry): FunniestEntry[] {
@@ -18,77 +16,13 @@ function siblings(e: FunniestEntry): FunniestEntry[] {
 }
 
 export const Route = createFileRoute("/funniest/$slug")({
-  loader: ({ params }) => {
-    const e = getFunniest(params.slug);
-    if (!e) throw notFound();
-    return { slug: e.slug };
+  // Dec 9 2026: the head is built on the server (keeps every entry out of the main script)
+  loader: async ({ params }) => {
+    const r = await funniestHead({ data: { slug: params.slug } });
+    if (!r) throw notFound();
+    return r;
   },
-  head: ({ params }) => {
-    const e = getFunniest(params.slug);
-    if (!e) {
-      return { meta: [{ title: "Not found — Shutap" }, { name: "robots", content: "noindex, follow" }] };
-    }
-    const path = funniestPath(e.slug);
-    const url = `${SITE_URL}${path}`;
-    const jsonLd = {
-      "@context": "https://schema.org",
-      "@type": "Article",
-      headline: e.h1,
-      description: e.description,
-      abstract: e.answer,
-      url,
-      datePublished: e.published,
-      dateModified: e.updated ?? e.published,
-      about: { "@type": "Person", name: e.pick.name, description: e.pick.role },
-      mentions: e.runnersUp.map((p) => ({ "@type": "Person", name: p.name })),
-      citation: e.sources.map((s) => ({
-        "@type": "CreativeWork",
-        name: s.label,
-        url: s.url,
-        publisher: { "@type": "Organization", name: s.publisher },
-        ...(s.date ? { datePublished: s.date } : {}),
-      })),
-      author: { "@type": "Organization", name: "Shutap", url: SITE_URL },
-      publisher: { "@type": "Organization", name: "Shutap", url: SITE_URL },
-    };
-    return {
-      meta: [
-        { title: e.title },
-        { name: "description", content: e.description },
-        { property: "og:title", content: e.title },
-        { property: "og:description", content: e.description },
-        { property: "og:type", content: "article" },
-        { property: "og:url", content: url },
-        ...ogImageMeta(),
-        { name: "twitter:title", content: e.title },
-        { name: "twitter:description", content: e.description },
-      ],
-      links: [{ rel: "canonical", href: url }],
-      scripts: [
-        { type: "application/ld+json", children: JSON.stringify(jsonLd) },
-        ...(e.faq.length
-          ? [
-              {
-                type: "application/ld+json",
-                children: JSON.stringify({
-                  "@context": "https://schema.org",
-                  "@type": "FAQPage",
-                  mainEntity: e.faq.map((f) => ({
-                    "@type": "Question",
-                    name: f.q,
-                    acceptedAnswer: { "@type": "Answer", text: f.a },
-                  })),
-                }),
-              },
-            ]
-          : []),
-        breadcrumbScript([
-          { name: "The funniest", path: FUNNIEST_HUB },
-          { name: e.h1, path },
-        ]),
-      ],
-    };
-  },
+  head: ({ loaderData }) => loaderData?.head ?? { meta: [{ title: "Not found — Shutap" }, { name: "robots", content: "noindex, follow" }] },
   component: FunniestRoute,
   notFoundComponent: () => (
     <SeoPage>

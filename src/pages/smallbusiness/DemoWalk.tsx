@@ -28,8 +28,12 @@ export function DemoWalk({ size }: { size?: number }) {
   useEffect(() => {
     // the filming screen holds for three seconds, the others one second each
     const t = window.setTimeout(() => setAt((i) => (i + 1) % SLIDES.length), at === FILM ? 3000 : 1000)
-    box.current?.querySelectorAll<HTMLElement>('.sb-walk-one').forEach((one, i) => one.querySelectorAll('video').forEach((v) => { v.muted = true; if (i === at) void v.play().catch(() => {}); else v.pause() }))
-    return () => window.clearTimeout(t)
+    // Dec 9 2026: the showing clip plays once the page has finished loading
+    // (until then its still frame shows), so the headline and button come first
+    const play = () => box.current?.querySelectorAll<HTMLElement>('.sb-walk-one').forEach((one, i) => one.querySelectorAll('video').forEach((v) => { v.muted = true; if (i === at) void v.play().catch(() => {}); else v.pause() }))
+    if (document.readyState === 'complete') play()
+    else window.addEventListener('load', play, { once: true })
+    return () => { window.clearTimeout(t); window.removeEventListener('load', play) }
   }, [at])
   return (
     <div className="sb-walk shp-home" ref={box} aria-label="How it works, screen by screen">

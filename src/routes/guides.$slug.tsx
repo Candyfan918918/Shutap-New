@@ -1,12 +1,11 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { writerCopyFor } from '@/lib/seo/writer-copy'
 import { Route as RootRoute } from "./__root";
-import { ogImageMeta } from "@/lib/seo/meta";
 import { ContentPage } from "@/components/seo/ContentPage";
 import { SeoPage } from "@/components/seo/SeoPage";
-import { SITE_URL } from "@/lib/site";
-import { breadcrumbScript } from "@/lib/seo/breadcrumbs";
-import { GUIDES, GUIDE_SLUG_REDIRECTS, getGuide, getTopic, guidePath, topicPath } from "@/lib/seo/guides";
+import { GUIDES, getGuide, getTopic, guidePath, topicPath } from "@/lib/seo/guides";
+import { GUIDE_SLUG_REDIRECTS } from "@/lib/seo/guide-redirects";
+import { guideHead } from "@/lib/seo/heads.functions";
 
 export const Route = createFileRoute("/guides/$slug")({
   // Keep boundary options in the registered route; only the page is lazy.
@@ -16,88 +15,14 @@ export const Route = createFileRoute("/guides/$slug")({
     if (moved?.startsWith("/")) throw redirect({ href: moved, statusCode: 301 });
     if (moved) throw redirect({ to: "/guides/$slug", params: { slug: moved }, statusCode: 301 });
   },
-  loader: ({ params }) => {
-    const guide = getGuide(params.slug);
-    if (!guide) throw notFound({ routeId: "/guides/$slug" });
-    return { slug: guide.slug };
+  // Dec 9 2026: the head is built on the server, so the article text stays
+  // out of the script every page loads (it only comes with the page itself)
+  loader: async ({ params }) => {
+    const r = await guideHead({ data: { slug: params.slug } });
+    if (!r) throw notFound({ routeId: "/guides/$slug" });
+    return r;
   },
-  head: ({ params }) => {
-    const g = getGuide(params.slug);
-    if (!g) {
-      return { meta: [{ title: "Not found — Shutap" }, { name: "robots", content: "noindex, follow" }] };
-    }
-    const path = guidePath(g.slug);
-    const url = `${SITE_URL}${path}`;
-    const jsonLd =
-      g.kind !== "tool"
-        ? {
-            "@context": "https://schema.org",
-            "@type": "Article",
-            headline: g.h1,
-            description: g.description,
-            url,
-            datePublished: g.published,
-            dateModified: g.updated ?? g.published,
-            ...(g.keyword ? { keywords: g.keyword } : {}),
-            ...(g.sources?.length ? { citation: g.sources.map((s) => s.url) } : {}),
-            author: { "@type": "Organization", name: "Shutap", url: SITE_URL },
-            publisher: { "@type": "Organization", name: "Shutap", url: SITE_URL },
-          }
-        : {
-            "@context": "https://schema.org",
-            "@type": "WebPage",
-            name: g.h1,
-            description: g.description,
-            url,
-            datePublished: g.published,
-            about: {
-              "@type": "SoftwareApplication",
-              name: "Shutap",
-              applicationCategory: "EntertainmentApplication",
-              operatingSystem: "Web",
-              url: SITE_URL,
-              offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-            },
-          };
-    return {
-      meta: [
-        { title: g.title },
-        { name: "description", content: g.description },
-        { property: "og:title", content: g.title },
-        { property: "og:description", content: g.description },
-        { property: "og:type", content: g.kind !== "tool" ? "article" : "website" },
-        { property: "og:url", content: url },
-        ...ogImageMeta(),
-        { name: "twitter:title", content: g.title },
-        { name: "twitter:description", content: g.description },
-      ],
-      links: [{ rel: "canonical", href: url }],
-      scripts: [
-        { type: "application/ld+json", children: JSON.stringify(jsonLd) },
-        ...(g.faq?.length
-          ? [
-              {
-                type: "application/ld+json",
-                children: JSON.stringify({
-                  "@context": "https://schema.org",
-                  "@type": "FAQPage",
-                  mainEntity: g.faq.map((f) => ({
-                    "@type": "Question",
-                    name: f.q,
-                    acceptedAnswer: { "@type": "Answer", text: f.a },
-                  })),
-                }),
-              },
-            ]
-          : []),
-        breadcrumbScript([
-          { name: "Guides", path: "/guides" },
-          ...(g.topic ? [{ name: getTopic(g.topic)?.label ?? g.topic, path: topicPath(g.topic) }] : []),
-          { name: g.h1, path },
-        ]),
-      ],
-    };
-  },
+  head: ({ loaderData }) => loaderData?.head ?? { meta: [{ title: "Not found — Shutap" }, { name: "robots", content: "noindex, follow" }] },
   component: GuideRoute,
   errorComponent: (props) => {
     const ErrorPage = RootRoute.options.errorComponent;
