@@ -72,7 +72,7 @@ export function FunniestPage({
   const realtor = product.kind === 'realtors'
   const toasts = product.kind === 'toasts' ? product : null
   // a funniest page about small business gets the business-name box once /smallbusiness is open (Nov 21 2026)
-  const sbPage = !realtor && !toasts && isSmallBusinessContent(entry.slug, entry.h1)
+  const sbPage = !realtor && !toasts && (entry.product === 'smallbusiness' || isSmallBusinessContent(entry.slug, entry.h1))
   const sbOpen = useSmallBusinessOpen()
   const sb = sbPage && !!sbOpen
   const basis = entry.sources.filter((s) => s.kind === 'ranking' || s.kind === 'profile').slice(0, 3)

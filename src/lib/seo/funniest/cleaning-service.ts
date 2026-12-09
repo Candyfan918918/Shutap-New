@@ -180,7 +180,7 @@ const entry: FunniestEntry = {
       a: "Put the joke on the job, the grime or yourself. Angelino's story works because he is the one who got the address wrong, and the homeowners came out of it with a clean condo. Never show or describe a client's home in a way they could be recognized by.",
     },
   ],
-  product: "bits",
+  product: "smallbusiness",
   related: ["auto-repair-shop", "cafe-owner"],
   published: "2026-11-27",
   updated: "2026-11-27",

@@ -188,7 +188,7 @@ const entry: FunniestEntry = {
       a: "Some dealers report it, without figures. Kerber told USA TODAY in July 2024 the series had brought in foot traffic, and Carscoops quoted Central Houston Nissan's Chris Gates saying the clips helped sales. A University at Albany marketer told Spectrum News the gain is brand awareness more than specific sales.",
     },
   ],
-  product: "bits",
+  product: "smallbusiness",
   related: ["auto-repair-shop", "small-business-tiktok"],
   published: "2026-12-08",
   updated: "2026-12-08",

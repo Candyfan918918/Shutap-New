@@ -125,8 +125,9 @@ export interface FunniestEntry {
    * Optional: the Shutap product this page puts in front of its reader.
    * Left out, it is picked from the slug and category (listings and agents →
    * realtors; toasts and speeches → toasts; everything else → bits).
+   * "smallbusiness" = a page for owners of a trade: the /smallbusiness box.
    */
-  product?: "bits" | "realtors" | "toasts";
+  product?: "bits" | "realtors" | "toasts" | "smallbusiness";
   /** Slugs of related entries. */
   related: string[];
   /** ISO dates. */

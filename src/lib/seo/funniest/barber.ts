@@ -194,7 +194,7 @@ const entry: FunniestEntry = {
       a: "No count of barbers exists, but The Canadian Press reported on August 6, 2025 that more than seven million videos had been posted under the barber hashtag on TikTok, and that Quebec barbershops building brands there were seeing more teenage clients.",
     },
   ],
-  product: "bits",
+  product: "smallbusiness",
   related: ["salon-owner", "nail-tech"],
   published: "2026-12-02",
   updated: "2026-12-02",

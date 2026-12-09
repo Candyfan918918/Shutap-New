@@ -164,7 +164,7 @@ const entry: FunniestEntry = {
       a: "A TikTok format Plumber magazine wrote up on July 2, 2024: tradespeople finish the line \"I'm a plumber, of course I…\" with a deadpan, tongue-in-cheek boast about the job, such as treating the workday as their workout.",
     },
   ],
-  product: "bits",
+  product: "smallbusiness",
   related: ["auto-repair-shop", "cleaning-service"],
   published: "2026-12-01",
   updated: "2026-12-01",

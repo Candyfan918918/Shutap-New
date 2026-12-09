@@ -166,7 +166,7 @@ const entry: FunniestEntry = {
       a: "No. WBUR reported in July 2026 that Kilmer once ran a solo repair business in Houston, then hosted a local TV car show for 13 years before moving to YouTube in 2007. He now films in his driveway and garage in Portsmouth, Rhode Island.",
     },
   ],
-  product: "bits",
+  product: "smallbusiness",
   related: ["cafe-owner", "salon-owner"],
   published: "2026-11-26",
   updated: "2026-11-26",

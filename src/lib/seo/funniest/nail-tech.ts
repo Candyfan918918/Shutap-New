@@ -144,7 +144,7 @@ const entry: FunniestEntry = {
       a: "The two styles on this page cost nothing: restage a clip everyone knows inside your own shop and end on a plain offer, as Henry Pro Nails does, or film a short confession about the trade, as Nikki did from the alley behind her Tampa salon.",
     },
   ],
-  product: "bits",
+  product: "smallbusiness",
   related: ["salon-owner", "cafe-owner"],
   published: "2026-11-24",
   updated: "2026-11-24",
