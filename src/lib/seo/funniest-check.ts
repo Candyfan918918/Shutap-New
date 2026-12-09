@@ -126,6 +126,13 @@ export function funniestProblems(e: FunniestEntry, all: FunniestEntry[], today?:
     if (n < 12 || n > 80) p.push(`FAQ answer is ${n} words (want 12–80): ${f.q}`);
   }
 
+  // --- where the page sends its reader (Candy, 2026-12-09) ---
+  // Business pages from Dec 10 2026 on are for owners or realtors only: an owner's
+  // page must end in the /smallbusiness box, a real estate page in /realtors.
+  if (e.field === "business" && e.published >= "2026-12-10" && e.product !== "smallbusiness" && e.product !== "realtors") {
+    p.push('a business page must set product "smallbusiness" (owners) or "realtors" (real estate and loan officers)');
+  }
+
   // --- dates ---
   if (!DATE.test(e.published) || e.published.length !== 10) p.push(`published must be YYYY-MM-DD (got ${e.published})`);
   if (e.updated && (e.updated.length !== 10 || !DATE.test(e.updated) || e.updated < e.published)) p.push(`updated must be YYYY-MM-DD and not before published (got ${e.updated})`);
