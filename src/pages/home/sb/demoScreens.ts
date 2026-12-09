@@ -15,6 +15,17 @@ function divAt(html: string, start: number): string {
   return ''
 }
 
+/** Dec 9 2026: every demo clip carries a still frame, so a clip that hasn't
+ *  started yet shows its first picture, never an empty box. */
+const STILLS: Record<string, string> = {
+  '/home/sb/barista-clean.mp4': '/home/sb/barista-clean-poster.jpg',
+  '/home/sb/barista-smile.mp4': '/home/sb/barista-smile-poster.jpg',
+}
+export function withStills(html: string): string {
+  return html.replace(/<video ([^>]*?)src="([^"]+)"/g, (m, before: string, src: string) =>
+    STILLS[src] && !before.includes('poster=') ? `<video ${before}poster="${STILLS[src]}" src="${src}"` : m)
+}
+
 function screens(html: string): string[] {
   const row = html.indexOf('class="x-sbrow"')
   if (row < 0) return []
@@ -26,7 +37,7 @@ function screens(html: string): string[] {
       // the filming clip is the first thing the walkthrough shows, so it gets a still to paint at once;
       // the clip itself waits until it plays (Dec 9 2026: on a phone it held the page back)
       .replace('preload="none" src="/home/sb/barista-clean.mp4"', 'preload="none" poster="/home/sb/barista-clean-poster.jpg" src="/home/sb/barista-clean.mp4"')
-    if (one) out.push(one)
+    if (one) out.push(withStills(one))
   }
   return out
 }

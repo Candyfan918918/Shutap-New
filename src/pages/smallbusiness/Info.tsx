@@ -9,11 +9,11 @@ import { trackEvent } from '@/lib/tracking'
 import { PLANS, usd } from '@/lib/pricing'
 import { SHOP_VIDEO_CAPS } from '@/lib/entitlements'
 import { SB_ABOUT, SB_FAQ, SB_GET, SB_GET_SHORT, SB_HEADS, SB_REAL_NOTE, SB_REAL_SHORT, SB_REAL_SOURCES, SB_REAL_STATS, SB_SCREENS, SB_SOURCES, SB_VERSUS, SB_VIEWS, SB_VIEWS_INTRO, SB_VIEWS_SHORT } from '@/lib/shops/page-copy'
-import { SB_DEMO_SCREENS } from '@/pages/home/sb/demoScreens'
+import { SB_DEMO_SCREENS, withStills } from '@/pages/home/sb/demoScreens'
 import { SB_BA_HTML as BA_HTML, SB_UP_HTML as UP_HTML } from '@/pages/home/sb/sbMoved'
 
 /** The moved homepage clips start when scrolled to, not as the page loads. */
-const quiet = (html: string) => html.replace(/ autoplay=""/g, ' preload="none"')
+const quiet = (html: string) => withStills(html.replace(/ autoplay=""/g, ' preload="none"'))
 const SB_UP_HTML = quiet(UP_HTML)
 const SB_BA_HTML = quiet(BA_HTML)
 import '@/pages/home/sb/sbHome.css'
