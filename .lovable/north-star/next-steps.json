@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "run_id": "01a25cd4-085a-752f-ae37-60f93dd0f3b9",
+  "refreshed_at": "2026-12-09T22:05:45.531196829Z",
+  "period": "Dec 2 – Dec 9, 2026",
+  "window": {
+    "from": "2026-12-02",
+    "to": "2026-12-09",
+    "visits": 244
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "share-bit-before-sign-in",
+      "title": "Let first-time visitors share their finished bit",
+      "status": "open",
+      "problem": "First-time visitors can't send or keep the bit they just made",
+      "cause": "On a finished bit, keep it, save as a picture or PDF, and post it to a Room all open sign-in first, so a new visitor can't pass the bit on.",
+      "kind": "feature",
+      "target": {
+        "metric": "Bits and joke cards shared or saved each week",
+        "window_days": 14
+      },
+      "cta": "Add a Share button to bits",
+      "change": "Show Share on a guest's finished bit with the marked picture, so they can send it before signing in.",
+      "message": "On a finished bit, a visitor who hasn't signed in can't share or save it: \"keep it · sign in free\", \"save as a picture or PDF\" and \"post it to a Room\" all open sign-in first. Add a Share button for guests that sends the marked picture of their bit through the phone's share sheet, with a copy option on computers, and keep My creations behind sign-in. Step ID: share-bit-before-sign-in in .lovable/north-star/next-steps.json.",
+      "context": "The bits page and the bit writer embedded on guide pages: for a guest, every save or share action on a finished bit opens sign-in; signed-in visitors already get the picture through the share sheet in the download sheet. 8 visits opened the bits page in Dec 2–9; 244 visits in total, none looked automated. Shares and downloads already go to the app's own event log through its server function, so no new counting is needed."
+    },
+    {
+      "id": "bits-on-home-page",
+      "title": "Put Bits back on the home page",
+      "status": "open",
+      "problem": "Home page visitors can't find the joke writer",
+      "cause": "The home page shows Small business, Realtors, Toasts and Products, and the top menu hides Bits, so the joke writer is only linked in the footer.",
+      "kind": "change",
+      "target": {
+        "metric": "Bits and joke cards shared or saved each week",
+        "window_days": 14
+      },
+      "cta": "Add Bits to the home page",
+      "change": "Add a Bits tile beside Toasts in the product row and the menu, so visitors can start a bit.",
+      "message": "Bits and joke cards shared or saved is my main goal, but the home page's product tiles and the top menu leave Bits out, so home visitors only reach the joke writer through the footer. In Dec 2–9, 12 visits landed on the home page and none of them opened the bits page. Add a Bits tile to the home page's product row and put Bits back in the products menu. Step ID: bits-on-home-page in .lovable/north-star/next-steps.json.",
+      "journey_step": "Opened the joke writer",
+      "context": "In Dec 2–9: 244 visits in total, none looked automated; 12 visits landed on the home page and 0 of them opened the bits page; 8 visits opened the bits page, all of them landing there directly. The header code notes that Bits is hidden from the menu \"for now\"; the bits page still works."
+    }
+  ]
+}
