@@ -491,7 +491,10 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
   if (desk === 'desk') return <DeskGate admin={admin} name={d.name} city={d.city} onContinue={() => setDesk('phone')} />
 
   return (
-    <div className="sb" data-ph-private>
+    // Session replay: only the welcome screen (Shutap's own copy) is shown;
+    // every other step holds the owner's business, story or skits and has its
+    // text masked (privacy policy §2).
+    <div className="sb" data-ph-private={!busy && step === 'welcome' ? undefined : ''}>
       <div className="sb-phone">
         <div className="sb-top">
           {back ? (

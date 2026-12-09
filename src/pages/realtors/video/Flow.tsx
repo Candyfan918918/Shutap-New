@@ -715,8 +715,13 @@ export function RealtorsVideoFlow({ onStep }: { /** told which screen is showing
 
   if (desk) return <RealtorsDesk admin={admin} onContinue={() => setDesk(false)} />
 
+  // Session replay: only the welcome screen (Shutap's own copy) is shown;
+  // every other step holds the agent's listing, facts, script or films and
+  // has its text masked (privacy policy §2).
+  const onWelcome = !testScript && !busy && !waiting && step === 'welcome'
+
   return (
-    <div className="sb rv">
+    <div className="sb rv" data-ph-private={onWelcome ? undefined : ''}>
       <div className="sb-phone">
         <div className="sb-top">
           {back && !busy && step !== 'film' ? (

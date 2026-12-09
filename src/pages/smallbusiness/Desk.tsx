@@ -33,7 +33,7 @@ export function DeskGate({ admin, onContinue, name = '', city = '', early = fals
   // the screens drawn in the step-by-step section play their clips, muted
   useEffect(() => { root.current?.querySelectorAll<HTMLVideoElement>('.sbd-shot video').forEach((v) => { v.muted = true; v.loop = true; void v.play().catch(() => {}) }) }, [])
   return (
-    <div className={early ? 'sb sbd sb-pre-desk' : 'sb sbd'} data-ph-private ref={root}>
+    <div className={early ? 'sb sbd sb-pre-desk' : 'sb sbd'} ref={root}>
       <section className="sbd-hero">
         <div className="sbd-wrap sbd-hero-in">
           <div className="sbd-hero-txt">

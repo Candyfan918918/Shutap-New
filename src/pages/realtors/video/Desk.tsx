@@ -24,7 +24,7 @@ export function RealtorsDesk({ admin, onContinue, early = false }: { admin: bool
   useEffect(() => { if (!early) void trackEvent('rv_desk_view', { product: 'realtors', surface: 'video' }) }, [early])
   const Title = early ? 'p' : 'h1'
   return (
-    <div className={early ? 'rvk rv-pre-desk' : 'rvk'} data-ph-private>
+    <div className={early ? 'rvk rv-pre-desk' : 'rvk'}>
       <section className="rvk-hero">
         <div className="rvk-wrap rvk-hero-in">
           <div>

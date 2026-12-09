@@ -66,11 +66,9 @@ export const Route = createFileRoute('/realtors/')({
 function RealtorsHome() {
   const { video } = Route.useLoaderData()
   if (!video) return <Landing />
-  return (
-    <div data-ph-private style={{ display: 'contents' }}>
-      <RealtorsVideoPage path={RV_PAGE_PATH} />
-    </div>
-  )
+  // Session replay shows this page's own copy; the flow masks its own steps
+  // (facts, script, films) and every input is masked in posthog.ts.
+  return <RealtorsVideoPage path={RV_PAGE_PATH} />
 }
 
 /** what one kit covers, scrolling right to left under the header */
