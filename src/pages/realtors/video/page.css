@@ -219,3 +219,6 @@
 .rvp.wide .rvp-big b { font-size: 64px; }
 .rvp.wide .rvp-big p { font-size: 17px; }
 .rvp.wide .rvp-chips li { font-size: 15px; padding: 10px 16px; }
+
+/* a visitor from a ChatGPT ad: the page's answer to the ad's question */
+.rv .rv-ad-answer { margin: 0 0 6px; font-size: 14.5px; line-height: 1.4; color: var(--muted); }

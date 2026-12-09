@@ -40,6 +40,7 @@ import { CAMERA_LINES, SHOOT_LINES, STATUS_LINES, TONE_LINES } from '@/lib/realt
 import { RealtorsDesk, isDesk } from './Desk'
 import { Welcome } from './Welcome'
 import { useDictation } from './dictate'
+import { RV_AD_HOOKS, useAdHook } from '@/lib/ads/adHook'
 import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
 
@@ -188,6 +189,8 @@ export function RealtorsVideoFlow({ onStep }: { /** told which screen is showing
   // a computer gets the page that explains it and a code to scan (admins may carry on).
   // The flow only ever mounts in the browser, so it can tell on its first paint.
   const [desk, setDesk] = useState<boolean>(() => isDesk())
+  // a visitor from a ChatGPT ad sees that ad's question first (message match)
+  const adHook = useAdHook(RV_AD_HOOKS, 'realtors')
   const { userId, ready } = useCurrentAlias()
   const [d, setD] = useState<Draft>(EMPTY)
   const [loaded, setLoaded] = useState(false)
@@ -737,7 +740,7 @@ export function RealtorsVideoFlow({ onStep }: { /** told which screen is showing
         ) : busy || waiting ? (
           <div className="sb-screen"><div className="sb-mid" style={{ alignItems: 'center' }}><LoadingDots label={busy ?? 'Loading'} />{busy && <p className="sb-small">{busy}</p>}</div></div>
         ) : step === 'welcome' ? (
-          <Welcome onStart={() => { ev('rv_start'); go('link') }} />
+          <Welcome adHook={adHook} onStart={() => { ev('rv_start'); go('link') }} />
         ) : step === 'link' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">Paste <b>your listing link</b></h1><p className="sb-sub">Zillow, Redfin, Realtor.com or your brokerage page.</p></div>
