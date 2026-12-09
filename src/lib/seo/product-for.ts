@@ -40,9 +40,10 @@ function toastTarget(text: string): PageProduct {
   return to('/toasts', 'toast')
 }
 
-export function productFor(entry: { slug: string; category: string; product?: 'bits' | 'realtors' | 'toasts' }): PageProduct {
+export function productFor(entry: { slug: string; category: string; product?: 'bits' | 'realtors' | 'toasts' | 'smallbusiness' }): PageProduct {
   const text = `${entry.slug.replace(/-/g, ' ')} ${entry.category}`
-  if (entry.product === 'bits') return { kind: 'bits' }
+  // 'smallbusiness' keeps the bits kind; FunniestPage shows the /smallbusiness box for it
+  if (entry.product === 'bits' || entry.product === 'smallbusiness') return { kind: 'bits' }
   if (entry.product === 'realtors') return { kind: 'realtors' }
   if (entry.product === 'toasts') return toastTarget(text)
   if (isRealtorContent(text)) return { kind: 'realtors' }

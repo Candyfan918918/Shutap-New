@@ -187,7 +187,7 @@ const entry: FunniestEntry = {
       a: "With slow motion and music rather than words. Nylon's 2016 interview describes fur blowing out under the dryer timed to songs, and Groomer to Groomer Magazine quoted her in June 2021 calling the clips little Beyoncé-style music videos.",
     },
   ],
-  product: "bits",
+  product: "smallbusiness",
   related: ["salon-owner", "barber"],
   published: "2026-12-06",
   updated: "2026-12-06",

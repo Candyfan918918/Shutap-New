@@ -194,7 +194,7 @@ const entry: FunniestEntry = {
       a: "Wikipedia lists stand-up comedy among his early jobs, and on the I'm Not Joking podcast in October 2019 he told host Peter McGraw he spent about a year at Second City LA and said humor was how he got out of trouble.",
     },
   ],
-  product: "bits",
+  product: "smallbusiness",
   related: ["barber", "plumber"],
   published: "2026-12-05",
   updated: "2026-12-05",

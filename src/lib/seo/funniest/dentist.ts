@@ -193,7 +193,7 @@ const entry: FunniestEntry = {
       a: "Scary Mommy reported in February 2017 that Milad Shadrooh made a freestyle parody, friends shared it on social media, and that is how the Singing Dentist was born. Dentistry.co.uk wrote in April 2023 that the videos were never about marketing and that he has stayed at his Basingstoke practice for nearly 19 years.",
     },
   ],
-  product: "bits",
+  product: "smallbusiness",
   related: ["small-business-tiktok", "personal-trainer"],
   published: "2026-12-09",
   updated: "2026-12-09",
