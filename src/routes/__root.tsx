@@ -188,6 +188,8 @@ function RootComponent() {
     // Kick off PostHog import ASAP so bouncy visitors still get page_view
     // + Pageleave. Non-blocking; idempotent via memoized promise.
     void posthogLib.initPostHog();
+    // ChatGPT ads measurement pixel (reads the ad click reference on landing)
+    void import("@/lib/openai-pixel").then((m) => m.initOpenAIPixel()).catch(() => {});
     let mounted = true
     const run = async () => {
       const { supabase } = await import("@/integrations/supabase/client");

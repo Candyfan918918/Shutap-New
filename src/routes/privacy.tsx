@@ -103,6 +103,12 @@ function PrivacyPage() {
           would see them. Replays are kept for 30 days.
         </li>
         <li>
+          <b>Ad measurement (OpenAI Ads):</b> when you arrive from an ad in ChatGPT, OpenAI&rsquo;s
+          measurement pixel stores the ad&rsquo;s click reference in a cookie and tells OpenAI when a
+          new account is made, so we can see which ads lead to sign-ups. It is not sent anything
+          you type, your stories or bits, your name or your email.
+        </li>
+        <li>
           <b>Joke battle:</b> the jokes in the homepage joke battle are in-house, never taken
           from anyone&rsquo;s story. When you play, we record which line you picked (or that you
           picked none of them, or skipped), how long you took, and a random ID kept in your browser.
@@ -153,7 +159,8 @@ function PrivacyPage() {
       <h3>6. Service providers</h3>
       <p>
         Lovable / Supabase (hosting and database), Google and OpenAI (AI models, via the Lovable AI
-        Gateway), Stripe (payments), Resend (email) and PostHog (analytics and session replay).
+        Gateway), Stripe (payments), Resend (email), PostHog (analytics and session replay) and
+        OpenAI Ads (ad measurement).
         Each uses data only to provide its service to us.
       </p>
 
