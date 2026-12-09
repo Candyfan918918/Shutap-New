@@ -1,14 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ogImageMeta } from "@/lib/seo/meta";
 import { ContentPage } from "@/components/seo/ContentPage";
-import { SITE_URL } from "@/lib/site";
-import { breadcrumbScript } from "@/lib/seo/breadcrumbs";
 import { GUIDES, GUIDE_TOPICS, guidePath, guidesInTopic, topicPath } from "@/lib/seo/guides";
+import { guidesIndexHead } from "@/lib/seo/heads.functions";
 
 const PATH = "/guides";
-const TITLE = "How to Make Your Joke, Story or Speech Funnier: Guides | Shutap";
-const DESCRIPTION =
-  "Say it funnier: guides on how to make your joke or story funnier, write a funny listing description or video, and make a wedding speech funny.";
 const CAPSULE =
   "To make a joke or story funnier, keep your own words and work one line at a time: a hook, a setup, two tags and a button. These guides from the Shutap Humor Amplifier Lab show how, with full worked examples: making your story or joke funnier, writing a funny listing description or video, and making a wedding speech funny. Every technique here is in the bank Shutap drafts from.";
 
@@ -37,42 +32,9 @@ const untopicGuides = () =>
 
 export const Route = createFileRoute("/guides/")({
   codeSplitGroupings: [["component"]],
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: `${SITE_URL}${PATH}` },
-      ...ogImageMeta(),
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-    ],
-    links: [{ rel: "canonical", href: `${SITE_URL}${PATH}` }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          name: "Shutap Humor Amplifier Lab guides",
-          description: DESCRIPTION,
-          url: `${SITE_URL}${PATH}`,
-          hasPart: [{
-            "@type": "WebPage",
-            name: "Shutap Bits",
-            url: `${SITE_URL}/bits`,
-          }, ...GUIDES.map((g) => ({
-            "@type": "WebPage",
-            name: g.h1,
-            url: `${SITE_URL}${guidePath(g.slug)}`,
-          }))],
-        }),
-      },
-      breadcrumbScript([{ name: "Guides", path: PATH }]),
-    ],
-  }),
+  // Dec 9 2026: the head is built on the server (keeps guide text out of the main script)
+  loader: () => guidesIndexHead(),
+  head: ({ loaderData }) => loaderData ?? {},
   component: () => (
     <ContentPage
       breadcrumbs={[{ name: "Guides", path: PATH }]}
