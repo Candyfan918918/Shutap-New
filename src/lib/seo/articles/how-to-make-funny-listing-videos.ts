@@ -118,7 +118,7 @@ const guide: Guide = {
     },
   ],
   related: ["funny-podcast-intro-ideas", "funny-real-estate-captions", "how-to-get-more-views-on-tiktok"],
-  cta: { label: "Paste the listing. Get the kit.", href: "/realtors" },
+  cta: { label: "Make my listing video funny", href: "/realtors" },
   published: "2026-11-06",
 };
 

@@ -5,12 +5,12 @@ const guide: Guide = {
   kind: "guide",
   topic: "realtors",
   keyword: "funny open house post ideas",
-  title: "Funny Open House Post Ideas, Invite to Thank-You | Shutap",
-  h1: "Funny open house post ideas: how to make an open house funny, post by post",
+  title: "Open House Social Media Post Examples: Funny Ideas | Shutap",
+  h1: "Open house social media post examples: a funny post idea for every step, invite to thank-you",
   description:
-    "Funny open house post ideas for the invite, the stories, the sign, the reminder, the day of and the thank-you, each with a template and an example line.",
+    "Open house social media post examples you can copy: the invite, the stories, the sign, the reminder, the day of and the thank-you, each with a funny line.",
   capsule:
-    "The best funny open house post ideas give each post in the run-up one short joke (the invite, the stories, the sign, the day-before reminder, the morning-of post and the thank-you), aimed at the house, the snacks, the weather or the agent. The date, time and address stay plain and easy to find, and nothing is said about who should live there.",
+    "The open house social media post examples here cover every post in the run-up: the invite, a three-frame story, the sign, the day-before reminder, the morning-of post and the thank-you. Each of these funny open house post ideas gets one short joke aimed at the house, the snacks, the weather or the agent. The date, time and address stay plain and easy to find, and nothing is said about who should live there.",
   blurb: "A joke for every post around an open house: the invite, the three-frame story, the A-frame sign, the reminder, the morning-of post, the slow-hour post and the thank-you.",
   sections: [
     {
@@ -51,7 +51,7 @@ const guide: Guide = {
     },
     {
       heading: "Write the whole set in one sitting",
-      body: "The easiest way to keep the jokes consistent is to pick one running bit for the house and use it across every post: the two ovens, the porch swing that stays, the closet you keep telling people about. The sign teases it, the story reveals it, the reminder mentions it, and the thank-you calls back to it. If you'd like a draft of the whole set, Shutap for Realtors writes an open-house kit from the listing link: the invite post, the three-frame story, the A-frame line, the day-before reminder and the thank-you text, in a funny, professional, luxury or young tone, fair-housing checked and using only what the listing says. You keep the lines that sound like you and rewrite the rest.",
+      body: "The easiest way to keep the jokes consistent is to pick one running bit for the house and use it across every post: the two ovens, the porch swing that stays, the closet you keep telling people about. The sign teases it, the story reveals it, the reminder mentions it, and the thank-you calls back to it. Write all six posts in one sitting so the bit builds instead of repeating. The same bit works on video too. Shutap for Realtors has three open house videos you film on your phone (the invite, an open-house moment and \"Doors are open\"), each drafted from your listing's facts in a Funny, Trustworthy or Luxury tone, with your line on screen for every shot. You keep the lines that sound like you and rewrite the rest.",
     },
   ],
   techniques: [
@@ -109,9 +109,10 @@ const guide: Guide = {
       url: "https://www.nar.realtor/magazine/real-estate-news/law-and-ethics/avoid-fair-housing-violations-in-advertising",
     },
   ],
-  related: ["funny-newsletter-intros", "funny-real-estate-captions", "how-to-make-funny-listing-videos"],
-  cta: { label: "Paste the listing. Get the kit.", href: "/realtors" },
+  related: ["open-house-video-ideas", "funny-real-estate-captions", "how-to-make-funny-listing-videos", "real-estate-video-ideas"],
+  cta: { label: "Make my listing video funny", href: "/realtors" },
   published: "2026-11-06",
+  updated: "2026-12-10",
 };
 
 export default guide;

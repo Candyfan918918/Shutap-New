@@ -101,7 +101,7 @@ const guide: Guide = {
     { label: "Zillow: How to Write a Real Estate Description", url: "https://www.zillow.com/agents/writing-real-estate-descriptions" },
   ],
   related: ["how-to-make-funny-listing-videos", "funny-real-estate-captions", "ai-tool-for-funny-real-estate-listings"],
-  cta: { label: "Paste the listing. Get the kit.", href: "/realtors" },
+  cta: { label: "Make my listing video funny", href: "/realtors" },
   published: "2026-11-15",
 };
 

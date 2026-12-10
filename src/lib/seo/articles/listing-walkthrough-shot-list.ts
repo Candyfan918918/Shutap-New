@@ -115,7 +115,7 @@ const guide: Guide = {
     },
   ],
   related: ["real-estate-video-script", "how-to-make-funny-listing-videos", "funny-open-house-post-ideas"],
-  cta: { label: "Paste the listing. Get the kit.", href: "/realtors" },
+  cta: { label: "Make my listing video funny", href: "/realtors" },
   published: "2026-11-11",
 };
 

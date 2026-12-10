@@ -5,13 +5,13 @@ const guide: Guide = {
   kind: "guide",
   topic: "realtors",
   keyword: "real estate video script",
-  title: "Real Estate Video Script: A Full 30-Second Example | Shutap",
-  h1: "Real estate video script: what to say in a listing video, shot by shot",
+  title: "Real Estate Video Scripts for Realtors: 4 Examples | Shutap",
+  h1: "Real estate video scripts: four examples for realtors, shot by shot",
   description:
-    "A complete 30-second real estate video script with a line for every shot, how to time the voiceover, cutting it to 15 or 60 seconds, and fair-housing wording.",
+    "Four real estate video scripts to copy: a 30-second listing tour, a 15-second just-listed reveal, an open house invite and a price-change alert.",
   capsule:
-    "A real estate video script is a shot list with one spoken line per shot: about ten shots of three seconds each for a 30-second listing video, opening on a hook in the doorway and closing on you with the showing date. Each line names one true feature and what it means for daily life, so the script describes the house, never the buyer.",
-  blurb: "A full 30-second listing script, line by line, plus the 15- and 60-second cuts and the words to drop.",
+    "A real estate video script is a shot list with one spoken line per shot, about three seconds each. This page has four you can copy: a 30-second listing tour in ten shots, and three 15-second scripts for just listed, an open house invite and a price change. Each line names one true feature of the house, so the script describes the property, never the buyer.",
+  blurb: "Four listing video scripts, line by line: the 30-second tour, just listed, the open house invite and the price change, plus the words to drop.",
   sections: [
     {
       heading: "What a listing video script looks like on paper",
@@ -24,6 +24,10 @@ const guide: Guide = {
     {
       heading: "Shots 6 to 10 and the close",
       body: "Shot 6, 0:15, primary bedroom from the doorway: \"The primary fits a king bed with room to walk around it.\" Shot 7, 0:18, primary bath, both faucets in frame: \"Two sinks. Mornings get easier.\" Shot 8, 0:21, back door opening onto the yard: \"Out back, a patio and a fenced yard.\" Shot 9, 0:24, slow tilt up the lemon tree: \"Here's the tree I promised.\" Shot 10, 0:27, you on the front step: \"Open house Saturday, one to four. Bring a bag.\" That's ten shots and about eighty spoken words. Notice the shape. The hook makes a promise, shot 9 pays it off, and the last line turns the same lemon tree into the reason to show up.",
+    },
+    {
+      heading: "Three shorter scripts: just listed, open house invite and price change",
+      body: "Each of these runs 15 seconds in three shots, on the same ranch. Just listed. Shot 1, you in the front door: \"Just listed. Three bedrooms, two baths, and one lemon tree that's staying.\" Shot 2, kitchen wide: \"New kitchen this year, with a drawer just for sheet pans.\" Shot 3, you on the front step: \"Showings start Thursday.\" Open house invite. Shot 1, the sign in the yard: \"Open house Saturday, one to four.\" Shot 2, slow tilt up the lemon tree: \"Three bedrooms, two baths, and lemons you can pick yourself.\" Shot 3, you at the door: \"Bring a bag. I mean it about the lemons.\" Price change. Shot 1, exterior wide: \"Same ranch, new price.\" Say the new number here, exactly as the listing shows it. Shot 2, kitchen: \"Same new kitchen, same quartz, same sheet-pan drawer.\" Shot 3, the tree: \"The tree still comes with it. Only the price moved.\" One running detail carries all three, which is why they sound like the same agent.",
     },
     {
       heading: "Time the voiceover to the cut, not the other way round",
@@ -51,7 +55,7 @@ const guide: Guide = {
     },
     {
       heading: "Getting a first draft from the listing",
-      body: "Shutap for Realtors, from the Shutap Humor Amplifier Lab, starts from the listing link or text you paste and returns a walkthrough to shoot (8 to 12 shots, a line per shot, 15, 30 and 60-second cuts) plus a voiceover timed to the cut, in a professional, funny, luxury or young tone. Every number comes from the listing, every line gets a fair-housing check, and shoot mode puts the lines in big text on your phone while you rehearse and film, with a cue on how to say each one. Read it, cut what doesn't sound like you, swap in your own lines and shoot it your way. The script is a starting point. The video is yours.",
+      body: "If you'd rather start from a draft than a blank page, Shutap for Realtors works from the listing itself. On your phone, you paste the listing link (Zillow, Redfin, Realtor.com or a brokerage page) or the listing text and fix anything it read wrong. Then you pick the listing's status (just listed, open house or price changed), one of eight videos from a 15-second quick reveal to a 60-second tour, and a tone: Funny, Trustworthy or Luxury. Shutap drafts a line per shot from the listing's facts, describing the property and never who should buy it. You change any line, then film each shot with your line on screen, on camera or as a voiceover, and the clips are joined on your phone into one vertical video. Read the draft, cut what doesn't sound like you and swap in your own lines before you film. It is free to start: the first 3 videos are free with a free account, and Basic is $19.99 a month for 1 new video every day. The script is a starting point. The video is yours.",
     },
   ],
   techniques: [
@@ -71,6 +75,10 @@ const guide: Guide = {
     },
   ],
   faq: [
+    {
+      q: "Is there a real estate video script template I can copy?",
+      a: "Yes. Copy the four scripts on this page: the 30-second listing tour in ten shots, and the 15-second just listed, open house invite and price change scripts in three shots each. Swap in your own listing's facts and keep one running detail across all of them.",
+    },
     {
       q: "What do you say in a real estate listing video?",
       a: "Say one short line per shot: open on the most specific true feature, give the bed, bath and size over the exterior, name one fact per room, pay off the opening promise near the end, and close on camera with the showing date. Describe the house, never who should buy it.",
@@ -110,9 +118,10 @@ const guide: Guide = {
       url: "https://fotober.com/real-estate-video-scripts",
     },
   ],
-  related: ["how-to-make-funny-listing-videos", "funny-open-house-post-ideas", "funny-just-listed-post-ideas"],
-  cta: { label: "Paste the listing. Get the kit.", href: "/realtors" },
+  related: ["real-estate-video-ideas", "open-house-video-ideas", "listing-walkthrough-shot-list", "how-to-make-funny-listing-videos"],
+  cta: { label: "Make my listing video funny", href: "/realtors" },
   published: "2026-11-10",
+  updated: "2026-12-10",
 };
 
 export default guide;
