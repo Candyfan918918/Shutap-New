@@ -40,6 +40,7 @@ import { CAMERA_LINES, SHOOT_LINES, STATUS_LINES, TONE_LINES } from '@/lib/realt
 import { RealtorsDesk, isDesk } from './Desk'
 import { Welcome } from './Welcome'
 import { useDictation } from './dictate'
+import { useCta } from '@/lib/ads/ctaTest'
 import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
 
@@ -184,10 +185,12 @@ async function smallPhoto(file: File): Promise<string | null> {
   } catch { return null }
 }
 
-export function RealtorsVideoFlow({ onStep }: { /** told which screen is showing ('desk' for the computer page), so the page shows its information only under the first one */ onStep?: (at: string) => void } = {}) {
+export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which screen is showing ('desk' for the computer page), so the page shows its information only under the first one */ onStep?: (at: string) => void; /** goes up by one each time a button lower on the page is tapped: open the first step */ startRequest?: number } = {}) {
   // a computer gets the page that explains it and a code to scan (admins may carry on).
   // The flow only ever mounts in the browser, so it can tell on its first paint.
   const [desk, setDesk] = useState<boolean>(() => isDesk())
+  // button wording test: the visitor's group (Dec 9 2026)
+  const cta = useCta('realtors')
   const { userId, ready } = useCurrentAlias()
   const [d, setD] = useState<Draft>(EMPTY)
   const [loaded, setLoaded] = useState(false)
@@ -227,6 +230,13 @@ export function RealtorsVideoFlow({ onStep }: { /** told which screen is showing
   const step = d.step
   useEffect(() => { onStep?.(desk ? 'desk' : step) }, [desk, step, onStep])
   const go = (s: Step, keepNote = false) => { if (!keepNote) setNote(null); if (s !== 'board') setGood(null); setD((x) => ({ ...x, step: s })); ev('rv_step', { step: s }); try { window.scrollTo({ top: 0 }) } catch { /* noop */ } }
+  // a start button lower on the page: open the first step, never back to the top (Dec 9 2026)
+  useEffect(() => {
+    if (!startRequest) return
+    setD((x) => (x.step === 'welcome' ? { ...x, step: 'link' } : x))
+    ev('rv_step', { step: 'link' })
+    try { window.scrollTo({ top: 0 }) } catch { /* noop */ }
+  }, [startRequest])
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }))
 
   // the draft comes back after a sign-in round trip, and is saved as it changes
@@ -742,7 +752,7 @@ export function RealtorsVideoFlow({ onStep }: { /** told which screen is showing
         ) : busy || waiting ? (
           <div className="sb-screen"><div className="sb-mid" style={{ alignItems: 'center' }}><LoadingDots label={busy ?? 'Loading'} />{busy && <p className="sb-small">{busy}</p>}</div></div>
         ) : step === 'welcome' ? (
-          <Welcome onStart={() => { ev('rv_start'); go('link') }} />
+          <Welcome label={cta.label} onStart={() => { ev('rv_start', { where: 'top', cta_variant: cta.variant }); go('link') }} />
         ) : step === 'link' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">Paste <b>your listing link</b></h1><p className="sb-sub">Zillow, Redfin, Realtor.com or your brokerage page.</p></div>
