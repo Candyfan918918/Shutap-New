@@ -3,7 +3,7 @@ import type { Guide } from "../guides";
 const guide: Guide = {
   slug: "christmas-video-ideas-for-business",
   kind: "guide",
-  topic: "finding-ideas",
+  topic: "small-business",
   keyword: "christmas video ideas for business",
   title: "Christmas Video Ideas for Business: The Holiday Rush | Shutap",
   h1: "Christmas video ideas for a business: film the holiday rush you're already living",

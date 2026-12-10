@@ -3,7 +3,7 @@ import type { Guide } from "../guides";
 const guide: Guide = {
   slug: "how-often-should-a-small-business-post-on-tiktok",
   kind: "guide",
-  topic: "growing-views",
+  topic: "small-business",
   keyword: "how often should a small business post on tiktok",
   title: "How Often Should a Small Business Post on TikTok? | Shutap",
   h1: "How often should a small business post on TikTok? Three a week, on the same days, and one shoe repair video worked through",

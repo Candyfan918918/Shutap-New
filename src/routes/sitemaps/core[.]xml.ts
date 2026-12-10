@@ -12,7 +12,9 @@ const newest = (dates: (string | undefined)[]) => dates.filter(Boolean).sort().a
 const REPOSITIONED = "2026-11-22";
 /** Nov 22 2026: "the humor amplifier" taken out of titles, descriptions and guides (small business leads).
  *  Nov 6 2026: site description rewritten ("Shutap Humor Amplifier Lab helps everyone say it funnier"). */
-const REWRITTEN = "2026-11-22";
+// Dec 10 2026: realtor kits taken out of About, How it works and the FAQ (the video product replaced them);
+// small business got its own guide hub.
+const REWRITTEN = "2026-12-10";
 const fresh = (d: string | undefined) => newest([d, REPOSITIONED]);
 
 /**

@@ -26,6 +26,7 @@ export interface GuideSource {
 
 /** Topic clusters. Fixed list: add a topic here before an article uses it. */
 export type GuideTopic =
+  | "small-business"
   | "how-to-be-funny"
   | "humor-techniques"
   | "writing-jokes"
@@ -61,6 +62,27 @@ export interface GuideTopicInfo {
 }
 
 export const GUIDE_TOPICS: GuideTopicInfo[] = [
+  // Dec 10 2026 (Candy: majority of traffic from SEO and AEO): the two
+  // audiences Shutap is for lead the list. Small business had no hub of its
+  // own; its guides sat under hubs titled for comedy creators.
+  {
+    id: "small-business",
+    label: "For small businesses",
+    h1: "Small business video ideas: get more views and stay authentic",
+    title: "Small Business Video Ideas: Funny Videos, More Views | Shutap",
+    description: "Guides for small business owners who post short videos: video ideas from your real day, why views are low, hooks, how often to post, and funny scripts you film yourself.",
+    intro: "A small business video works when it starts from something that really happened at your business and you or your team are on camera. These guides cover what to film next, why a video gets few views, the first two seconds, how often to post on TikTok and Reels, and how to make a business video funny without AI actors, each with one full worked example.",
+    cta: { label: "Make a funny video about your business", href: "/smallbusiness" },
+  },
+  {
+    id: "realtors",
+    label: "For realtors",
+    h1: "Real estate video ideas: listing, open house and TikTok videos",
+    title: "Real Estate Video Ideas: Listing & Open House Videos | Shutap",
+    description: "Guides for real estate agents and loan officers who post videos: real estate video ideas, open house video ideas, TikTok ideas, listing video scripts and shot lists, fair-housing safe.",
+    intro: "A listing video works when it shows the real house and the agent who knows it, and a funny one jokes about the house, never the people, and never makes anything up. These guides give real estate video ideas for just listed, open house and price change, explain why a real estate video gets few views, and show full examples: the script, the shot list, the hook and the caption.",
+    cta: { label: "Make my listing video funny", href: "/realtors" },
+  },
   {
     id: "how-to-be-funny",
     label: "How to be funny",
@@ -113,15 +135,6 @@ export const GUIDE_TOPICS: GuideTopicInfo[] = [
     title: "Types of Humor Explained: Dry, Dark, Deadpan & More | Shutap",
     description: "Dry, dark, deadpan, sarcastic, absurd and self-deprecating humor: what each one is, how it works, and how to write it.",
     intro: "The registers of funny and how each one works: dry, deadpan, dark, sarcastic, absurd, observational and self-deprecating, with original examples of each.",
-  },
-  {
-    id: "realtors",
-    label: "For realtors",
-    h1: "Funny real estate listings: descriptions, videos and posts",
-    title: "Funny Real Estate Listings, Videos & Captions | Shutap",
-    description: "How agents write a funny listing description, script a funny listing video and post captions people watch to the end, fair-housing safe.",
-    intro: "A funny real estate listing jokes about the house, never the people, and never makes anything up. These guides show how, with full examples: the funny listing description, the listing video script and shot list, hooks, captions and open-house posts.",
-    cta: { label: "Paste the listing. Get the kit.", href: "/realtors" },
   },
   {
     id: "toasts-and-speeches",

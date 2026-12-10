@@ -3,7 +3,7 @@ import type { Guide } from "../guides";
 const guide: Guide = {
   slug: "funny-social-media-content-plan",
   kind: "guide",
-  topic: "comedy-creators",
+  topic: "small-business",
   keyword: "funny social media content plan",
   title: "Funny Social Media Content Plan: One Full Week | Shutap",
   h1: "A funny social media content plan: one true thing a day, one full week",

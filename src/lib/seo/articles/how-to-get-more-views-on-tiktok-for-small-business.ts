@@ -3,7 +3,7 @@ import type { Guide } from "../guides";
 const guide: Guide = {
   slug: "how-to-get-more-views-on-tiktok-for-small-business",
   kind: "guide",
-  topic: "growing-views",
+  topic: "small-business",
   keyword: "how to get views on tiktok for a small business",
   title: "How a Small Business Gets More Views on TikTok | Shutap",
   h1: "How a small business gets more views on TikTok, one shop video at a time",

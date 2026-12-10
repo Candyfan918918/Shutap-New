@@ -10,11 +10,11 @@ const TITLE = "About Shutap — Funny Videos for Small Business, Toasts & More";
 const DESCRIPTION =
   "Meet Shutap: funny videos for your small business from your real stories, plus toasts, listing scripts and bits. How it works, what makes it different, who makes it.";
 const CAPSULE =
-  "Shutap helps people say it funnier on the occasions that matter, with four products: Shutap for small business for funny videos about your own business, filmed by you with no AI actors; Bits for funnier short videos, filming and acting; Kits for realtors; and Toasts for special occasions. You bring what you want to say; Shutap makes it funnier; you decide what stays. Your stories and words stay yours.";
+  "Shutap helps people say it funnier on the occasions that matter, with four products: Shutap for small business for funny videos about your own business, filmed by you with no AI actors; Shutap for Realtors for listing videos filmed on your phone; Toasts for special occasions; and Bits for funnier stories and jokes. You bring what you want to say; Shutap makes it funnier; you decide what stays. Your stories and words stay yours.";
 const SECTIONS = [
   {
     heading: "What Shutap is",
-    body: "People who use humor well get listened to. Shutap amplifies the humor you already have, when you need it: a video about your business, a post, a listing, a toast. Shutap for small business turns something that happened at your business today into a funny video you film yourself. Bits are for funnier short videos, filming and acting, Kits are for realtors, and Toasts are for weddings, holidays, birthdays and every other occasion with a glass raised. Enterprise brings it to company presentations. Shutap works from your material; you decide what stays. Stay funny, stay human.",
+    body: "People who use humor well get listened to. Shutap amplifies the humor you already have, when you need it: a video about your business, a post, a listing, a toast. Shutap for small business turns something that happened at your business today into a funny video you film yourself. Shutap for Realtors turns a listing into a video you film on your phone, Bits are for funnier stories and jokes, and Toasts are for weddings, holidays, birthdays and every other occasion with a glass raised. Enterprise brings it to company presentations. Shutap works from your material; you decide what stays. Stay funny, stay human.",
   },
   {
     heading: "Bits: your bit, funnier",
@@ -22,7 +22,7 @@ const SECTIONS = [
   },
   {
     heading: "Realtors: your listing, funnier",
-    body: "Paste a listing. Get a funny listing video script, or a polished one in four tones, and every post to go with it. To film: the walkthrough, the voiceover and the hooks. To post: the open-house kit, social posts and the MLS copy. Pick one of four tones (professional, funny, luxury or young) and the kit is written in about 30 seconds. Fair-housing checked, nothing made up. Rehearse and shoot it with the teleprompter on your phone, with a cue on how to say each line. shutap.com/realtors",
+    body: "Listing videos for real estate agents, filmed on your phone. Paste your listing link (Zillow, Redfin, Realtor.com or a brokerage page) or the listing text; Shutap reads the facts and you fix anything that is wrong. Pick the listing's status (just listed, open house or price changed), a video and a tone (Funny, Trustworthy or Luxury), and Shutap drafts a short script from the listing's facts. You change any line, then film it yourself shot by shot with a teleprompter on your phone, on camera or as a voiceover. The clips are joined on your phone into one vertical video. No AI video of the house. Your first 3 videos are free; Basic is $19.99 a month for 1 new video every day. shutap.com/realtors",
   },
   {
     heading: "Toasts: your toast, funnier",
@@ -38,7 +38,7 @@ const SECTIONS = [
   },
   {
     heading: "The Shutap Humor Amplifier Lab",
-    body: "Shutap's research arm. It writes, selects and rates the in-house joke dataset every product draws on (never from users), builds the technique bank behind bits, realtor kits and toasts, publishes The funniest and the guides, and does the work behind Shutap Enterprise. Its line: stay funny, stay human.",
+    body: "Shutap's research arm. It writes, selects and rates the in-house joke dataset every product draws on (never from users), builds the technique bank behind the videos, bits and toasts, publishes The funniest and the guides, and does the work behind Shutap Enterprise. Its line: stay funny, stay human.",
   },
   {
     heading: "The funniest: learn from the best",
@@ -113,8 +113,7 @@ export const Route = createFileRoute("/about")({
             "@type": "Organization",
             name: "Shutap",
             url: SITE_URL,
-            slogan: "Say it funnier.",
-            description: "Shutap helps people say it funnier. Products: Shutap Bits (funnier short videos, filming and acting), Shutap for Realtors (listing kits), Shutap Toasts (special occasions).",
+                        description: "Shutap makes funny videos for small businesses and listing videos for real estate agents, scripted from your real stories and listings and filmed by you on your phone, with no AI actors. Also Shutap Toasts (funny speeches for special occasions) and Shutap Bits (funnier stories and jokes).",
           },
         }),
       },

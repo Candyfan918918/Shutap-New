@@ -98,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Shutap · Say it funnier" },
+      { title: "Shutap · Funny videos for small businesses and realtors" },
       { name: "author", content: "Shutap" },
       { property: "og:site_name", content: "Shutap" },
       { property: "og:type", content: "website" },
@@ -128,6 +128,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: "Shutap",
           url: "https://shutap.com",
           logo: "https://shutap.com/favicon-512.png",
+          description:
+            "Shutap makes funny videos for small businesses and listing videos for real estate agents. The script is drafted from your real story or listing, and you film it yourself on your phone, shot by shot. No AI actors.",
+          email: "hello@shutap.com",
+          knowsAbout: ["small business video ideas", "funny business videos", "real estate video ideas", "open house video ideas", "listing video scripts", "short video for TikTok, Reels and YouTube Shorts"],
         }),
       },
       {
@@ -137,7 +141,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "WebApplication",
           "@id": "https://shutap.com/#app",
           name: "Shutap",
-          alternateName: "SHUTAP. Say it funnier.",
           applicationCategory: "EntertainmentApplication",
           operatingSystem: "Web",
           url: "https://shutap.com",

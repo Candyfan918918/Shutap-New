@@ -3,7 +3,7 @@ import type { Guide } from "../guides";
 const guide: Guide = {
   slug: "how-to-get-customers-from-tiktok",
   kind: "guide",
-  topic: "growing-views",
+  topic: "small-business",
   keyword: "how to get customers from tiktok",
   title: "How to Get Customers From TikTok to Your Shop | Shutap",
   h1: "How to get customers from TikTok: one shop video, followed from post to the counter",

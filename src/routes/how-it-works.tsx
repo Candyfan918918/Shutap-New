@@ -7,9 +7,9 @@ import { SITE_URL } from "@/lib/site";
 import { breadcrumbScript } from "@/lib/seo/breadcrumbs";
 
 const PATH = "/how-it-works";
-const TITLE = "How Shutap works — make a joke, toast or listing video script funnier";
+const TITLE = "How Shutap works — funny business videos, listing videos and toasts";
 const DESCRIPTION =
-  "How Shutap helps you say it funnier: turn your story into a stand-up bit, write a funny toast in your own words, or turn a listing into a video script and posts.";
+  "How Shutap works: make a funny video about your small business, film a listing video from your listing on your phone, write a funny toast in your own words, or make a joke funnier.";
 const CAPSULE =
   "You bring what you want to say: your bit, a listing link, your stories about the person. Shutap helps make it funnier, and you decide what stays. Here is how each one works.";
 const STEPS = [
@@ -22,12 +22,12 @@ const STEPS = [
 ];
 const SECTIONS = [
   ...STEPS,
-  { heading: "Realtor kits: paste the listing", body: "Paste a listing. Get a funny listing video script, or a polished one in four tones, and every post to go with it. Paste the listing's web address (or the listing text) and check the facts Shutap reads back. Then pick a tone and you get, to film: the walkthrough, the voiceover and the hooks; to post: the open-house kit, social posts and the MLS copy. Every line is checked for fair-housing words and for numbers that aren't in the listing. Tap \"funnier\" on any one line; shoot mode opens the teleprompter on your phone, with a cue on how to say each line. Your first kit is free. shutap.com/realtors" },
+  { heading: "Realtors: paste the listing, film the video", body: "Listing videos for real estate agents, filmed on your phone. Paste your listing link (Zillow, Redfin, Realtor.com or a brokerage page) or the listing text; Shutap reads the facts and you fix anything that is wrong. Pick the listing's status (just listed, open house or price changed), a video and a tone (Funny, Trustworthy or Luxury), and Shutap drafts a short script from the listing's facts. You change any line, then film it yourself shot by shot with a teleprompter on your phone, on camera or as a voiceover. The clips are joined on your phone into one vertical video. No AI video of the house. Your first 3 videos are free; Basic is $19.99 a month for 1 new video every day. shutap.com/realtors" },
   { heading: "Toasts: your stories, in your words", body: "A funny best man or maid of honor speech, or a Thanksgiving, Christmas or office party toast, from your own stories. Pick the occasion (best man, maid of honor, parents, Thanksgiving, the holiday party, New Year's, a retirement, a birthday), give three stories in your own words and the one true thing, and choose a tone and length. Shutap builds the toast around your words, kept word for word, with pause marks, a running clock, cue cards and a phone prompter. Names stay in your browser. Your first toast is free. shutap.com/toasts" },
   { heading: "Enterprise: presentations, by request", body: "Talks people listen to and remember. Shutap Enterprise brings the same approach to company presentations, drafted from your own material with your speakers deciding every line. It's by request: tell us what you need at shutap.com/business." },
-  { heading: "What's free", body: "Make a bit without an account and read it. Signing in is free and one tap with Google or Apple, and your lines stay in the box while you do. A free account gets 3 new bits, each with its 5-second video, stand-up, sketch and skit, My creations with every bit, posting, following, likes and comments, unlimited downloads (the video and the picture, with a shutap.com watermark), unlimited \"funnier\" on any line, and your first realtor kit. You pay to make something new, never to use it. Rewrites, crowd-work swaps and mix your own come with Basic and Pro." },
-  { heading: "Limits", body: "Free: 3 new bits in total; they don't reset. Basic: 3 a day, and a rewrite (hotter, tighter, storytelling) counts as one, because it is written again and its video rendered again. Pro has no daily number. Crowd-work swaps and mix your own don't count. Downloads count separately: the video is one, the picture or PDF another, a copied realtor-kit output one and the kit PDF six; Basic has 20 a month. Daily limits reset at midnight Pacific; the monthly pool on the 1st." },
-  { heading: "Basic and Pro", body: "Basic is $19.99 a month: 3 new bits a day (a rewrite counts as one), crowd-work swaps and mix your own, 20 realtor kits a month and 1 toast a month, with unlimited downloads and no watermark. Pro is $49.99 a month: unlimited bits, rewrites, kits and toasts, no watermark, and the Mirror, a private read-back of what keeps coming up in your stories. Cancel anytime." },
+  { heading: "What's free", body: "Make a bit without an account and read it. Signing in is free and one tap with Google or Apple, and your lines stay in the box while you do. A free account gets 3 new bits, each with its 5-second video, stand-up, sketch and skit, My creations with every bit, posting, following, likes and comments, unlimited downloads (the video and the picture, with a shutap.com watermark), unlimited \"funnier\" on any line, and your first 3 small-business or listing videos. You pay to make something new, never to use it. Rewrites, crowd-work swaps and mix your own come with Basic and Pro." },
+  { heading: "Limits", body: "Free: 3 new bits in total; they don't reset. Basic: 3 a day, and a rewrite (hotter, tighter, storytelling) counts as one, because it is written again and its video rendered again. Pro has no daily number. Crowd-work swaps and mix your own don't count. Downloads count separately: the video is one, the picture or PDF another. Daily limits reset at midnight Pacific; the monthly pool on the 1st." },
+  { heading: "Basic and Pro", body: "Basic is $19.99 a month: 3 new bits a day (a rewrite counts as one), crowd-work swaps and mix your own, 1 new small-business or listing video every day and 1 toast a month, with unlimited downloads and no watermark. Pro is $49.99 a month: unlimited bits, rewrites and toasts, no watermark, and the Mirror, a private read-back of what keeps coming up in your stories. Cancel anytime." },
   { heading: "Tips for a funnier bit", body: "Give the specific detail, not the summary: the exact text, the time it happened, the object involved. Say who did what. Don't retell the story in the tags; push the same idea further. Leave out real names — Shutap removes them anyway. If a line feels thin, tap \"funnier\" on it and see three other ways to say it." },
   { heading: "Safety", body: "Bits go at the situation, never at a real person. If what you write reads as a crisis, Shutap makes nothing and shows where to get help instead. Shutap is entertainment, not therapy or advice. 18+." },
 ];
@@ -87,7 +87,7 @@ const SB_SECTION = { heading: "Small business: say what happened, film it on you
 
 function HowItWorksPage() {
   const sbOpen = useSmallBusinessOpen();
-  const at = SECTIONS.findIndex((x) => x.heading.startsWith("Realtor kits"));
+  const at = SECTIONS.findIndex((x) => x.heading.startsWith("Realtors:"));
   const sections = sbOpen && at >= 0 ? [...SECTIONS.slice(0, at), SB_SECTION, ...SECTIONS.slice(at)] : SECTIONS;
   return (
     <ContentPage

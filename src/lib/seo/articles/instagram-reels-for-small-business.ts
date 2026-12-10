@@ -3,7 +3,7 @@ import type { Guide } from "../guides";
 const guide: Guide = {
   slug: "instagram-reels-for-small-business",
   kind: "guide",
-  topic: "growing-views",
+  topic: "small-business",
   keyword: "instagram reels for small business",
   title: "Instagram Reels for Small Business: One Shop Reel | Shutap",
   h1: "Instagram Reels for small business: what Instagram ranks, and one flower shop Reel worked through",
