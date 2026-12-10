@@ -32,6 +32,7 @@ import { CHIP_MAX, DETAILS_MAX, EMPTY_FACTS, FACT_FIELDS, SAY_MAX, type FactKey,
 import { CAMERAS, ROOM_KEYS, STATUSES, TONES, cameraAllowed, defaultLength, lengthLabel, propertyKind, roomName, roomsFor, shootByKey, shootsFor, unitFor, type Length, type RoomKey, type SaleStatus, type ShootKey, type VideoCamera, type VideoTone } from '@/lib/realtors/video/shoots'
 import { cameraTestScript, clipKey } from '@/lib/realtors/video/film'
 import { boardRows, changesLine, madeElsewhere, mergeRefresh } from '@/lib/realtors/video/board'
+import { SAMPLE_LINK, SAMPLE_WORDS, isSampleUrl } from '@/lib/realtors/video/sample'
 import { AGENT_FIELDS, EMPTY_AGENT, endCard, hasCard, videoTitle, videosLeftLine, withEdits, type AgentCard, type RealtorUsage } from '@/lib/realtors/video/plan'
 import { PLANS, usd } from '@/lib/pricing'
 import { fileName, give } from '@/pages/smallbusiness/Film'
@@ -238,7 +239,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }))
 
   // the draft comes back after a sign-in round trip, and is saved as it changes
-  const prefill = useRef<{ url: string; text: boolean } | null>(null)
+  const prefill = useRef<{ url: string; text: boolean; sample?: boolean } | null>(null)
   // the camera is never where a visit starts: a draft left on it reopens the script
   useEffect(() => {
     let was = readDraft()
@@ -254,7 +255,13 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
         const bare = (k: string) => (q.get(k) ?? '').trim().replace(/^"|"$/g, '')
         const url = bare('url').slice(0, 2000)
         const text = bare('text') === '1'
-        if (q.has('url') || q.has('text')) {
+        // ?sample=1 opens the sample listing: the first screen's own link before the flow mounts, and a link to share
+        if (bare('sample') === '1') {
+          prefill.current = { url: '', text: false, sample: true }
+          q.delete('sample')
+          const rest = q.toString()
+          window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash)
+        } else if (q.has('url') || q.has('text')) {
           if (/^https?:\/\//i.test(url) || text) { prefill.current = { url: text ? '' : url, text }; ev('rv_prefilled', { how: text ? 'text' : 'url' }) }
           q.delete('url'); q.delete('text')
           const rest = q.toString()
@@ -266,6 +273,8 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     // it never replaces a listing already saved and under way
     if ((pre.url || pre.text) && (['welcome', 'link', 'paste'].includes(was.step) || !was.id)) was = { ...EMPTY, card_asked: was.card_asked, step: pre.text ? 'paste' : 'link', link: pre.url }
     setD(was); setOpenTime(was.facts.open_house); setLoaded(true); ev('rv_open')
+    if (pre.sample) { pre.sample = false; void trySample('link') }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => { if (loaded) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)) } catch { /* noop */ } } }, [d, loaded])
 
@@ -331,6 +340,19 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     if (r.ok) { take(r); return }
     setNote(whyNot(r, via))
     if (via === 'link' && r.reason !== 'off' && r.reason !== 'not_set_up') go('paste', true)
+  }
+
+  /** "No listing handy? Try a sample": the sample listing's sheet, at once.
+   *  Nothing is fetched and its videos are not counted on the plan. */
+  async function trySample(where: 'welcome' | 'link') {
+    ev('rv_sample_tap', { where })
+    setBusy('Opening the sample listing')
+    const r = await readListingSheet({ data: { url: SAMPLE_LINK, anon_session_id: anonSessionId() } }).catch(() => null)
+    setBusy(null)
+    ev('rv_read_result', r?.ok ? { via: 'sample', ok: true, host: r.host, details: r.details.length, status: r.status, filmable: r.filmable } : { via: 'sample', ok: false, reason: r ? r.reason : 'failed' })
+    if (!r?.ok) { setNote('The sample didn’t open. Check your connection and try again.'); go('link', true); return }
+    setD((x) => ({ ...x, link: SAMPLE_LINK }))
+    take(r)
   }
 
   function typeItIn() {
@@ -714,7 +736,8 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
   // other fact; otherwise it is asked with the open-house videos
   const fields = FACT_FIELDS.filter((f) => f.key !== 'open_house' || d.open_read || !!d.facts.open_house)
   const free = !usage || usage.tier === 'free'
-  const left = usage ? videosLeftLine(usage) : null
+  const sample = isSampleUrl(d.url)
+  const left = sample ? SAMPLE_WORDS.left : usage ? videosLeftLine(usage) : null
   const withCard = paid && hasCard(agent)
   const end = endCard(d.facts, withCard ? agent : null)
   const price = usd(PLANS.basic.amount)
@@ -750,7 +773,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
         ) : busy || waiting ? (
           <div className="sb-screen"><div className="sb-mid" style={{ alignItems: 'center' }}><LoadingDots label={busy ?? 'Loading'} />{busy && <p className="sb-small">{busy}</p>}</div></div>
         ) : step === 'welcome' ? (
-          <Welcome label={ctaWords('realtors', 'top')} onStart={() => { ev('rv_start', { where: 'top', cta_words: ctaWords('realtors', 'top') }); go('link') }} />
+          <Welcome label={ctaWords('realtors', 'top')} onStart={() => { ev('rv_start', { where: 'top', cta_words: ctaWords('realtors', 'top') }); go('link') }} onSample={() => void trySample('welcome')} />
         ) : step === 'link' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">Paste <b>your listing link</b></h1><p className="sb-sub">Zillow, Redfin, Realtor.com or your brokerage page.</p></div>
@@ -768,6 +791,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
             </form>
             <div className="sb-foot">
               <button type="button" className="sb-btn" disabled={d.link.trim().length < 8} onClick={() => void read('link')}>Read my listing</button>
+              <button type="button" className="sb-white rv-try" onClick={() => void trySample('link')}>{SAMPLE_WORDS.try}</button>
               <button type="button" className="sb-quiet" onClick={() => { ev('rv_no_link'); go('paste') }}>No link yet? Paste the text or type it in</button>
               {userId && <button type="button" className="sb-quiet" onClick={() => void openCreations()}>My creations</button>}
             </div>
@@ -787,38 +811,39 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
           <div className="sb-screen">
             <div className="sb-head">
               <h1 className="sb-h1">Is this <b>the listing?</b></h1>
-              <p className="sb-sub">{d.source === 'typed' ? 'Type what you know. Your script uses only what’s here.' : 'Tap any box to change it. Your script uses only what’s here.'}</p>
+              <p className="sb-sub">{sample ? 'This is the sample. Pick a video next and film it anywhere.' : d.source === 'typed' ? 'Type what you know. Your script uses only what’s here.' : 'Tap any box to change it. Your script uses only what’s here.'}</p>
             </div>
             <div className="sb-mid top rv-sheet">
               {note && <p className="rv-warn" role="status">{note}</p>}
               {!d.filmable && <p className="rv-warn" role="status">The listing’s page says this home is pending or sold. Videos are for homes still for sale.</p>}
+              {sample && <p className="rv-sample" role="status"><b>Sample listing.</b> {SAMPLE_WORDS.sheet}</p>}
               {d.source !== 'typed' && <p className="rv-from">{d.source === 'link' && d.host ? `Read from ${d.host}` : d.source === 'link' ? 'Read from your link' : 'Read from the text you pasted'}</p>}
               <div className="rv-grid">
                 {fields.map((f) => (
                   <label key={f.key} className={`sb-label${f.wide ? ' wide' : ''}`}>{f.label}
                     {f.key === 'schools'
-                      ? <textarea className="sb-input" rows={2} value={d.facts[f.key]} maxLength={f.max} onChange={(e) => setFact(f.key, e.target.value)} />
-                      : <input className="sb-input" type="text" value={d.facts[f.key]} maxLength={f.max} autoComplete={f.key === 'address' ? 'street-address' : 'off'} inputMode={f.key === 'beds' || f.key === 'baths' || f.key === 'year' ? 'decimal' : 'text'} onChange={(e) => setFact(f.key, e.target.value)} />}
+                      ? <textarea className="sb-input" rows={2} value={d.facts[f.key]} maxLength={f.max} readOnly={sample} onChange={(e) => setFact(f.key, e.target.value)} />
+                      : <input className="sb-input" type="text" value={d.facts[f.key]} maxLength={f.max} autoComplete={f.key === 'address' ? 'street-address' : 'off'} inputMode={f.key === 'beds' || f.key === 'baths' || f.key === 'year' ? 'decimal' : 'text'} readOnly={sample} onChange={(e) => setFact(f.key, e.target.value)} />}
                   </label>
                 ))}
               </div>
               {GROUPS.map((g) => (
                 <section key={g.key} className="rv-group">
                   <p className="sb-small">{g.title}</p>
-                  {g.key === 'details' && d.offered.some((o) => d.details.includes(o)) && <p className="sb-note" style={{ textAlign: 'left' }}>From the listing’s own words. Tap any that are wrong to remove them.</p>}
+                  {g.key === 'details' && !sample && d.offered.some((o) => d.details.includes(o)) && <p className="sb-note" style={{ textAlign: 'left' }}>From the listing’s own words. Tap any that are wrong to remove them.</p>}
                   <div className="sb-pills">
-                    {d[g.key].map((k) => <button key={k} type="button" className="sb-pill" style={{ minHeight: 40, fontSize: 14 }} aria-label={`Remove ${k}`} onClick={() => removeChip(g.key, k)}>{k}<span aria-hidden style={{ color: '#8a8490', fontSize: 17 }}>×</span></button>)}
+                    {d[g.key].map((k) => <button key={k} type="button" className="sb-pill" style={{ minHeight: 40, fontSize: 14 }} aria-label={sample && g.key === 'details' ? k : `Remove ${k}`} disabled={sample && g.key === 'details'} onClick={() => removeChip(g.key, k)}>{k}{!(sample && g.key === 'details') && <span aria-hidden style={{ color: '#8a8490', fontSize: 17 }}>×</span>}</button>)}
                     {!d[g.key].length && <p className="sb-note" style={{ textAlign: 'left' }}>{g.hint}</p>}
                   </div>
-                  <form style={{ display: 'flex', gap: 8 }} onSubmit={(e) => { e.preventDefault(); addChip(g.key, g.max) }}>
+                  {!(sample && g.key === 'details') && <form style={{ display: 'flex', gap: 8 }} onSubmit={(e) => { e.preventDefault(); addChip(g.key, g.max) }}>
                     <input className="sb-input" style={{ fontSize: 16, padding: '12px 16px' }} value={chip[g.key]} maxLength={CHIP_MAX} placeholder="Add your own" aria-label={g.add} onChange={(e) => setChip((c) => ({ ...c, [g.key]: e.target.value }))} />
                     <button type="submit" className="sb-white" style={{ background: '#1d1a22', color: '#fff', minHeight: 48 }} disabled={d[g.key].length >= g.max}>Add</button>
-                  </form>
+                  </form>}
                 </section>
               ))}
             </div>
             <div className="sb-foot rv-foot">
-              <button type="button" className="sb-btn" disabled={!hasAddress} onClick={confirm}>Yes, that’s it</button>
+              <button type="button" className="sb-btn" disabled={!hasAddress} onClick={confirm}>{sample ? 'Yes, try it with this one' : 'Yes, that’s it'}</button>
               {!hasAddress && <p className="sb-note">Add the address to go on.</p>}
             </div>
           </div>
@@ -853,7 +878,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
                 <span>{[summary, d.facts.city].filter(Boolean).join(' · ') || 'No price, beds or baths yet'}</span>
                 <div className="rv-chips">
                   <button type="button" className="rv-status" onClick={() => go('status')}>{STATUSES.find((x) => x.key === d.status)!.name}<i>change</i></button>
-                  {d.url ? <button type="button" className="sb-white" onClick={() => void refresh()}>Refresh facts</button> : null}
+                  {d.url && !sample ? <button type="button" className="sb-white" onClick={() => void refresh()}>Refresh facts</button> : null}
                   <button type="button" className="sb-white" onClick={() => go('sheet')}>Change the facts</button>
                 </div>
               </div>
@@ -865,7 +890,8 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
                 </button>
               ))}
               {board && madeElsewhere(d.status, board.made).length > 0 && <p className="sb-note" style={{ textAlign: 'left' }}>Also made for this listing: {madeElsewhere(d.status, board.made).join(', ')}. They’re in My creations.</p>}
-              {usage && usage.videos.cap !== null && left && (
+              {sample && <p className="rv-sample" role="status"><b>This video doesn’t count.</b> Sample videos are free. Your free videos stay for your own listings.</p>}
+              {!sample && usage && usage.videos.cap !== null && left && (
                 <div className="sb-card rv-plan-left" style={{ cursor: 'default' }}>
                   <b>{left}</b>
                   <div aria-hidden="true"><i style={{ width: `${Math.round((Math.min(usage.videos.used, usage.videos.cap) / Math.max(1, usage.videos.cap)) * 100)}%` }} /></div>
@@ -887,7 +913,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
             </div>
             <div className="sb-foot rv-foot">
               <button type="button" className="sb-btn" onClick={() => { setGood(null); go('video') }}>{board?.made.length ? 'Make the next video' : 'Make a video'}</button>
-              <p className="rv-foot-links"><button type="button" className="sb-link" onClick={() => void openCreations()}>My creations</button> · <button type="button" className="sb-link" onClick={startOver}>Add another listing</button>{paid && <> · <button type="button" className="sb-link" onClick={() => openCard('board')}>My end card</button></>}</p>
+              <p className="rv-foot-links"><button type="button" className="sb-link" onClick={() => void openCreations()}>My creations</button> · <button type="button" className="sb-link" onClick={startOver}>{sample ? 'I have my own listing now' : 'Add another listing'}</button>{paid && <> · <button type="button" className="sb-link" onClick={() => openCard('board')}>My end card</button></>}</p>
             </div>
           </div>
         ) : step === 'status' ? (
