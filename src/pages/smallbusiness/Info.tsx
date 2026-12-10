@@ -18,7 +18,7 @@ const SB_UP_HTML = quiet(UP_HTML)
 const SB_BA_HTML = quiet(BA_HTML)
 import '@/pages/home/sb/sbHome.css'
 import { Benefits } from './Benefits'
-import { useCta } from '@/lib/ads/ctaTest'
+import { ctaWords } from '@/lib/ads/ctaTest'
 
 const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEvent(name, { product: 'smallbusiness', ...props }) }
 
@@ -27,8 +27,8 @@ const Tick = () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" s
 const FAQ_FIRST = 6
 
 export function SmallBusinessInfo({ onStart }: { onStart: () => void }) {
-  const cta = useCta('smallbusiness')
-  const start = (where: string) => { ev('sb_info_cta', { where, cta_variant: cta.variant }); ev('sb_start', { where, cta_variant: cta.variant }); onStart() }
+  const words = (where: string) => ctaWords('smallbusiness', where)
+  const start = (where: string) => { ev('sb_info_cta', { where, cta_words: words(where) }); ev('sb_start', { where, cta_words: words(where) }); onStart() }
   const root = useRef<HTMLDivElement>(null)
   // the screens drawn in the how-to row play their clips, muted
   // Dec 9 2026: the demo clips wait for the page to finish loading, then play
@@ -75,7 +75,7 @@ export function SmallBusinessInfo({ onStart }: { onStart: () => void }) {
               </li>
             ))}
           </ol>
-          <button type="button" className="sbi-btn" onClick={() => start('how')}>{cta.label}</button>
+          <button type="button" className="sbi-btn" onClick={() => start('how')}>{words('how')}</button>
         </section>
 
         <section id="real" aria-labelledby="sbi-real">
@@ -113,7 +113,7 @@ export function SmallBusinessInfo({ onStart }: { onStart: () => void }) {
         <h2 id="sbi-pocket">A creative team, in your pocket.</h2>
         <p className="sbi-lead">Big brands have writers, a film crew and an editor. Now you have Shutap.</p>
         <div className="shp-home sbi-x" dangerouslySetInnerHTML={{ __html: SB_BA_HTML }} />
-        <button type="button" className="sbi-btn" onClick={() => start('pocket')}>{cta.label}</button>
+        <button type="button" className="sbi-btn" onClick={() => start('pocket')}>{words('pocket')}</button>
       </section>
 
       <section id="views" aria-labelledby="sbi-views">
@@ -162,7 +162,7 @@ export function SmallBusinessInfo({ onStart }: { onStart: () => void }) {
           <summary>All {SB_FAQ.length} questions<span aria-hidden>+</span></summary>
           <div className="sbi-faq">{SB_FAQ.slice(FAQ_FIRST).map(faq)}</div>
         </details>
-        <button type="button" className="sbi-btn" onClick={() => start('faq')}>{cta.label}</button>
+        <button type="button" className="sbi-btn" onClick={() => start('faq')}>{words('faq')}</button>
         <p className="sbi-src">Humor is attention. · 18+ · Your videos stay yours. · <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link></p>
         <p className="sbi-src">© {new Date().getFullYear()} Shutap. All rights reserved.</p>
       </section>

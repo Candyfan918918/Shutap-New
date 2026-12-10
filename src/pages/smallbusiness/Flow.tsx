@@ -29,7 +29,7 @@ import { Film, fileName, give } from './Film'
 import { DeskGate, isDesk } from './Desk'
 import { amIAdmin } from '@/lib/admin.functions'
 import { DemoWalk } from './DemoWalk'
-import { useCta } from '@/lib/ads/ctaTest'
+import { ctaWords } from '@/lib/ads/ctaTest'
 import './smallbusiness.css'
 
 type Step = 'welcome' | 'type' | 'where' | 'which' | 'confirm' | 'signin' | 'funny' | 'look' | 'code' | 'day' | 'promote' | 'pick' | 'lines' | 'film' | 'done' | 'creations' | 'week' | 'limit' | 'crisis'
@@ -135,8 +135,6 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
   // The flow only ever mounts in the browser, so it can tell on its first paint:
   // no phone screen flashing up before the computer page.
   const [desk, setDesk] = useState<'unknown' | 'desk' | 'phone'>(() => (isDesk() ? 'desk' : 'phone'))
-  // button wording test: the visitor's group (Dec 9 2026)
-  const cta = useCta('smallbusiness')
   const [admin, setAdmin] = useState(false)
   useEffect(() => {
     if (isDesk()) void amIAdmin().then((a) => setAdmin(Boolean(a))).catch(() => {})
@@ -522,7 +520,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             <h1 className="sb-h1">The <b>creative team</b> your small business doesn’t have.</h1>
             <p className="sb-real">Your story, your face, your phone. <b>No AI actors:</b> you or your team film it.</p>
             <DemoWalk />
-            <button type="button" className="sb-btn" style={{ alignSelf: 'stretch' }} onClick={() => { ev('sb_start', { where: 'top', cta_variant: cta.variant }); go('type') }}>{cta.label}</button>
+            <button type="button" className="sb-btn" style={{ alignSelf: 'stretch' }} onClick={() => { ev('sb_start', { where: 'top', cta_words: ctaWords('smallbusiness', 'top') }); go('type') }}>{ctaWords('smallbusiness', 'top')}</button>
             <p className="sb-note" style={{ marginTop: 12 }}>First 3 videos free · no card · <a href="#how" className="sb-link" onClick={() => ev('sb_how_link')}>how it works</a></p>
           </div>
         ) : step === 'type' ? (
