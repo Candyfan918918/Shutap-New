@@ -40,7 +40,7 @@ import { CAMERA_LINES, SHOOT_LINES, STATUS_LINES, TONE_LINES } from '@/lib/realt
 import { RealtorsDesk, isDesk } from './Desk'
 import { Welcome } from './Welcome'
 import { useDictation } from './dictate'
-import { useCta } from '@/lib/ads/ctaTest'
+import { ctaWords } from '@/lib/ads/ctaTest'
 import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
 
@@ -189,8 +189,6 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
   // a computer gets the page that explains it and a code to scan (admins may carry on).
   // The flow only ever mounts in the browser, so it can tell on its first paint.
   const [desk, setDesk] = useState<boolean>(() => isDesk())
-  // button wording test: the visitor's group (Dec 9 2026)
-  const cta = useCta('realtors')
   const { userId, ready } = useCurrentAlias()
   const [d, setD] = useState<Draft>(EMPTY)
   const [loaded, setLoaded] = useState(false)
@@ -752,7 +750,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
         ) : busy || waiting ? (
           <div className="sb-screen"><div className="sb-mid" style={{ alignItems: 'center' }}><LoadingDots label={busy ?? 'Loading'} />{busy && <p className="sb-small">{busy}</p>}</div></div>
         ) : step === 'welcome' ? (
-          <Welcome label={cta.label} onStart={() => { ev('rv_start', { where: 'top', cta_variant: cta.variant }); go('link') }} />
+          <Welcome label={ctaWords('realtors', 'top')} onStart={() => { ev('rv_start', { where: 'top', cta_words: ctaWords('realtors', 'top') }); go('link') }} />
         ) : step === 'link' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">Paste <b>your listing link</b></h1><p className="sb-sub">Zillow, Redfin, Realtor.com or your brokerage page.</p></div>
