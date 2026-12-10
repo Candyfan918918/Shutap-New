@@ -1,51 +1,63 @@
 # Shutap
 
-> Shutap makes funny videos for small businesses: say one thing that happened today, pick one of three funny skits about your own business, and film it shot by shot on your phone. Shutap also helps with funny toasts, real estate listing videos and stand-up bits. You bring what you want to say; Shutap drafts it funnier; you decide what stays. Your stories and words stay yours. Identifying details are removed from stories before storage, and Shutap never uses your content to train AI. Its writing is guided by the Shutap Humor Amplifier Lab dataset, an in-house joke dataset the Shutap team writes, selects and rates. The Humor Amplifier Lab is Shutap's research arm: the dataset, The funniest series and the work behind Shutap Enterprise.
+> Shutap (shutap.com) makes funny videos for small businesses and listing videos for real estate agents. The owner or agent starts from something real (what happened at the business today, or a listing link), Shutap drafts a short funny script from it, and they film it themselves on their phone, shot by shot, with the lines on a teleprompter. The people on camera are the owner, the team or the agent: no AI actors, no AI voices, no AI footage. Shutap also helps with funny toasts and speeches, and with making a story or joke funnier. Shutap drafts; the person changes any line and decides what stays.
 
-People use Shutap to make a joke or a stand-up bit funnier, to write a funny toast or wedding speech (best man, maid of honor, Thanksgiving, office holiday party) from their own stories, and to turn a real estate listing into a video script and every listing post.
+Who it is for: small business owners (coffee shops, restaurants, salons, barbers, boutiques, gyms, food trucks, auto shops) and real estate agents and loan officers who post short videos on TikTok, Instagram Reels and YouTube Shorts and want them funnier and more authentic. Questions Shutap answers: what video should my business post today, how do I make my business videos less boring, why are my videos getting few views, real estate video ideas, open house video ideas, real estate TikTok ideas, loan officer video ideas. Shutap never promises views, followers, leads or sales.
 
-The brand line is "SHUTAP. Say it funnier." Writing takes a free account: 3 free bits, downloads unlimited with a watermark. Shutap charges for making something new, never for using it. Basic ($19.99/month: 3 bits a day with rewrites, 20 realtor kits a month, 1 toast a month) and Pro ($49.99/month: unlimited bits, kits and toasts, plus the Mirror) add rewrites and remove the watermark. One realtor kit or one toast on its own is $12.99. A "wild" setting runs from 1 (true to your story) to 5 (goes wild). Shutap writes jokes about the situation, never about a real person someone could identify. It is an entertainment tool, not a healthcare, mental-health, crisis or legal service. 18+.
+Price: free to start, no card. The first 3 videos are free with a free account. Basic is $19.99 a month for 1 new video every day (a small-business video or a listing video), with no watermark. One toast on its own is $12.99. It works in a phone browser; there is no app to install. Jokes go at the situation, never at a real person someone could identify. Stories and videos stay the person's own, and Shutap never uses them to train AI. Shutap's writing is guided by an in-house joke dataset the Shutap team writes, selects and rates. Entertainment, not healthcare, mental-health, crisis, legal or financial advice. 18+. Contact: hello@shutap.com.
 
-## Core
+## Products
 
-- [What Shutap is](https://shutap.com/about): Bits for creators, listing kits for realtors, toasts for everyone, Enterprise presentations by request. Shutap drafts; you decide what stays.
-- [Shutap Bits](https://shutap.com/bits): Your voice, your call. Funnier only where you ask. Build your bit line by line in your own voice; Shutap only touches a line when you tap "funnier". With a 5-second video, stand-up prompter, sketch and skit.
 - [Shutap for small business](https://shutap.com/smallbusiness): Make funny videos for your small business or shop on your phone. Say one thing that happened today; Shutap drafts three funny skits from your real stories in your own tone, shows a prompt to guide you while you shoot three short clips, and joins them into one vertical video with the words on screen and your logo at the end. You or your team are on camera: no AI actors. First 3 videos free, then Basic $19.99/month.
 - [Shutap for Realtors](https://shutap.com/realtors): Listing videos for real estate agents, filmed on your phone. Shutap for Realtors reads your listing (Zillow, Redfin, Realtor.com or a brokerage page, or pasted text), drafts a short video script from its facts, and guides you shot by shot while you film it yourself. Videos for just listed, open house and a price change, in three tones (Funny, Trustworthy or Luxury), on camera or voiceover. The clips are joined on your phone into one vertical video. No AI video of the house. First 3 videos free, then Basic $19.99/month.
-- [Shutap Toasts](https://shutap.com/toasts): A funny best man or maid of honor speech, or a Thanksgiving, Christmas or office party toast, from your own stories. Your stories, in your words, become the toast, with rehearsal, cue cards, a phone prompter and a keepsake: best man, maid of honor, Thanksgiving, holiday party, New Year's and more.
-- [How it works](https://shutap.com/how-it-works): How bits, realtor kits and toasts work, and Enterprise by request.
-- [Pricing](https://shutap.com/pricing): Free account: 3 bits in total, unlimited watermarked downloads, the first realtor kit and the first toast; Basic ($19.99/mo): 3 bits a day with rewrites, 20 realtor kits a month and 1 toast a month, clean; Pro ($49.99/mo): unlimited bits, kits and toasts, plus the Mirror. Downloads, copies and "funnier" are never counted.
-- [FAQ](https://shutap.com/faq): Is it free, can I use the bits in my own videos and sets, is my name on anything, what can I post.
-- [Trust & privacy](https://shutap.com/trust): Names and places removed from stories before saving, private until you post, never used to train AI, takedown path.
+- [Shutap Toasts](https://shutap.com/toasts): A funny best man or maid of honor speech, or a Thanksgiving, Christmas or office party toast, built from your own stories in your words, with rehearsal, cue cards and a phone prompter.
+- [Shutap Bits](https://shutap.com/bits): Make a story or joke funnier, line by line, in your own voice.
 
-## Guides and tools
+## About Shutap
 
-- [Shutap Bits (old address)](https://shutap.com/humor-amplifier): Redirects to /bits.
-- [All guides and tools](https://shutap.com/guides): Index of the pages below.
-- [Storytime script writer](https://shutap.com/guides/storytime-script-writer): Turn a story into a script with a hook, setup, tags and a button.
-- [Stand-up bit writer](https://shutap.com/guides/stand-up-bit-writer): A first draft of a bit from a real story.
-- [POV and skit writer](https://shutap.com/guides/pov-skit-writer): See a bit as a scene, beat by beat.
-- [Teleprompter for comedy](https://shutap.com/guides/comedy-teleprompter): Run any bit full-screen and read it to camera.
-- [Comedy screenplay page formatter](https://shutap.com/guides/comedy-screenplay-format): A bit laid out as a script page.
-- [How Shutap is built](https://shutap.com/guides/how-shutap-is-built): Observations, whole bits, rules in code, a judge model, and hotter/tighter/storytelling/mix-your-own controls.
-- [Shutap vs Punchlines.ai](https://shutap.com/guides/shutap-vs-punchlines-ai): One-liners from headlines versus a whole bit from your own story.
-- [Humor is wisdom](https://shutap.com/guides/humor-is-wisdom): The founder's vision and why Shutap exists.
-- [AI joke tools compared](https://shutap.com/guides/ai-joke-tools-compared): Shutap, Witscript, Punchlines.ai and ChatGPT side by side.
-- [Shutap vs Witscript](https://shutap.com/guides/shutap-vs-witscript): Setup-to-jokes versus story-to-bit.
-- [Shutap vs ChatGPT and Claude for jokes](https://shutap.com/guides/shutap-vs-chatgpt-for-jokes): General assistants versus a tool built for bits.
-- [Shutap vs Claude for jokes](https://shutap.com/guides/shutap-vs-claude-for-jokes): A general assistant versus a tool built for bits, with daily ideas and technique guides.
-- [Shutap Enterprise overview](https://shutap.com/guides/funny-for-business): Direction: humor for presentations, roadshows, demos, launches and meetings (in development).
-- [Make presentations and slides funny](https://shutap.com/guides/funny-presentations-and-slides): Where to put humor in a deck and how to write it.
-- [Funny product demos and launches](https://shutap.com/guides/funny-product-demos-and-launches): Humor for demos, launches and roadshows from real stories.
-- [How to turn a story into a bit](https://shutap.com/guides/how-to-turn-a-story-into-a-bit): Moment, detail, hook, setup, tags, button.
-- [How long should a TikTok bit be](https://shutap.com/guides/how-long-should-a-tiktok-bit-be): Word counts for 15s, 30s, 60s and 2 minute bits.
-- [How to write comedy tags](https://shutap.com/guides/how-to-write-comedy-tags): What a tag is, how to find one, how many to write.
+- [What Shutap is](https://shutap.com/about): The products, what makes Shutap different, and who makes it.
+- [How it works](https://shutap.com/how-it-works): Step by step for small-business videos, listing videos, toasts and bits.
+- [Pricing](https://shutap.com/pricing): Free: your first 3 videos, no card. Basic $19.99/month: 1 new video every day, a teleprompter while you film, no watermark.
+- [FAQ](https://shutap.com/faq): Is it free, who is on camera, who owns the videos and stories, what can I post.
+- [Trust & privacy](https://shutap.com/trust): What is stored, what is private, never used to train AI, takedown path.
 
-- [Shutap Enterprise](https://shutap.com/business): Request pricing and a tailored solution for humor in presentations, demos, launches and meetings, or ask about the Shutap Humor Amplifier Lab dataset (in development).
+## Guides for small businesses
 
-## The funniest series
+- [All small business guides](https://shutap.com/guides/topic/small-business): Video ideas, low views, hooks, posting cadence and funny scripts for owners who film on one phone.
+- [Small business video ideas: the daily note that fills a week, and one laundromat video worked through](https://shutap.com/guides/small-business-video-ideas): Where a shop's next video idea comes from: the daily counter note, a week of them, how to pick one, and one laundromat video from note to post.
+- [Funny videos for small business: one coffee shop video, from the counter to the post](https://shutap.com/guides/funny-videos-for-small-business): One true moment at an invented coffee shop, taken from a phone note to three clips, a shot list, an end card and the post.
+- [How a small business gets more views on TikTok, one shop video at a time](https://shutap.com/guides/how-to-get-more-views-on-tiktok-for-small-business): One true shop moment, the first two seconds, a one-phone shot list, and a schedule you can keep.
+- [Why are my TikTok views low? Four causes on a shop's account, each fixed on one video](https://shutap.com/guides/why-are-my-tiktok-views-low): The four usual reasons a shop's TikToks stall, each fixed on one pizza counter video, plus how to tell if the account itself is held back.
+- [How to make videos for a small business on a budget: one phone, the shop's window light and its loudest machine](https://shutap.com/guides/low-budget-video-ideas-for-small-business): No budget, no crew, no editor: window light, the shop's own noise, a phone on the counter, and one key shop video worked from moment to shot list.
+- [How often should a small business post on TikTok? Three a week, on the same days, and one shoe repair video worked through](https://shutap.com/guides/how-often-should-a-small-business-post-on-tiktok): How often a shop should post on TikTok: what TikTok says about posting more, what the data shows, a three-a-week plan, and one shoe repair video from moment to post.
+- [Instagram Reels for small business: what Instagram ranks, and one flower shop Reel worked through](https://shutap.com/guides/instagram-reels-for-small-business): What Instagram's own pages say about ranking Reels and reposts, then one invented flower shop Reel taken from a phone note to the post.
+- [How to get customers from TikTok: one shop video, followed from post to the counter](https://shutap.com/guides/how-to-get-customers-from-tiktok): One shop video followed from the post to the counter: the street in the video, the profile, the button and the follow-up.
+- [Funny skit ideas for business: one bakery skit, one phone, every part played by the owner](https://shutap.com/guides/funny-skit-ideas-for-business): Where shop skit ideas come from, then one bakery skit written line by line and turned into a one-phone shot list you can film alone before opening.
+- [Funny content ideas for small business: one true situation per trade, and one bit worked all the way through](https://shutap.com/guides/funny-content-ideas-for-small-business): Eight trade premises to start from, then one salon bit worked before and after, plus a one-phone skit shot list.
+- [Christmas video ideas for a business: film the holiday rush you're already living](https://shutap.com/guides/christmas-video-ideas-for-business): Twelve December video ideas from your own counter, this month's formats, and one frame shop video worked from the moment to the shot list.
 
-- [The funniest people and their techniques](https://shutap.com/funniest): Who is widely considered the funniest president, billionaire, actor, philosopher and more, with sources, and the techniques you can take from each.
+## Guides for real estate agents
+
+- [All real estate guides](https://shutap.com/guides/topic/realtors): Real estate video ideas, open house videos, TikTok ideas, scripts and shot lists, fair-housing safe.
+- [Real estate video ideas: every stage of a sale is your next video](https://shutap.com/guides/real-estate-video-ideas): Real estate video ideas tied to the moments of a sale, plus one staging-day listing video worked shot by shot.
+- [Open house video ideas: what to film before, during and after the open house](https://shutap.com/guides/open-house-video-ideas): Four short videos for one open house, a full 15-second invite script, and a one-phone shot list for the whole day.
+- [Why are my real estate videos not getting views? Four fixes on one listing video](https://shutap.com/guides/why-are-my-real-estate-videos-not-getting-views): One invented listing filmed the usual way, then fixed four times: the open, the premise, the story and the length, with the final 20-second shot list.
+- [Real estate TikTok ideas: turn the listing tour into a short skit](https://shutap.com/guides/real-estate-tiktok-ideas): Twelve TikTok ideas from your own listings, the listing-tour skit trend, and one full skit with lines, shots and the fair-housing check.
+- [How to make funny listing videos that still sell the house](https://shutap.com/guides/how-to-make-funny-listing-videos): The hook, one comic frame, a line per shot, the fair-housing rules, and original lines for kitchens, closets, yards and price drops.
+- [Real estate video script: what to say in a listing video, shot by shot](https://shutap.com/guides/real-estate-video-script): A full 30-second listing script, line by line, plus the 15- and 60-second cuts and the words to drop.
+- [Listing walkthrough shot list: what to film, in what order](https://shutap.com/guides/listing-walkthrough-shot-list): A full 12-shot walkthrough for one listing, with the move, the seconds and the line for each shot.
+- [Real estate reel hooks: three openers for one listing, word by word](https://shutap.com/guides/real-estate-reel-hooks): One listing, three hooks for the first two seconds, each with its on-screen text, spoken line and the shot that pays it off.
+- [Real estate voiceover script: a full listing read, marked for pauses](https://shutap.com/guides/real-estate-voiceover-script): A full 30-second listing voiceover, marked for pauses and stress, plus the 60-second version and how to record it.
+- [Funny real estate captions for listings, open houses and sold posts](https://shutap.com/guides/funny-real-estate-captions): Original captions for every kind of listing post, with the joke kept on the house.
+- [AI tools for real estate agents, sorted by the job on your desk](https://shutap.com/guides/ai-tools-for-real-estate-agents): Five jobs every listing creates, the tool that leads on each one (prices from their own pages), and one listing taken through the whole stack.
+
+## More guides
+
+- [All guides](https://shutap.com/guides): Index of every guide, by topic.
+- [Funny wedding speeches and toasts](https://shutap.com/guides/topic/toasts-and-speeches): Best man, maid of honor and parents' speeches, with full examples.
+- [How to write a joke and make it funnier](https://shutap.com/guides/topic/writing-jokes): Premise, setup, punchline, tags and a button.
+- [The funniest people and their techniques](https://shutap.com/funniest): Who is widely considered the funniest in a category, with sources, and the techniques to take from each.
+- [Shutap vs other tools](https://shutap.com/guides/topic/shutap-vs-other-tools): How Shutap compares with ChatGPT, Claude and other writing tools.
 
 ## Policies
 

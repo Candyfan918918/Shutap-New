@@ -3,7 +3,7 @@ import type { Guide } from "../guides";
 const guide: Guide = {
   slug: "small-business-video-ideas",
   kind: "guide",
-  topic: "finding-ideas",
+  topic: "small-business",
   keyword: "small business video ideas",
   title: "Small Business Video Ideas From Your Own Counter | Shutap",
   h1: "Small business video ideas: the daily note that fills a week, and one laundromat video worked through",

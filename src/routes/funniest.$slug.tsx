@@ -48,6 +48,8 @@ function FunniestRoute() {
       others={[
         ...siblings(e).map((x) => ({ href: funniestPath(x.slug), label: `Funniest ${x.category}` })),
         { href: FUNNIEST_HUB, label: "The whole series" },
+        { href: "/smallbusiness", label: "Funny videos for your small business" },
+        { href: "/realtors", label: "Listing videos for real estate agents" },
         { href: "/guides", label: "Guides" },
       ]}
     />

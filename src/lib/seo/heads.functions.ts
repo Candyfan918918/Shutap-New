@@ -144,9 +144,9 @@ export const topicHead = createServerFn({ method: 'GET' })
   })
 
 const GUIDES_PATH = "/guides";
-const GUIDES_TITLE = "How to Make Your Joke, Story or Speech Funnier: Guides | Shutap";
+const GUIDES_TITLE = "Video Ideas for Small Businesses and Realtors: Guides | Shutap";
 const GUIDES_DESCRIPTION =
-  "Say it funnier: guides on how to make your joke or story funnier, write a funny listing description or video, and make a wedding speech funny.";
+  "Guides for small business owners and real estate agents who post short videos: video ideas, why views are low, hooks and funny scripts, plus funny toasts and jokes.";
 
 export const guidesIndexHead = createServerFn({ method: 'GET' }).handler(async () => ({
     meta: [

@@ -63,7 +63,7 @@ function GuideRoute() {
       sections={g.sections}
       cta={g.cta}
       children={<GuideExtras faq={g.faq} sources={g.sources} techniques={g.techniques} />}
-      others={[...related, ...(topic ? [{ href: topicPath(topic.id), label: `More on ${topic.label.toLowerCase()}` }] : []), { href: "/guides", label: "All guides" }, { href: "/funniest", label: "The funniest" }, { href: "/business", label: "Shutap Enterprise" }, { href: "/pricing", label: "Pricing" }]}
+      others={[...related, ...(topic ? [{ href: topicPath(topic.id), label: `More on ${topic.label.toLowerCase()}` }] : []), { href: "/smallbusiness", label: "Funny videos for your small business" }, { href: "/realtors", label: "Listing videos for real estate agents" }, { href: "/guides", label: "All guides" }, { href: "/funniest", label: "The funniest" }, { href: "/pricing", label: "Pricing" }]}
     />
   );
 }

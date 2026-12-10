@@ -3,7 +3,7 @@ import type { Guide } from "../guides";
 const guide: Guide = {
   slug: "funny-skit-ideas-for-business",
   kind: "guide",
-  topic: "skits-and-sketches",
+  topic: "small-business",
   keyword: "funny skit ideas for business",
   title: "Funny Skit Ideas for Business: One Phone, No Budget | Shutap",
   h1: "Funny skit ideas for business: one bakery skit, one phone, every part played by the owner",
