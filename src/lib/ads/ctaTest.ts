@@ -11,7 +11,7 @@ export type CtaProduct = 'smallbusiness' | 'realtors'
 export type CtaVariant = 'A' | 'B' | 'C'
 
 export const CTA_WORDS: Record<CtaProduct, Record<CtaVariant, string>> = {
-  smallbusiness: { A: 'Make my first video', B: 'Get 3 funny video ideas', C: 'Try it free' },
+  smallbusiness: { A: 'Make my first video', B: 'Get 3 funny video ideas', C: 'Try it free for my business' },
   realtors: { A: 'Make my first video', B: 'Make my listing video funny', C: 'Get a funny listing video' },
 }
 
