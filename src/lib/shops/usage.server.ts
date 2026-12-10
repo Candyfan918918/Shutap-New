@@ -15,7 +15,8 @@ export { skitAllowance, SKIT_SETS_A_DAY, type ShopUsage, type SkitAllowance } fr
 
 export async function videosUsed(admin: any, userId: string, tier: BitTier): Promise<number> {
   const { period } = limitFor('shopvideo', tier)
-  let q = admin.from('shop_videos').select('id', { count: 'exact', head: true }).eq('user_id', userId)
+  // a realtor's try on the sample listing is stored with the tier 'sample' and is not a video on the plan
+  let q = admin.from('shop_videos').select('id', { count: 'exact', head: true }).eq('user_id', userId).neq('tier', 'sample')
   if (period === 'day') q = q.eq('day', today().day)
   const { count, error } = await q
   if (error) throw new Error(error.message)

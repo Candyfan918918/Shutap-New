@@ -21,6 +21,7 @@ import { missingTable, takeRead, type Reader } from './realtors/video/reads'
 import { CAMERA_KEYS, LENGTHS, ROOM_KEYS, SHOOT_KEYS, STATUS_KEYS, TONE_KEYS, cameraAllowed, lengthAllowed, type Length, type SaleStatus, type VideoTone } from './realtors/video/shoots'
 import type { Script, ScriptAsk } from './realtors/video/script'
 import type { ScriptRun } from './realtors/video/script.server'
+import { SAMPLE_DETAILS, SAMPLE_FACTS, SAMPLE_HOST, SAMPLE_LINK, SAMPLE_TIER, isSampleUrl } from './realtors/video/sample'
 
 async function requireAdmin(context: unknown): Promise<void> {
   const c = context as { supabase: any; userId: string }
@@ -95,6 +96,12 @@ export const readListingSheet = createServerFn({ method: 'POST' })
     let url: string | null = null
     let host: string | null = null
     let r: Awaited<ReturnType<typeof readListingUrl>>
+    // the sample listing ("No listing handy? Try a sample"): its sheet is
+    // already here, so nothing is fetched and no read is counted
+    if (!pasted && isSampleUrl(data.url)) {
+      await track(admin, who, 'realtor_listing_read', { via: 'link', host: SAMPLE_HOST, found: true, how: 'sample', sample: true, facts: filled(SAMPLE_FACTS), details: SAMPLE_DETAILS.length, status: 'listed', filmable: true })
+      return { ok: true, source: 'link', url: SAMPLE_LINK, host: SAMPLE_HOST, facts: { ...SAMPLE_FACTS }, details: [...SAMPLE_DETAILS], status: 'listed', filmable: true }
+    }
     if (pasted) {
       source = 'pasted'
       r = readListingText(pasted)
@@ -157,14 +164,17 @@ export const saveMyListing = createServerFn({ method: 'POST' })
     const { realtorsVideoOpenFor } = await import('./realtors/video/open')
     if (!(await realtorsVideoOpenFor(admin, userId))) return { ok: false, reason: 'off' }
     const l = data.listing
-    const facts = cleanFacts(l.facts)
+    // the sample listing keeps its own facts, whatever was typed over them:
+    // a try is a try of that home, never a free video of another
+    const sample = l.source === 'link' && isSampleUrl(l.url)
+    const facts = sample ? { ...SAMPLE_FACTS } : cleanFacts(l.facts)
     if (facts.address.length < 3) return { ok: false, reason: 'no_address' }
-    const url = l.source === 'link' ? safeListingUrl(l.url ?? '') : null
+    const url = sample ? SAMPLE_LINK : l.source === 'link' ? safeListingUrl(l.url ?? '') : null
     const now = new Date().toISOString()
     const row = {
       // where it was read from: the site's name for a link, else 'pasted' or 'typed'
       user_id: userId, source: url ? new URL(url).hostname.replace(/^www\./, '') : l.source === 'pasted' ? 'pasted' : 'typed', url, facts,
-      details: cleanChips(l.details, DETAILS_MAX), must_say: cleanChips(l.must_say, SAY_MAX), never_say: cleanChips(l.never_say, SAY_MAX),
+      details: sample ? [...SAMPLE_DETAILS] : cleanChips(l.details, DETAILS_MAX), must_say: cleanChips(l.must_say, SAY_MAX), never_say: cleanChips(l.never_say, SAY_MAX),
       status: l.status ?? 'listed', updated_at: now,
     }
     let id = l.id ?? null
@@ -186,7 +196,7 @@ export const saveMyListing = createServerFn({ method: 'POST' })
       if (error) console.error('[realtors-video] listing save failed', error.message)
       return { ok: false, reason: missingTable(error) ? 'not_set_up' : 'failed' }
     }
-    await track(admin, { subject: 'user:' + userId, userId }, 'realtor_listing_saved', { source: row.source, again: !!id, facts: filled(facts), details: row.details.length, must_say: row.must_say.length, never_say: row.never_say.length, status: row.status })
+    await track(admin, { subject: 'user:' + userId, userId }, 'realtor_listing_saved', { source: row.source, sample, again: !!id, facts: filled(facts), details: row.details.length, must_say: row.must_say.length, never_say: row.never_say.length, status: row.status })
     return { ok: true, listing: asSaved(saved) }
   })
 
@@ -484,7 +494,9 @@ export const writeMyScript = createServerFn({ method: 'POST' })
       console.error('[realtors-video] usage read failed', msg)
       return { ok: false, reason: missingTable({ message: msg }) ? 'not_set_up' : 'failed' }
     }
-    const allow = scriptAllowance(usage)
+    // a try on the sample listing is not a video on the plan: only fair use holds
+    const sample = isSampleUrl(listing.url)
+    const allow = scriptAllowance(sample ? { ...usage, videos: { ...usage.videos, cap: null } } : usage)
     if (!allow.ok) {
       await track(a.admin, me(a), 'realtor_limit_reached', { at: 'script', reason: allow.reason, tier: usage.tier, videos_used: usage.videos.used })
       return { ok: false, reason: allow.reason, usage }
@@ -510,7 +522,7 @@ export const writeMyScript = createServerFn({ method: 'POST' })
     }
     const run = await writeScriptLab(sheet, ask, others.slice(0, 2), undefined, again)
     const { SCRIPT_PROMPT_VERSION } = await import('./realtors/video/prompts.server')
-    const about = { shoot: ask.shoot, tone: ask.tone, length: ask.length, camera: ask.camera, rooms: ask.shoot === 'tour' ? ask.rooms.length : null, has_story: !!ask.story, again: !!again, locked: locks.length, ms: run.ms, standard: run.standard, judge: run.judge, tier: usage.tier, version: SCRIPT_PROMPT_VERSION, drafts: run.candidates.map((c) => `${c.model}:${c.checks.length ? 'broke ' + c.checks.length : 'clean'}`).join(', ').slice(0, 200), lost: run.lost.join('; ').slice(0, 200) }
+    const about = { shoot: ask.shoot, tone: ask.tone, length: ask.length, camera: ask.camera, rooms: ask.shoot === 'tour' ? ask.rooms.length : null, has_story: !!ask.story, again: !!again, locked: locks.length, ms: run.ms, standard: run.standard, judge: run.judge, tier: usage.tier, sample, version: SCRIPT_PROMPT_VERSION, drafts: run.candidates.map((c) => `${c.model}:${c.checks.length ? 'broke ' + c.checks.length : 'clean'}`).join(', ').slice(0, 200), lost: run.lost.join('; ').slice(0, 200) }
     if (run.winner < 0) { await track(a.admin, me(a), 'realtor_script_failed', about); return { ok: false, reason: 'failed' } }
     const { today } = await import('./bits/tier.server')
     const { data: row, error } = await a.admin.from('realtor_scripts').insert({
@@ -625,8 +637,9 @@ export const readyToFilm = createServerFn({ method: 'POST' })
     if (!script) return { ok: false, reason: 'not_found' }
     try {
       const { today } = await import('./bits/tier.server')
-      const [usage, had] = await Promise.all([usageFor(a), videoToday(a, script.id, today().day)])
-      if (!mayFilm(usage, !!had)) {
+      const [usage, had, listing] = await Promise.all([usageFor(a), videoToday(a, script.id, today().day), listingOf(a, script.listing_id)])
+      // a try on the sample listing is filmed whatever the plan has left
+      if (!isSampleUrl(listing?.url) && !mayFilm(usage, !!had)) {
         await track(a.admin, me(a), 'realtor_limit_reached', { at: 'film', reason: 'limited', tier: usage.tier, videos_used: usage.videos.used })
         return { ok: false, reason: 'limited', usage }
       }
@@ -660,15 +673,17 @@ export const recordMyRealtorVideo = createServerFn({ method: 'POST' })
     if (!id) {
       let usage: RealtorUsage
       try { usage = await usageFor(a) } catch { return { ok: false, reason: 'failed' } }
-      if (!mayFilm(usage, false)) return { ok: false, reason: 'limited' }
-      const ins = await a.admin.from('shop_videos').insert({ user_id: a.userId, shop_id: null, product: 'realtors', listing_id: listing.id, script_id: script.id, title: videoTitle(listing.facts.address, script.shoot), day, delete_on: deleteDay(day), tier: usage.tier }).select('id').single()
+      // a try on the sample listing: stored with the tier the plan's count leaves out
+      const sample = isSampleUrl(listing.url)
+      if (!sample && !mayFilm(usage, false)) return { ok: false, reason: 'limited' }
+      const ins = await a.admin.from('shop_videos').insert({ user_id: a.userId, shop_id: null, product: 'realtors', listing_id: listing.id, script_id: script.id, title: videoTitle(listing.facts.address, script.shoot), day, delete_on: deleteDay(day), tier: sample ? SAMPLE_TIER : usage.tier }).select('id').single()
       if (ins.error || !ins.data) {
         console.error('[realtors-video] video insert failed', ins.error?.message)
         return { ok: false, reason: missingTable(ins.error) || /null value|violates/i.test(ins.error?.message ?? '') ? 'not_set_up' : 'failed' }
       }
       id = (ins.data as { id: string }).id
     }
-    await track(a.admin, me(a), 'realtor_video_made', { script_id: script.id, video_id: id, again: !!had, shoot: script.shoot, tone: script.tone, length: script.length, camera: script.camera, shots: data.shots, seconds: data.seconds, ext: data.ext, audio: data.audio, facing: data.facing, style: data.style, card: data.card, edited: Object.keys(script.lines).length, locked: script.locks.length })
+    await track(a.admin, me(a), 'realtor_video_made', { script_id: script.id, video_id: id, again: !!had, sample: isSampleUrl(listing.url), shoot: script.shoot, tone: script.tone, length: script.length, camera: script.camera, shots: data.shots, seconds: data.seconds, ext: data.ext, audio: data.audio, facing: data.facing, style: data.style, card: data.card, edited: Object.keys(script.lines).length, locked: script.locks.length })
     return { ok: true, video_id: id, again: !!had, usage: await usageFor(a).catch(() => null) }
   })
 

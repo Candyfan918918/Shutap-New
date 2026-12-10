@@ -92,3 +92,8 @@
 .rv .rv-plan-left > div { margin-top: 8px; height: 8px; border-radius: 999px; background: #f6e3ea; overflow: hidden; }
 .rv .rv-plan-left > div i { display: block; height: 100%; background: var(--rose); border-radius: 999px; }
 .rv .rv-foot-links { margin: 10px 0 0; text-align: center; font-size: 15px; color: var(--muted); line-height: 1.8; }
+
+/* the sample listing ("No listing handy? Try a sample", Dec 10 2026) */
+.rv .rv-try { align-self: stretch; min-height: 52px; margin-top: 10px; border: 2px solid var(--rose); border-radius: 999px; background: #fff; color: var(--rose); font: 600 16px var(--inter); display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
+.rv .rv-sample { margin: 0; font-size: 14px; line-height: 1.4; color: #fff; background: #1d1a22; border-radius: 18px; padding: 12px 14px; }
+.rv .rv-sample b { color: #f7b6cf; }
