@@ -18,17 +18,18 @@ export function RealtorsVideoPage({ path }: { /** where this page is served: /re
   const [mounted, setMounted] = useState(false)
   // the information shows under the first screen only, never under a step of the flow
   const [at, setAt] = useState<string>('welcome')
+  const [startRequest, setStartRequest] = useState(0)
   useEffect(() => { setMounted(true) }, [])
   const toTop = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }) } catch { /* noop */ } }
   return (
     <>
-      {mounted ? <RealtorsVideoFlow onStep={setAt} /> : (
+      {mounted ? <RealtorsVideoFlow onStep={setAt} startRequest={startRequest} /> : (
         <>
           <RealtorsDesk early admin={false} onContinue={() => {}} />
           <div className="sb rv rv-pre-phone"><div className="sb-phone"><div className="sb-top" /><Welcome href={path} /></div></div>
         </>
       )}
-      {at === 'welcome' && <div className="rv-info-phone"><RealtorsInfo onStart={toTop} /></div>}
+      {at === 'welcome' && <div className="rv-info-phone"><RealtorsInfo onStart={() => setStartRequest((n) => n + 1)} /></div>}
     </>
   )
 }

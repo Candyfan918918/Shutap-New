@@ -18,11 +18,12 @@ export function SmallBusinessPage() {
   // the information shows under the first screen (and under the computer's
   // send-to-your-phone screen), never under a step of the flow
   const [at, setAt] = useState<string>('welcome')
+  const [startRequest, setStartRequest] = useState(0)
   useEffect(() => { setMounted(true) }, [])
   const toTop = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }) } catch { /* noop */ } }
   return (
     <>
-      {mounted ? <SmallBusinessFlow onStep={setAt} /> : (
+      {mounted ? <SmallBusinessFlow onStep={setAt} startRequest={startRequest} /> : (
         <>
         <DeskGate early admin={false} onContinue={() => {}} />
         <div className="sb sb-pre-phone">
@@ -40,7 +41,7 @@ export function SmallBusinessPage() {
         </div>
         </>
       )}
-      {(at === 'welcome' || at === 'desk') && <SmallBusinessInfo onStart={toTop} />}
+      {(at === 'welcome' || at === 'desk') && <SmallBusinessInfo onStart={at === 'welcome' ? () => setStartRequest((n) => n + 1) : toTop} />}
     </>
   )
 }

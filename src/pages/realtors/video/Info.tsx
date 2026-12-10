@@ -10,6 +10,7 @@ import { trackEvent } from '@/lib/tracking'
 import { RV_ABOUT, RV_BUYERS, RV_CHART_LEADS, RV_CHART_MARKETED, RV_COST_LEAD, RV_DEFINITION, RV_DEMO_LEAD, RV_DEMO_NOTE, RV_FAQ, RV_FUNNY_CHIPS, RV_FUNNY_LEAD, RV_FUNNY_NOTE, RV_GETS, RV_GETS_LEAD, RV_HEADS, RV_HOW_LEAD, RV_LAW, RV_PAINS, RV_PAINS_LEAD, RV_PLANS, RV_POINTS, RV_REAL, RV_REAL_SHORT, RV_SOURCES, RV_SOURCES_NOTE, RV_STEPS, RV_TRUST, RV_VERSUS, type Bar } from '@/lib/realtors/video/page-copy'
 import { DEMO_AT, DemoScreen, RvDemo } from './Demo'
 import './page.css'
+import { useCta } from '@/lib/ads/ctaTest'
 
 const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEvent(name, { product: 'realtors', surface: 'video', ...props }) }
 
@@ -51,7 +52,8 @@ function Fold({ wide, h, what, children }: { wide: boolean; h: { lead: string; r
 }
 
 export function RealtorsInfo({ wide = false, onStart }: { /** a computer: every section open, in rows */ wide?: boolean; /** "Make my first video" (a phone only) */ onStart?: () => void }) {
-  const start = (where: string) => { ev('rv_info_cta', { where }); onStart?.() }
+  const cta = useCta('realtors')
+  const start = (where: string) => { ev('rv_info_cta', { where, cta_variant: cta.variant }); ev('rv_start', { where, cta_variant: cta.variant }); onStart?.() }
   return (
     <div className={wide ? 'rvp wide' : 'rvp'}>
       {!wide && <p className="rvp-def">{RV_DEFINITION}</p>}
@@ -70,7 +72,7 @@ export function RealtorsInfo({ wide = false, onStart }: { /** a computer: every 
             </div>
           ))}
         </div>
-        {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('why')}>Make my first video</button>}
+        {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('why')}>{cta.label}</button>}
       </section>
 
       <section className="rvp-sec" id="how">
@@ -84,7 +86,7 @@ export function RealtorsInfo({ wide = false, onStart }: { /** a computer: every 
             </li>
           ))}
         </ol>
-        {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('how')}>Make my first video</button>}
+        {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('how')}>{cta.label}</button>}
       </section>
 
       <Fold wide={wide} h={RV_HEADS.gets} what="gets">
@@ -124,7 +126,7 @@ export function RealtorsInfo({ wide = false, onStart }: { /** a computer: every 
           <summary>Where these numbers come from<span aria-hidden>+</span></summary>
           <p>{RV_FUNNY_NOTE} {RV_SOURCES.map((x, i) => <span key={x.href}>{i > 0 && '; '}<a href={x.href} target="_blank" rel="noopener noreferrer">{x.name}</a> ({x.date})</span>)}. {RV_SOURCES_NOTE}</p>
         </details>
-        {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('funny')}>Make my first video</button>}
+        {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('funny')}>{cta.label}</button>}
       </section>
 
       {wide && (
@@ -163,7 +165,7 @@ export function RealtorsInfo({ wide = false, onStart }: { /** a computer: every 
         <h2>{RV_ABOUT.title}</h2>
         <p>{RV_ABOUT.helps}</p>
         <p>{RV_ABOUT.body}</p>
-        {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('about')}>Make my first video</button>}
+        {!wide && onStart && <button type="button" className="rvp-btn" onClick={() => start('about')}>{cta.label}</button>}
       </section>
     </div>
   )

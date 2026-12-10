@@ -29,6 +29,7 @@ import { Film, fileName, give } from './Film'
 import { DeskGate, isDesk } from './Desk'
 import { amIAdmin } from '@/lib/admin.functions'
 import { DemoWalk } from './DemoWalk'
+import { useCta } from '@/lib/ads/ctaTest'
 import './smallbusiness.css'
 
 type Step = 'welcome' | 'type' | 'where' | 'which' | 'confirm' | 'signin' | 'funny' | 'look' | 'code' | 'day' | 'promote' | 'pick' | 'lines' | 'film' | 'done' | 'creations' | 'week' | 'limit' | 'crisis'
@@ -129,11 +130,13 @@ export function SkitWait() {
   )
 }
 
-export function SmallBusinessFlow({ onStep }: { /** told which screen is showing ('desk' for the computer screen), so the page can show its information only under the first one */ onStep?: (at: string) => void } = {}) {
+export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which screen is showing ('desk' for the computer screen), so the page can show its information only under the first one */ onStep?: (at: string) => void; /** goes up by one each time a button lower on the page is tapped: open the first question */ startRequest?: number } = {}) {
   // a computer gets the send-to-your-phone screen (admins may carry on)
   // The flow only ever mounts in the browser, so it can tell on its first paint:
   // no phone screen flashing up before the computer page.
   const [desk, setDesk] = useState<'unknown' | 'desk' | 'phone'>(() => (isDesk() ? 'desk' : 'phone'))
+  // button wording test: the visitor's group (Dec 9 2026)
+  const cta = useCta('smallbusiness')
   const [admin, setAdmin] = useState(false)
   useEffect(() => {
     if (isDesk()) void amIAdmin().then((a) => setAdmin(Boolean(a))).catch(() => {})
@@ -175,6 +178,13 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
   const step = d.step
   useEffect(() => { onStep?.(desk === 'desk' ? 'desk' : desk === 'unknown' ? 'welcome' : step) }, [desk, step, onStep])
   const go = (s: Step) => { setNote(null); setD((x) => ({ ...x, step: s })); ev('sb_step', { step: s }) }
+  // a start button lower on the page: open the first question, never back to the top (Dec 9 2026)
+  useEffect(() => {
+    if (!startRequest) return
+    setD((x) => (x.step === 'welcome' ? { ...x, step: 'type' } : x))
+    ev('sb_step', { step: 'type' })
+    try { window.scrollTo({ top: 0 }) } catch { /* noop */ }
+  }, [startRequest])
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }))
 
   // the draft comes back after a sign-in round trip, and is saved as it changes
@@ -512,7 +522,7 @@ export function SmallBusinessFlow({ onStep }: { /** told which screen is showing
             <h1 className="sb-h1">The <b>creative team</b> your small business doesn’t have.</h1>
             <p className="sb-real">Your story, your face, your phone. <b>No AI actors:</b> you or your team film it.</p>
             <DemoWalk />
-            <button type="button" className="sb-btn" style={{ alignSelf: 'stretch' }} onClick={() => go('type')}>Make my first video</button>
+            <button type="button" className="sb-btn" style={{ alignSelf: 'stretch' }} onClick={() => { ev('sb_start', { where: 'top', cta_variant: cta.variant }); go('type') }}>{cta.label}</button>
             <p className="sb-note" style={{ marginTop: 12 }}>First 3 videos free · no card · <a href="#how" className="sb-link" onClick={() => ev('sb_how_link')}>how it works</a></p>
           </div>
         ) : step === 'type' ? (
