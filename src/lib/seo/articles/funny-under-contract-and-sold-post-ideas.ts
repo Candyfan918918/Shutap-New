@@ -118,7 +118,7 @@ const guide: Guide = {
     },
   ],
   related: ["funny-real-estate-captions", "funny-just-listed-post-ideas", "funny-price-reduction-post-ideas"],
-  cta: { label: "Paste the listing. Get the kit.", href: "/realtors" },
+  cta: { label: "Make my listing video funny", href: "/realtors" },
   published: "2026-11-08",
 };
 

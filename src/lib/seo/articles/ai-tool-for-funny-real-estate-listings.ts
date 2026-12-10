@@ -99,7 +99,7 @@ const guide: Guide = {
     },
   ],
   related: ["how-to-write-a-funny-listing-description", "how-to-make-funny-listing-videos", "funny-real-estate-captions"],
-  cta: { label: "Paste the listing. Get the kit.", href: "/realtors" },
+  cta: { label: "Make my listing video funny", href: "/realtors" },
   published: "2026-11-06",
   updated: "2026-11-17",
 };

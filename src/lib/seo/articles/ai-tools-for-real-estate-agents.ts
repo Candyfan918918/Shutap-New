@@ -8,9 +8,9 @@ const guide: Guide = {
   title: "AI Tools for Real Estate Agents, Sorted by Job | Shutap",
   h1: "AI tools for real estate agents, sorted by the job on your desk",
   description:
-    "AI tools for real estate agents sorted by job: pricing and CMAs, staging, MLS copy, posts and the on-camera script, with prices from each tool's own page.",
+    "AI tools for real estate agents sorted by job: pricing and CMAs, staging, MLS copy, posts and the listing video you film yourself, with each tool's price.",
   capsule:
-    "The best AI tools for real estate agents are the ones matched to a single job, because no tool on the market does every part of a listing equally well. Saleswise leads on CMAs, Virtual Staging AI on empty rooms, ListingAI on fair-housing-checked MLS copy, RealEstateContent.ai on a weekly posting calendar, and Shutap for Realtors on the lines you say on camera.",
+    "The best AI tools for real estate agents are the ones matched to a single job, because no tool on the market does every part of a listing equally well. Saleswise leads on CMAs, Virtual Staging AI on empty rooms, ListingAI on fair-housing-checked MLS copy, RealEstateContent.ai on a weekly posting calendar, and Shutap for Realtors on the listing video you film yourself, with a script drafted from the listing.",
   blurb: "Five jobs every listing creates, the tool that leads on each one (prices from their own pages), and one listing taken through the whole stack.",
   sections: [
     {
@@ -34,8 +34,8 @@ const guide: Guide = {
       body: "Some agents don't mind writing a listing. What wears them down is posting four times a week for a year. RealEstateContent.ai is aimed squarely at that: a content calendar, listing posts, local news and market report posts, a design studio, and a walkthrough video you get back after pasting the listing link. Its AI Twin puts a talking video of you on the feed after you record yourself once, and the pricing page lists short video scripts written to be read out loud. It's one plan, $119 a month or $999 a year, with a 14-day money-back guarantee. Worth it if the calendar is the chore; steep if you post twice a month.",
     },
     {
-      heading: "Saying it on camera: Shutap for Realtors",
-      body: "Here's the gap most stacks leave open: the agent who wants to stand in the kitchen and talk, in their own voice, without sounding like a brochure. Shutap for Realtors is built for that job. You paste the listing link or the listing text, check the facts it reads back and pick one tone: professional, funny, luxury or young. The kit holds the walkthrough to shoot, the voiceover, hooks, the open-house kit, posts for just listed, price improvement, pending and sold, and the straight MLS-ready copy. Must-say and never-say words, a fair-housing check on every line, every number from the listing, and shoot mode turns your phone into a teleprompter. Shutap never opens the camera.",
+      heading: "The video you film yourself: Shutap for Realtors",
+      body: "Here's the gap most stacks leave open: the agent who wants to stand in the kitchen and talk, in their own voice, without sounding like a brochure. Shutap for Realtors is built for that job. On your phone, you paste the listing link (Zillow, Redfin, Realtor.com or a brokerage page) or the listing text and fix anything it read wrong. Then you pick the listing's status (just listed, open house or price changed), one of eight videos from a 15-second quick reveal to a 60-second tour, and a tone: Funny, Trustworthy or Luxury. Shutap drafts a line per shot from the listing's facts, describing the property and never who should buy it. You change any line, then film each shot with your line on screen, on camera or as a voiceover, and the clips are joined on your phone into one vertical video. There is no AI video of the house and no AI voice. It doesn't price the home, stage rooms, write MLS copy or schedule posts.",
     },
     {
       heading: "One listing through the whole stack: the bungalow on Wren Street",
@@ -47,7 +47,7 @@ const guide: Guide = {
     },
     {
       heading: "A stack for each kind of agent",
-      body: "Five listings a year, tight budget: a free chatbot for first drafts, read every line against the listing, and pay per kit for the video lines. Listing appointments every week: Saleswise at $39 for CMAs, staging and flyers in one place. A broker who checks every word: ListingAI for compliant MLS copy, plus a script tool if you film. Posting is the chore: RealEstateContent.ai and nothing else. Lots of vacant listings: Virtual Staging AI on its own plan. Wants to be the face of the listing video: Shutap for Realtors, where the first kit is free with \"— shutap.com\" on each output, one kit is $12.99, Basic is $19.99 a month for 20 kits and Pro is $49.99 for unlimited.",
+      body: "Five listings a year, tight budget: a free chatbot for first drafts, read every line against the listing, and and use Shutap's 3 free videos for the listing video. Listing appointments every week: Saleswise at $39 for CMAs, staging and flyers in one place. A broker who checks every word: ListingAI for compliant MLS copy, plus a script tool if you film. Posting is the chore: RealEstateContent.ai and nothing else. Lots of vacant listings: Virtual Staging AI on its own plan. Wants to be the face of the listing video: Shutap for Realtors, where the first 3 videos are free with a free account, and Basic is $19.99 a month for 1 new video every day.",
     },
   ],
   faq: [
@@ -57,11 +57,11 @@ const guide: Guide = {
     },
     {
       q: "Are there free AI tools for realtors?",
-      a: "Yes, with limits. Saleswise gives 3 CMA replies, 3 staged images and 3 flyer or social images free each month. ListingAI's first listing is free with no card. Shutap for Realtors' first kit is free, marked \"— shutap.com\". General chatbots are free if you check every fact yourself.",
+      a: "Yes, with limits. Saleswise gives 3 CMA replies, 3 staged images and 3 flyer or social images free each month. ListingAI's first listing is free with no card. Shutap for Realtors' first 3 videos are free. General chatbots are free if you check every fact yourself.",
     },
     {
       q: "Which AI real estate tools check for fair housing?",
-      a: "ListingAI's home page says its descriptions flag potential fair-housing issues and suggest safer wording. Shutap for Realtors runs a fair-housing check on every line of the kit. The Saleswise, RealEstateContent.ai and Virtual Staging AI pages we read in November 2026 didn't mention fair housing.",
+      a: "ListingAI's home page says its descriptions flag potential fair-housing issues and suggest safer wording. Shutap for Realtors drafts scripts that describe the property, never who should buy it, and you can change any line before you film. The Saleswise, RealEstateContent.ai and Virtual Staging AI pages we read in November 2026 didn't mention fair housing.",
     },
     {
       q: "Can I use ChatGPT to write my listing description?",
@@ -69,7 +69,7 @@ const guide: Guide = {
     },
     {
       q: "Is there an AI tool that writes a script I can read on camera?",
-      a: "RealEstateContent.ai lists short video scripts written to be read aloud. Shutap for Realtors writes the walkthrough a line per shot, plus a voiceover and hooks in the tone you pick, and shoot mode turns your phone into a teleprompter.",
+      a: "RealEstateContent.ai lists short video scripts written to be read aloud. Shutap for Realtors drafts a line per shot from your listing in the tone you pick, then shows each line on your phone while you film that shot.",
     },
   ],
   sources: [
@@ -84,9 +84,10 @@ const guide: Guide = {
       url: "https://www.nar.realtor/magazine/real-estate-news/law-and-ethics/avoid-fair-housing-violations-in-advertising",
     },
   ],
-  related: ["listingai-alternatives", "realestatecontent-ai-alternatives", "real-estate-video-script"],
-  cta: { label: "Paste the listing. Get the kit.", href: "/realtors" },
+  related: ["real-estate-video-ideas", "real-estate-video-script", "listingai-alternatives", "realestatecontent-ai-alternatives"],
+  cta: { label: "Make my listing video funny", href: "/realtors" },
   published: "2026-11-18",
+  updated: "2026-12-10",
 };
 
 export default guide;

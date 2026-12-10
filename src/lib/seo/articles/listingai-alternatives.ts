@@ -10,7 +10,7 @@ const guide: Guide = {
   description:
     "ListingAI alternatives compared from their own pages: Saleswise, RealEstateContent.ai, ChatGPT and Shutap for Realtors, with one listing worked into a full script.",
   capsule:
-    "The best ListingAI alternative depends on the part of the listing you want help with, because ListingAI already covers a lot: compliant MLS copy, photo videos, staging, a listing website and CMAs, from $36 a month. Saleswise is cheaper and CMA-first, RealEstateContent.ai runs your posting calendar, a chatbot is free, and Shutap for Realtors writes the lines you say on camera, in the tone you pick.",
+    "The best ListingAI alternative depends on the part of the listing you want help with, because ListingAI already covers a lot: compliant MLS copy, photo videos, staging, a listing website and CMAs, from $36 a month. Saleswise is cheaper and CMA-first, RealEstateContent.ai runs your posting calendar, a chatbot is free, and Shutap for Realtors drafts the script for a listing video you film yourself on your phone, in the tone you pick.",
   blurb: "What ListingAI does well, four alternatives with prices from their own pages, and one listing turned into a walkthrough script you can read on camera.",
   sections: [
     {
@@ -38,8 +38,8 @@ const guide: Guide = {
       body: "A general chatbot costs nothing and will write anything, which is why so many agents try it first. The catch is that it doesn't know your MLS limits, it won't screen for fair housing unless you tell it to, and it will cheerfully add a \"recently renovated kitchen\" the listing never claimed. If you go this way, paste the facts, write \"use only these facts,\" add your brokerage's never-say words and ask it to describe the property, not the buyer. Then read every line against the listing. For a confident writer who wants a nudge, that's enough.",
     },
     {
-      heading: "Shutap for Realtors: the lines you say on camera",
-      body: "Shutap for Realtors does the job the photo-video tools skip. You paste the listing link or the listing text, check the facts it read back, add the one thing a buyer notices first and pick one tone: professional, funny, luxury or young. The kit holds the walkthrough to shoot, the voiceover, hooks, the open-house kit, posts for just listed, price improvement, pending and sold, and the straight MLS-ready copy. Must-say and never-say words, a fair-housing check on every line, and every number from the listing. Shoot mode turns your phone into a teleprompter; Shutap never opens the camera.",
+      heading: "Shutap for Realtors: the listing video you film yourself",
+      body: "Shutap for Realtors does the job the photo-video tools skip. On your phone, you paste the listing link (Zillow, Redfin, Realtor.com or a brokerage page) or the listing text and fix anything it read wrong. Then you pick the listing's status (just listed, open house or price changed), one of eight videos from a 15-second quick reveal to a 60-second tour, and a tone: Funny, Trustworthy or Luxury. Shutap drafts a line per shot from the listing's facts, describing the property and never who should buy it. You change any line, then film each shot with your line on screen, on camera or as a voiceover, and the clips are joined on your phone into one vertical video. There is no AI video of the house, and it doesn't write MLS copy, stage rooms or build a listing website.",
     },
     {
       heading: "One listing, start to finish: the split-level on Alder Court",
@@ -51,7 +51,7 @@ const guide: Guide = {
     },
     {
       heading: "Which one to pick",
-      body: "Keep ListingAI if you want compliant descriptions, staging, a website and a CMA under one login and $36 a month is fine. Go to Saleswise if pricing conversations fill your week and $39 for unlimited suits you. Pick RealEstateContent.ai if posting every day is the real chore. Use a chatbot if you write well and only want a nudge. Try Shutap for Realtors if you want to be the one in the video, saying lines that sound like you: the first kit is free with \"— shutap.com\" on each output, one kit is $12.99, Basic is $19.99 a month for 20 kits and Pro is $49.99 for unlimited. Plenty of agents keep ListingAI for copy and add a script tool for video.",
+      body: "Keep ListingAI if you want compliant descriptions, staging, a website and a CMA under one login and $36 a month is fine. Go to Saleswise if pricing conversations fill your week and $39 for unlimited suits you. Pick RealEstateContent.ai if posting every day is the real chore. Use a chatbot if you write well and only want a nudge. Try Shutap for Realtors if you want to be the one in the video, saying lines that sound like you: the first 3 videos are free with a free account, and Basic is $19.99 a month for 1 new video every day. Plenty of agents keep ListingAI for copy and add a script tool for video.",
     },
   ],
   faq: [
@@ -61,15 +61,15 @@ const guide: Guide = {
     },
     {
       q: "What is a cheaper alternative to ListingAI?",
-      a: "Saleswise has a free monthly allowance and an Unlimited plan at $39 a month. Shutap for Realtors gives your first kit free and sells single kits at $12.99 with no subscription. A general chatbot is free if you check every fact and phrase yourself.",
+      a: "Saleswise has a free monthly allowance and an Unlimited plan at $39 a month. Shutap for Realtors gives your first 3 videos free, then Basic is $19.99 a month. A general chatbot is free if you check every fact and phrase yourself.",
     },
     {
       q: "Does ListingAI write video scripts?",
-      a: "Not on the pages we read in November 2026. Its video tool turns listing photos into a property tour with music, and its FAQ says you don't need footage. For a script you read on camera, Shutap for Realtors writes the walkthrough a line per shot with a voiceover and shoot mode.",
+      a: "Not on the pages we read in November 2026. Its video tool turns listing photos into a property tour with music, and its FAQ says you don't need footage. For a script you read on camera, Shutap for Realtors drafts a line per shot from your listing and shows each line on your phone while you film.",
     },
     {
       q: "Which real estate AI tools check for fair housing?",
-      a: "ListingAI scans every description and flags phrases like \"perfect for families with children.\" Shutap for Realtors runs a fair-housing check on every line of the kit. The Saleswise and RealEstateContent.ai home pages didn't mention fair housing when we read them.",
+      a: "ListingAI scans every description and flags phrases like \"perfect for families with children.\" Shutap for Realtors drafts scripts that describe the property, never who should buy it, and you can change any line. The Saleswise and RealEstateContent.ai home pages didn't mention fair housing when we read them.",
     },
     {
       q: "Can I make funny listing videos without breaking fair housing rules?",
@@ -89,9 +89,10 @@ const guide: Guide = {
       url: "https://www.nar.realtor/magazine/real-estate-news/law-and-ethics/avoid-fair-housing-violations-in-advertising",
     },
   ],
-  related: ["realestatecontent-ai-alternatives", "real-estate-video-script", "how-to-write-a-funny-listing-description"],
-  cta: { label: "Paste the listing. Get the kit.", href: "/realtors" },
+  related: ["real-estate-video-script", "real-estate-video-ideas", "realestatecontent-ai-alternatives", "ai-tools-for-real-estate-agents"],
+  cta: { label: "Make my listing video funny", href: "/realtors" },
   published: "2026-11-16",
+  updated: "2026-12-10",
 };
 
 export default guide;
