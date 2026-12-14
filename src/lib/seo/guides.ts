@@ -71,7 +71,7 @@ export const GUIDE_TOPICS: GuideTopicInfo[] = [
     h1: "Small business video ideas: get more views and stay authentic",
     title: "Small Business Video Ideas: Funny Videos, More Views | Shutap",
     description: "Guides for small business owners who post short videos: video ideas from your real day, why views are low, hooks, how often to post, and funny scripts you film yourself.",
-    intro: "A small business video works when it starts from something that really happened at your business and you or your team are on camera. These guides cover what to film next, why a video gets few views, the first two seconds, how often to post on TikTok and Reels, and how to make a business video funny without AI actors, each with one full worked example.",
+    intro: "A small business video works when it starts from something that really happened at your business and you or your team are on camera. Stay human on screen, because customers trust a real person, and let AI guide the shoot: the script, your line on screen like a teleprompter, and what to film for each shot. These guides cover what to film next, why a video gets few views, the first two seconds, how often to post on TikTok and Reels, and how to make a business video funny without AI actors, each with one full worked example.",
     cta: { label: "Make a funny video about your business", href: "/smallbusiness" },
   },
   {
@@ -80,7 +80,7 @@ export const GUIDE_TOPICS: GuideTopicInfo[] = [
     h1: "Real estate video ideas: listing, open house and TikTok videos",
     title: "Real Estate Video Ideas: Listing & Open House Videos | Shutap",
     description: "Guides for real estate agents and loan officers who post videos: real estate video ideas, open house video ideas, TikTok ideas, listing video scripts and shot lists, fair-housing safe.",
-    intro: "A listing video works when it shows the real house and the agent who knows it, and a funny one jokes about the house, never the people, and never makes anything up. These guides give real estate video ideas for just listed, open house and price change, explain why a real estate video gets few views, and show full examples: the script, the shot list, the hook and the caption.",
+    intro: "A listing video works when it shows the real house and the agent who knows it, and a funny one jokes about the house, never the people, and never makes anything up. Stay human in it, on camera or in your own voice, because clients are choosing a person to trust, and let AI guide the shoot: the script from the listing, your line on screen like a teleprompter, and direction for every room. These guides give real estate video ideas for just listed, open house and price change, explain why a real estate video gets few views, and show full examples: the script, the shot list, the hook and the caption.",
     cta: { label: "Make my listing video funny", href: "/realtors" },
   },
   {
