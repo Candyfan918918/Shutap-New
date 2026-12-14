@@ -84,3 +84,16 @@ test('lot: acres or square feet, only when tied to the word lot', () => {
   assert.equal(lotFromText('a cheap lot: $9,500, 3 bed'), null)
   assert.equal(lotFromText('3,995 sqft home with a pool'), null)
 })
+
+// the page's text as a person copies it: no headings between the labels
+const COPIED = "For sale See all 22 photos $6,500,000 120 Summerhill Ln, Woodside, CA 94062 4 beds 5 baths 3,995 sqft Residential, Single Family Residence Built in 1950 1.01 Acres Lot $1,627/sqft $22/mo HOA What's special ELECTRIC CAR CHARGING STATION INVITING POOL SINGLE LEVEL OUTSIDE KITCHEN OUTSIDE SHOWERS " + DESCRIPTION + " Source: Bay East AOR,MLS#: 41152938 Facts & features Bedrooms: 4 Bathrooms: 5 Full bathrooms: 3 Partial bathrooms: 2 Room types: 4 Bedrooms, 3.5 Baths, Family Room, Office Number of fireplaces: 2 Total interior livable area: 3,995 sqft Garage spaces: 5 Levels: One Has private pool: Yes Lot Size: 1.01 Acres Home type: SingleFamily Year built: 1950 Subdivision: Woodside Hills Has HOA: Yes HOA fee: $260 annually"
+
+test('copied page text with no headings: the neighborhood stops at the next label', () => {
+  const r = readListingText(COPIED)
+  assert.ok(r.ok)
+  if (!r.ok) return
+  const f = factsFromListing(r.listing, '', r.text ?? r.listing.description)
+  assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.lot, f.year, f.type, f.hoa, f.parking, f.city, f.neighborhood, f.schools], ['120 Summerhill Ln', '$6,500,000', '4', '5', '3,995 sq ft', '1.01 acres', '1950', 'Single family', '$260/year', '5-car garage', 'Woodside', 'Woodside Hills', ''])
+  const labels = detailsFromText(r.text ?? '', 12).map((d) => d.label)
+  for (const want of ['EV charger', 'Pool', 'Single level', 'Outdoor kitchen', 'Outdoor shower', 'Wine fridge', 'Walk-in closet', 'Fireplace']) assert.ok(labels.includes(want), `${want} in ${labels.join(', ')}`)
+})
