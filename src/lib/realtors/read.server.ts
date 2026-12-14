@@ -219,28 +219,61 @@ export function factsFromCard(text: string): Partial<Listing> {
   return out
 }
 
-function fromJsonLd(items: Record<string, unknown>[]): Partial<Listing> | null {
+const LD_TYPE: [RegExp, string][] = [[/single\s*family|\bhouse\b|singlefamilyresidence/i, 'Single family'], [/condo/i, 'Condo'], [/town\s*(?:house|home)/i, 'Townhouse'], [/multi\s*-?\s*family|duplex|triplex/i, 'Multi-family'], [/co-?op/i, 'Co-op'], [/manufactured|mobile/i, 'Manufactured home'], [/\bland\b|\blot\b/i, 'Vacant land']]
+
+/** A listing's structured record (schema.org), the way Redfin, Realtor.com,
+ *  Homes.com and most brokerage sites publish it: the same values their
+ *  fact boxes show. Dec 14 2026: the home's facts often sit one level down
+ *  (Redfin lists a "RealEstateListing" whose home is its `mainEntity`), so
+ *  the home is read from there, with the price from the offer. `labels` is
+ *  the rest of the record written out as labelled values (its type,
+ *  parking and lot in the listing's own unit) for the fact sheet. */
+export function fromJsonLd(items: Record<string, unknown>[]): (Partial<Listing> & { labels?: string }) | null {
   const typed = (it: Record<string, unknown>) => String(it['@type'] ?? '').toLowerCase()
-  const re = items.find((it) => /(singlefamilyresidence|house|apartment|residence|accommodation|realestatelisting|product|offer)/.test(typed(it)))
-  if (!re) return null
-  const out: Partial<Listing> = {}
-  const addr = (re.address ?? (re as any).itemOffered?.address) as Record<string, unknown> | string | undefined
+  const top = items.find((it) => /(singlefamilyresidence|house|apartment|residence|accommodation|realestatelisting|product|offer)/.test(typed(it))) as Record<string, any> | undefined
+  if (!top) return null
+  const inner = [top.mainEntity, top.itemOffered, top.about].find((x) => x && typeof x === 'object' && !Array.isArray(x)) as Record<string, any> | undefined
+  // the home's own fields win; the listing's fill what the home leaves out
+  const re: Record<string, any> = { ...top, ...(inner ?? {}) }
+  const out: Partial<Listing> & { labels?: string } = {}
+  const addr = (re.address ?? top.address) as Record<string, unknown> | string | undefined
   if (typeof addr === 'string') out.address = str(addr)
   else if (addr && typeof addr === 'object') {
     out.address = str(addr.streetAddress) ?? null
     out.city = str(addr.addressLocality) ?? null
   }
-  const offers = (re.offers ?? re) as Record<string, unknown>
-  out.price = money((offers as any).price ?? (re as any).price) ?? null
-  out.beds = num((re as any).numberOfRooms ?? (re as any).numberOfBedrooms) ?? null
-  out.baths = num((re as any).numberOfBathroomsTotal ?? (re as any).numberOfFullBathrooms) ?? null
-  const size = (re as any).floorSize
+  const offer = [top.offers, re.offers].map((o) => (Array.isArray(o) ? o[0] : o)).find((o) => o && typeof o === 'object') as Record<string, any> | undefined
+  out.price = money(offer?.price ?? re.price ?? top.price) ?? null
+  out.beds = num(re.numberOfBedrooms ?? re.numberOfRooms) ?? null
+  const full = num(re.numberOfFullBathrooms)
+  const part = num(re.numberOfPartialBathrooms)
+  out.baths = num(re.numberOfBathroomsTotal) ?? (full ? full + (part ?? 0) * 0.5 : null)
+  const size = re.floorSize
   out.sqft = num(size && typeof size === 'object' ? size.value : size) ?? null
-  out.year_built = num((re as any).yearBuilt) ?? null
-  out.description = str((re as any).description) ?? ''
-  const imgs = (re as any).image
+  out.year_built = num(re.yearBuilt) ?? null
+  const words = str(typeof re.description === 'string' ? re.description : top.description)
+  out.description = words ? stripTags(String(typeof re.description === 'string' ? re.description : top.description)).slice(0, 3000) : ''
+  const imgs = re.image
   const list = Array.isArray(imgs) ? imgs : imgs ? [imgs] : []
   out.photos = list.map((i: any) => str(typeof i === 'string' ? '' : i?.caption ?? i?.name ?? i?.description)).filter(Boolean).slice(0, 20) as string[]
+  // the lot, in the unit the record gives
+  const labels: string[] = []
+  const lotV = re.lotSize
+  const lotN = num(lotV && typeof lotV === 'object' ? lotV.value : lotV)
+  if (lotN) {
+    const unit = String((lotV && typeof lotV === 'object' ? lotV.unitText ?? lotV.unitCode : '') ?? '')
+    const said = /acr/i.test(unit) ? `${lotN} acres` : /ftk|sq|feet|foot/i.test(unit) || lotN > 400 ? `${Math.round(lotN).toLocaleString('en-US')} sq ft` : ''
+    const lot = said ? lotFromText(`Lot size: ${said}`) : null
+    if (lot) { out.lot_sqft = lot.sqft; labels.push(`Lot size: ${lot.said}`) }
+  }
+  const kind = [re.accommodationCategory, inner ? inner['@type'] : top['@type']].map((x) => String(Array.isArray(x) ? x.join(' ') : x ?? '')).join(' ')
+  const type = LD_TYPE.find(([rx]) => rx.test(kind))?.[1]
+  if (type) labels.push(`Home type: ${type}`)
+  for (const f of Array.isArray(re.amenityFeature) ? re.amenityFeature : []) {
+    const name = str(f?.name)
+    if (name && f?.value !== false && /^parking\s*:/i.test(name)) { labels.push(name.replace(/\s*[|;].*$/, '')); break }
+  }
+  if (labels.length) out.labels = labels.join(' | ')
   return out
 }
 
@@ -350,6 +383,13 @@ async function tryFetch(url: string, h: string): Promise<ReadResult> {
   } catch {
     return { ok: false, reason: 'fetch_failed', host: h }
   }
+  return readPage(html, url, h)
+}
+
+/** Read a listing from a page already fetched: the site's own record first
+ *  (Zillow's data, a schema.org record), the page's words for what the
+ *  record leaves out. No network, so it is tested with real page shapes. */
+export function readPage(html: string, url: string, h: string): ReadResult {
   // Zillow: the listing's own record, when the page carries it (exact); else its words, below
   if (h === 'zillow.com' || h.endsWith('.zillow.com')) {
     const z = fromZillowData(html, url)
@@ -376,13 +416,16 @@ async function tryFetch(url: string, h: string): Promise<ReadResult> {
   const thin = words < 120
   const seen = `${words} words of page text · title: ${ogTitle ?? meta(html, 'title') ?? '(none)'} · ${bodyText.slice(0, 240)}`
   const textFacts = factsFromText([ogTitle ?? '', ogDesc ?? '', thin ? '' : bodyText.slice(0, 20000)].join(' '))
+  const ldLabels = ld?.labels ?? ''
+  if (ld) delete ld.labels
   const merged: Listing = { ...base, ...textFacts, ...(ld ? Object.fromEntries(Object.entries(ld).filter(([, v]) => v !== null && v !== '' && !(Array.isArray(v) && !v.length))) : {}) } as Listing
   if (!merged.description) merged.description = ogDesc ?? ''
   if (!merged.address && ogTitle && /\d/.test(ogTitle)) merged.address = ogTitle.split('|')[0]!.trim().slice(0, 120)
   const found = [merged.address, merged.price, merged.beds, merged.description].filter(Boolean).length
   // a thin page with no description and no structured data is a guess, not a read
   if (found < 2 || (thin && !ld && !merged.description)) return { ok: false, reason: 'nothing_found', host: h, seen }
-  return { ok: true, listing: merged, how: ld ? 'jsonld' : 'og', seen, text: [ogTitle ?? '', ogDesc ?? '', merged.description, thin ? '' : bodyText.slice(0, 20000)].join(' ') }
+  // the record's own labelled values come first: the fact sheet reads them before the page's words
+  return { ok: true, listing: merged, how: ld ? 'jsonld' : 'og', seen, text: [ldLabels ? `${ldLabels} |` : '', ogTitle ?? '', ogDesc ?? '', merged.description, thin ? '' : bodyText.slice(0, 20000)].join(' ') }
 }
 
 /** Read a listing from pasted text. */
