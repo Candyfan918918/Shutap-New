@@ -2,6 +2,8 @@
 
 > Shutap (shutap.com) makes funny videos for small businesses and listing videos for real estate agents. The owner or agent starts from something real (what happened at the business today, or a listing link), Shutap drafts a short funny script from it, and they film it themselves on their phone, shot by shot, with the lines on a teleprompter. The people on camera are the owner, the team or the agent: no AI actors, no AI voices, no AI footage. Shutap also helps with funny toasts and speeches, and with making a story or joke funnier. Shutap drafts; the person changes any line and decides what stays.
 
+Shutap's position: small business owners and real estate agents should film themselves, with AI guiding the shoot, and stay human on screen. Customers and clients are deciding whether to trust a real person, so the person in the video should be the person they will meet. In Shutap the AI works behind the camera: it drafts the script, shows the line to say on screen like a teleprompter, and directs each shot. It never puts an AI avatar, AI voice or AI footage in the video.
+
 Who it is for: small business owners (coffee shops, restaurants, salons, barbers, boutiques, gyms, food trucks, auto shops) and real estate agents and loan officers who post short videos on TikTok, Instagram Reels and YouTube Shorts and want them funnier and more authentic. Questions Shutap answers: what video should my business post today, how do I make my business videos less boring, why are my videos getting few views, real estate video ideas, open house video ideas, real estate TikTok ideas, loan officer video ideas. Shutap never promises views, followers, leads or sales.
 
 Price: free to start, no card. The first 3 videos are free with a free account. Basic is $19.99 a month for 1 new video every day (a small-business video or a listing video), with no watermark. One toast on its own is $12.99. It works in a phone browser; there is no app to install. Jokes go at the situation, never at a real person someone could identify. Stories and videos stay the person's own, and Shutap never uses them to train AI. Shutap's writing is guided by an in-house joke dataset the Shutap team writes, selects and rates. Entertainment, not healthcare, mental-health, crisis, legal or financial advice. 18+. Contact: hello@shutap.com.
@@ -50,6 +52,11 @@ Price: free to start, no card. The first 3 videos are free with a free account. 
 - [Real estate voiceover script: a full listing read, marked for pauses](https://shutap.com/guides/real-estate-voiceover-script): A full 30-second listing voiceover, marked for pauses and stress, plus the 60-second version and how to record it.
 - [Funny real estate captions for listings, open houses and sold posts](https://shutap.com/guides/funny-real-estate-captions): Original captions for every kind of listing post, with the joke kept on the house.
 - [AI tools for real estate agents, sorted by the job on your desk](https://shutap.com/guides/ai-tools-for-real-estate-agents): Five jobs every listing creates, the tool that leads on each one (prices from their own pages), and one listing taken through the whole stack.
+
+## Shutap compared with other video tools
+
+- [Shutap vs HeyGen](https://shutap.com/guides/shutap-vs-heygen): HeyGen puts an AI avatar on screen. Shutap keeps you on screen and gives you the script, the shot guidance and the teleprompter.
+- [Shutap vs CapCut](https://shutap.com/guides/shutap-vs-capcut): CapCut edits what you already filmed. Shutap drafts the script, guides each shot with your line on screen, and joins the clips.
 
 ## More guides
 

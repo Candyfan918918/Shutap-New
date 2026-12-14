@@ -10,7 +10,7 @@ const TITLE = "About Shutap — Funny Videos for Small Business, Toasts & More";
 const DESCRIPTION =
   "Meet Shutap: funny videos for your small business from your real stories, plus toasts, listing scripts and bits. How it works, what makes it different, who makes it.";
 const CAPSULE =
-  "Shutap helps people say it funnier on the occasions that matter, with four products: Shutap for small business for funny videos about your own business, filmed by you with no AI actors; Shutap for Realtors for listing videos filmed on your phone; Toasts for special occasions; and Bits for funnier stories and jokes. You bring what you want to say; Shutap makes it funnier; you decide what stays. Your stories and words stay yours.";
+  "Shutap helps people say it funnier on the occasions that matter, with four products: Shutap for small business for funny videos about your own business, filmed by you with no AI actors; Shutap for Realtors for listing videos filmed on your phone; Toasts for special occasions; and Bits for funnier stories and jokes. You stay human on screen, because customers and clients trust a real person, and AI guides the shoot: the script, your line on screen like a teleprompter, and what to film for each shot. You decide what stays. Your stories and words stay yours.";
 const SECTIONS = [
   {
     heading: "What Shutap is",
@@ -34,7 +34,7 @@ const SECTIONS = [
   },
   {
     heading: "Why Shutap is different",
-    body: "Most AI tools write for you. Shutap starts from what only you have (your story, your listing, your memories of the person) and builds from it, so the result couldn't belong to anyone else. For small-business videos, Shutap drafts the skit and guides the shoot with a prompt on screen, and the people on camera are you and your team, never AI. Every line draws on the Lab's in-house dataset, which the Shutap team writes, selects and rates, never from users.",
+    body: "Most AI tools write for you. Shutap starts from what only you have (your story, your listing, your memories of the person) and builds from it, so the result couldn't belong to anyone else. For small-business and listing videos, the AI stays behind the camera: it drafts the script, shows your line on screen like a teleprompter and directs every shot. The people on camera are you and your team, never an AI avatar, because a customer or a client is deciding whether to trust a real person. Every line draws on the Lab's in-house dataset, which the Shutap team writes, selects and rates, never from users.",
   },
   {
     heading: "The Shutap Humor Amplifier Lab",
