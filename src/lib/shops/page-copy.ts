@@ -46,7 +46,7 @@ export const SB_STEPS: { title: string; body: string }[] = [
 export const SB_GET: string[] = [
   'One vertical video of 7, 15 or 30 seconds, made from three clips you film',
   'The words on screen in one of five looks: Big caps, Classic, Marker, Comic or Typewriter',
-  'Your own voice, recorded with the clips. Shutap adds no music; add a sound in TikTok or Instagram if you want one',
+  'Your own voice, recorded with the clips. Shutap adds no music; the platforms you post on can assign music to you',
   'An end card with your logo, your business’s name and its address, in your logo’s color',
   'A code word, if you want one: customers say it at the counter for a freebie or a promotion you choose, and you count how many do',
   `Every video kept for ${KEEP_DAYS} days in My creations to download again`,
@@ -94,7 +94,7 @@ export const SB_SCREENS: { title: string; short: string; body: string }[] = [
   { title: 'Say what happened today', short: 'Talk or type one sentence.', body: 'Tap the mic and talk, or type one sentence: a funny customer, a weird order, the thing everyone asked for. Nothing happened? Tap “Surprise me”.' },
   { title: 'Pick today’s skit', short: 'Three skits. Pick one.', body: 'Shutap drafts three short skits about your business. Open each one to see its hook and its three shots, and pick the one that sounds like you.' },
   { title: 'Change any line', short: 'Tap “Funnier”, or edit it.', body: 'What you say and what you film, shot by shot, on one screen. Tap “Funnier” for three other ways to say a line, or edit the words and the direction yourself.' },
-  { title: 'Film it, shot by shot', short: 'Three clips, the line on screen.', body: 'Three short clips. For each one the screen shows two steps: what to film, then the exact words to say, just as you approved them. Redo any shot you do not like.' },
+  { title: 'Film it, shot by shot', short: 'Three clips, the line on screen.', body: 'Three short clips. For each one the screen shows two steps: what to film, then the exact words to say, just as you approved them. Each shot opens to edit right after you film it: cut its start or end, delete it or film it again.' },
   { title: 'Save it and post it', short: 'Save it. Post it anywhere.', body: 'Your phone joins the clips with the words on screen and ends on your logo, name and address. Save the video and post it on TikTok, Instagram or anywhere else. Shutap does not post for you.' },
 ]
 
@@ -153,6 +153,7 @@ export const SB_VIEWS_SHORT = 'No tool can promise views, and Shutap does not. T
 export const SB_ABOUT: string[] = [
   'Shutap for small business helps owners with a phone and no creative team make funny videos about their own business: coffee shops, restaurants, salons, barber shops, car shops, gyms, stores and any other small business with something happening at the counter.',
   'It is funny only, in your own tone: dry, warm, sassy or big and goofy. Shutap drafts the skits from your real stories; you choose one, change what you like and film it with a prompt on screen. The joke is about the situation, never about a person, and Shutap never makes up a price, an offer or a fact about your business.',
+  'You film it, you cut it and you place the words, all on your phone. Shutap keeps your own sound and adds no music, so the platforms you post on can assign music to you.',
   'Shutap is made in Menlo Park, California. Founder: Candy Fan. Questions: hello@shutap.com. It is for adults 18 and over and is entertainment.',
 ]
 
@@ -174,7 +175,9 @@ export const SB_FAQ: { q: string; a: string }[] = [
   { q: 'Do I have to be on camera?', a: 'No. Choose “Me”, “Me + team” or “No faces”. With “No faces” every shot is hands, products and the counter. Never film a real customer.' },
   { q: 'What is the code word?', a: 'One to three words from the skit that customers can say at the counter for a freebie or a promotion you choose. It shows at the end of the video, and you tap a counter each time someone says it. You can also choose no code word.' },
   { q: 'Will Shutap invent a price or an offer?', a: 'No. A price, a discount or the word “free” appears only if you typed it yourself. Shutap does not make up hours, awards, products or staff.' },
-  { q: 'Does it add music?', a: 'No. Your voice is recorded with the clips. You can add a sound inside TikTok or Instagram when you post.' },
+  { q: 'Does it add music?', a: 'No. Your video keeps the sound your phone recorded. Save the video to your phone, then upload it to the platforms you post on and let them assign music to you.' },
+  { q: 'Can I fix one shot without starting over?', a: 'Yes. Each shot opens to edit right after you film it, and again after the last one. Play it back, drag its ends to cut the start or the end, delete it or film that shot again. Your other shots stay as they are.' },
+  { q: 'Can I change the words on the video?', a: 'Yes. Drag the words where you want them, make them bigger or smaller, pick a style, or turn them off. Your end card stays.' },
   { q: 'Is there a Shutap logo on my video?', a: 'No, on any plan. The end of the video shows your own logo, name and address.' },
   { q: 'Who can see my videos, and how long are they kept?', a: `Only you. The three clips you film stay on your phone. The finished video is kept in private storage for ${KEEP_DAYS} days so you can download it again, then deleted, and you can delete it sooner. Shutap staff do not watch your videos, and they are never used to train AI models.` },
   { q: 'My business is not on Google. Can I still use it?', a: 'Yes. Type your business in yourself and add what it is known for.' },

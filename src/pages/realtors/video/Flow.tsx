@@ -1081,7 +1081,6 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
                 {!withCard && (free
                   ? <p>On Free, the end card shows your listing. Basic adds your name, brokerage, license number and phone. {price} a month. <Link to="/pricing" onClick={() => ev('rv_ready_cta')}>See Basic</Link></p>
                   : <p>This end card shows your listing. Add your name, brokerage, license number and phone under “my end card” to put them on your next video.</p>)}
-                <p>Add music in TikTok or Instagram.</p>
                 {!withCard && <p>Put your name and license number in your post. Your state’s ad rules may require it.</p>}
               </div>
             )}

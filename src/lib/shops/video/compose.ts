@@ -11,6 +11,7 @@
 // before anything starts and the screen offers the three clips instead.
 import { END_CARD_SECONDS, VIDEO_FPS, VIDEO_H, VIDEO_W, coverCrop, endCardColors, fitText, lineAt, logoColor } from './layout'
 import { textStyle, type TextStyle, type TextStyleKey } from './styles'
+import { WORDS_BASE, placeFor, safeCut, type Cut, type Place, type Words } from './edit'
 
 export type VideoTexts = {
   hook: string
@@ -32,6 +33,10 @@ export type VideoTexts = {
    *  (who to call: the agent's name and brokerage, their license and phone).
    *  Small-business videos leave it out and their end card is unchanged. */
   lines?: string[]
+  /** where the words sit, how big they are, or that they are off (Dec 14
+   *  2026). Left out, the words are drawn as they always were. The end card
+   *  is not touched by it. */
+  words?: Words
   /** how long the end card stays; the usual two seconds when left out */
   endSeconds?: number
   /** true: the end card stays dark whatever colours the picture has (an
@@ -113,10 +118,19 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath()
 }
 
-function drawWords(ctx: CanvasRenderingContext2D, text: string, centerY: number, st: TextStyle) {
-  if (!text) return
+export type WordsBox = { x: number; y: number; w: number; h: number }
+
+/** Draw the words centred on `centerY`. With `at` they are centred on `at.x`
+ *  and every size is multiplied by `at.k` (the owner moved or resized them).
+ *  Returns the box the words fill, for the screen that lets them be dragged. */
+function drawWords(ctx: CanvasRenderingContext2D, text: string, centerY: number, st0: TextStyle, at?: { x: number; k: number }): WordsBox | null {
+  if (!text) return null
+  const k = at?.k ?? 1
+  const cx = at?.x ?? VIDEO_W / 2
+  const st: TextStyle = k === 1 ? st0 : { ...st0, sizes: st0.sizes.map((s) => Math.max(10, Math.round(s * k))), ...(st0.box ? { box: { ...st0.box, radius: st0.box.radius * k, padX: st0.box.padX * k, padY: st0.box.padY * k, ...(st0.box.strokeWidth ? { strokeWidth: Math.max(2, st0.box.strokeWidth * k) } : {}) } } : {}) }
   const box = st.box
-  const maxW = VIDEO_W - 96 - (box ? box.padX * 2 : 0)
+  // moved off centre, the words wrap inside what is left of the frame on the nearer side
+  const maxW = (at ? Math.max(220, 2 * Math.min(cx, VIDEO_W - cx) - 48) : VIDEO_W - 96) - (box ? box.padX * 2 : 0)
   const words = st.upper ? text.toUpperCase() : text
   const fit = fitText(words, maxW, 4, st.sizes, (size) => { ctx.font = FONT(st, size); return (s) => ctx.measureText(s).width })
   ctx.font = FONT(st, fit.size)
@@ -129,20 +143,34 @@ function drawWords(ctx: CanvasRenderingContext2D, text: string, centerY: number,
   if (box && !box.perRow) {
     const w = Math.max(...widths) + box.padX * 2
     const h = fit.rows.length * lh + box.padY * 2
-    roundRect(ctx, (VIDEO_W - w) / 2, top - lh / 2 - box.padY, w, h, box.radius)
+    roundRect(ctx, cx - w / 2, top - lh / 2 - box.padY, w, h, box.radius)
     ctx.fillStyle = box.fill
     ctx.fill()
     if (box.stroke) { ctx.lineWidth = box.strokeWidth ?? 4; ctx.strokeStyle = box.stroke; ctx.stroke() }
   }
   fit.rows.forEach((row, i) => {
     const y = top + i * lh
-    if (box?.perRow) { ctx.fillStyle = box.fill; ctx.fillRect((VIDEO_W - widths[i]!) / 2 - box.padX, y - lh / 2, widths[i]! + box.padX * 2, lh + 1) }
-    if (st.outline) { ctx.lineWidth = Math.max(6, fit.size * st.outline * 2); ctx.strokeStyle = 'rgba(29, 26, 34, 0.92)'; ctx.strokeText(row, VIDEO_W / 2, y + (st.shadow ? fit.size * st.shadow.dy : 0)); ctx.strokeText(row, VIDEO_W / 2, y) }
-    if (st.shadow) { ctx.fillStyle = st.shadow.color; ctx.fillText(row, VIDEO_W / 2, y + fit.size * st.shadow.dy) }
+    if (box?.perRow) { ctx.fillStyle = box.fill; ctx.fillRect(cx - widths[i]! / 2 - box.padX, y - lh / 2, widths[i]! + box.padX * 2, lh + 1) }
+    if (st.outline) { ctx.lineWidth = Math.max(6 * Math.min(1, k), fit.size * st.outline * 2); ctx.strokeStyle = 'rgba(29, 26, 34, 0.92)'; ctx.strokeText(row, cx, y + (st.shadow ? fit.size * st.shadow.dy : 0)); ctx.strokeText(row, cx, y) }
+    if (st.shadow) { ctx.fillStyle = st.shadow.color; ctx.fillText(row, cx, y + fit.size * st.shadow.dy) }
     ctx.fillStyle = st.color
-    ctx.fillText(row, VIDEO_W / 2, y)
+    ctx.fillText(row, cx, y)
   })
+  const widest = Math.max(...widths)
+  const padX = box ? box.padX : 0
+  const padY = box && !box.perRow ? box.padY : 0
+  return { x: cx - widest / 2 - padX, y: top - lh / 2 - padY, w: widest + padX * 2, h: fit.rows.length * lh + padY * 2 }
 }
+
+/** A shot's words where the owner put them (edit.ts), on a 720 by 1280
+ *  canvas: the joiner and the editor's preview draw them with this one
+ *  function, so what is seen while editing is what the video gets. */
+export function drawShotWords(ctx: CanvasRenderingContext2D, text: string, style: TextStyleKey, place: Place): WordsBox | null {
+  return drawWords(ctx, text, place.y * VIDEO_H, textStyle(style), { x: place.x * VIDEO_W, k: WORDS_BASE * place.scale })
+}
+
+/** Fetch a look's font before a preview draws with it. */
+export function readyTextFont(style: TextStyleKey): Promise<void> { return readyFont(textStyle(style)) }
 
 function drawMark(ctx: CanvasRenderingContext2D) {
   ctx.font = '700 26px Sora, system-ui, sans-serif'
@@ -250,7 +278,9 @@ function once(el: HTMLMediaElement, ok: string, ms: number): Promise<void> {
  *  visible: the owner watches the video being made, and some phones only
  *  record a canvas that is on screen. `host` is where the hidden clip
  *  players are placed. */
-export async function composeVideo(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTMLCanvasElement; host: HTMLElement; onProgress?: (p: number) => void }): Promise<ComposeResult> {
+export type ComposeOpts = { clips: Blob[]; texts: VideoTexts; canvas: HTMLCanvasElement; host: HTMLElement; onProgress?: (p: number) => void; /** seconds cut off each shot's start and end (Dec 14 2026) */ cuts?: (Cut | null | undefined)[] }
+
+export async function composeVideo(opts: ComposeOpts): Promise<ComposeResult> {
   // A video that came out cut short is never handed over: it is made once
   // more, and if it is short again the owner is told (they keep the clips).
   let last: ComposeResult | null = null
@@ -265,7 +295,7 @@ export async function composeVideo(opts: { clips: Blob[]; texts: VideoTexts; can
   throw new Error(`cut short: ${JSON.stringify(last?.notes)}`.slice(0, 200))
 }
 
-async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTMLCanvasElement; host: HTMLElement; onProgress?: (p: number) => void }): Promise<ComposeResult> {
+async function composeOnce(opts: ComposeOpts): Promise<ComposeResult> {
   const format = pickMime()
   if (!format || !canCompose()) throw new Error('this phone cannot put the video together')
   const { clips, texts, canvas, host } = opts
@@ -362,21 +392,54 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
       for (const v of players) if (v!.readyState < 2) await once(v!, 'loadeddata', 8000)
       lengths = players.map((v) => (Number.isFinite(v!.duration) && v!.duration > 0 ? v!.duration : 0))
     }
+    // each shot runs from its cut start to its cut end (a shot whose length
+    // the phone will not tell cannot be cut at its end, only at its start)
+    const cuts = clips.map((_, i) => safeCut(opts.cuts?.[i], lengths[i] || 0))
+    const kept = lengths.map((x, i) => Math.max(0, x - cuts[i]!.start - cuts[i]!.end))
+    // Jump a clip to where its shot starts. False when the phone did not land
+    // there (some will not jump inside a clip they have just filmed): that
+    // clip is then played from its top with the recording held until its start.
+    const seekTo = async (v: HTMLVideoElement, t: number): Promise<boolean> => {
+      if (t <= 0.01) return true
+      try { v.currentTime = t; await once(v, 'seeked', 3000) } catch { return false }
+      return Math.abs(v.currentTime - t) < 0.4
+    }
+    const prep: (Promise<boolean> | null)[] = clips.map(() => null)
+    const prepare = (i: number): Promise<boolean> => {
+      if (!prep[i]) {
+        prep[i] = (async () => {
+          const v = players[i] ?? (players[i] = makePlayer(clips[i]!, i))
+          if (v.readyState < 2) await once(v, 'loadeddata', 8000)
+          return seekTo(v, cuts[i]!.start)
+        })()
+        prep[i]!.catch(() => {})
+      }
+      return prep[i]!
+    }
+    // every clip that is open is put at its start before the recording begins
+    if (lazy) await prepare(0)
+    else for (let i = 0; i < clips.length; i++) await prepare(i)
     const endFor = Math.min(5, Math.max(1, texts.endSeconds ?? END_CARD_SECONDS))
-    const total = lengths.reduce((a, b) => a + b, 0) + endFor
+    const total = kept.reduce((a, b) => a + b, 0) + endFor
     want = total
-    clipSeconds = lengths.map((x) => Math.round(x * 10) / 10)
+    clipSeconds = kept.map((x) => Math.round(x * 10) / 10)
+    const wordsOff = texts.words?.off === true
     let done = 0
     // one piece at the end: pieces handed over every second went missing on
     // an iPhone (Nov 21 2026: a 9-second video came out 4 seconds long)
     recorder.start()
     for (let i = 0; i < clips.length; i++) {
-      const v = players[i] ?? (players[i] = makePlayer(clips[i]!, i))
-      if (lazy) {
-        if (v.readyState < 2) await once(v, 'loadeddata', 8000)
-        // the next clip starts loading while this one plays
-        if (i + 1 < clips.length && !players[i + 1]) players[i + 1] = makePlayer(clips[i + 1]!, i + 1)
-      }
+      const landed = await prepare(i)
+      const v = players[i]!
+      // the next clip starts loading, and goes to its start, while this one plays
+      if (lazy && i + 1 < clips.length) void prepare(i + 1)
+      const from = cuts[i]!.start
+      const stopAt = cuts[i]!.end > 0 && lengths[i] ? lengths[i]! - cuts[i]!.end : Infinity
+      // the phone would not jump to the start: nothing is recorded until the clip gets there
+      let skipping = !landed && from > 0
+      if (skipping) { try { recorder.pause() } catch { skipping = false } }
+      if (!landed && from > 0) errors.push(`clip ${i + 1} no seek`)
+      const place = placeFor(texts.words, i)
       await v.play()
       await new Promise<void>((resolve, reject) => {
         let raf = 0
@@ -386,13 +449,20 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
         const fail = () => { cancelAnimationFrame(raf); reject(new Error('the clip stopped')) }
         v.addEventListener('error', fail, { once: true })
         const tick = () => {
-          const crop = coverCrop(v.videoWidth, v.videoHeight)
-          if (crop.sw && crop.sh) ctx.drawImage(v, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, VIDEO_W, VIDEO_H)
-          drawWords(ctx, lineAt(i, v.currentTime, lengths[i] || v.duration || 5, texts), VIDEO_H * 0.72, st)
-          if (texts.marked) drawMark(ctx)
-          nudge()
-          opts.onProgress?.(Math.min(0.99, (done + v.currentTime) / (total || 1)))
-          if (v.ended) { v.removeEventListener('error', fail); resolve(); return }
+          if (skipping && v.currentTime >= from) { skipping = false; try { recorder.resume() } catch { /* it records on */ } }
+          if (!skipping) {
+            const crop = coverCrop(v.videoWidth, v.videoHeight)
+            if (crop.sw && crop.sh) ctx.drawImage(v, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, VIDEO_W, VIDEO_H)
+            if (!wordsOff) {
+              const line = lineAt(i, Math.max(0, v.currentTime - from), kept[i] || v.duration || 5, texts)
+              if (texts.words) drawWords(ctx, line, place.y * VIDEO_H, st, { x: place.x * VIDEO_W, k: WORDS_BASE * place.scale })
+              else drawWords(ctx, line, VIDEO_H * 0.72, st)
+            }
+            if (texts.marked) drawMark(ctx)
+            nudge()
+            opts.onProgress?.(Math.min(0.99, (done + Math.max(0, v.currentTime - from)) / (total || 1)))
+          }
+          if (v.ended || v.currentTime >= stopAt) { v.removeEventListener('error', fail); try { v.pause() } catch { /* noop */ } if (skipping) { try { recorder.resume() } catch { /* noop */ } } resolve(); return }
           // a clip that stops moving: push it once, then give up on it so the
           // owner is never left watching a frozen screen
           const now = performance.now()
@@ -403,7 +473,7 @@ async function composeOnce(opts: { clips: Blob[]; texts: VideoTexts; canvas: HTM
         }
         tick()
       })
-      done += lengths[i] || 0
+      done += kept[i] || 0
       if (lazy) release(i)
     }
     // the end card

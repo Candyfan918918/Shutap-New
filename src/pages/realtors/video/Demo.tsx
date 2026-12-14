@@ -32,7 +32,6 @@ import type { Script, ScriptAsk } from '@/lib/realtors/video/script'
 import { CAMERAS, ROOMS, TONES, lengthLabel, shootByKey, shootsFor } from '@/lib/realtors/video/shoots'
 import { CAMERA_LINES, SHOOT_LINES, TONE_LINES } from '@/lib/realtors/video/words'
 import { PLANS, usd } from '@/lib/pricing'
-import { TEXT_STYLES } from '@/lib/shops/video/styles'
 import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
 // the demo's own frame and motion (.rvd-*), so it can be shown outside the realtors page too
@@ -121,7 +120,7 @@ function Camera({ clip, script, ask, at, recording = false, left = 0 }: { clip: 
               <button type="button" className={`sb-rec${recording ? ' on' : ''}`} />
               {recording && <svg className="sb-count" viewBox="0 0 76 76"><circle cx="38" cy="38" r="35" style={{ animationDuration: `${shot.seconds}s` }} /></svg>}
             </div>
-            <button type="button" className="sb-glass sb-redo" disabled={recording || at === 0}>Redo</button>
+            <button type="button" className="sb-glass sb-redo" disabled={recording || at === 0}>Edit shots</button>
           </div>
           <p className="sb-glass sb-status quiet">{at ? `${total - at} more to film` : `Film all ${total} ${unit}s first`}</p>
         </div>
@@ -282,12 +281,11 @@ const SCREENS: { step: number; hold: number; cap?: string; body: ReactNode }[] =
         <div className="sb-cam"><Clip clip={WALKING} /><p className="rvd-words">{DEMO_TOUR.shots[0]!.text}</p></div>
         <div className="rv-ready">
           <p>On Free, the end card shows your listing. Basic adds your name, brokerage, license number and phone. {usd(PLANS.basic.amount)} a month. <a>See Basic</a></p>
-          <p>Add music in TikTok or Instagram.</p>
+          <p>Save it to your phone, then upload it where you post and let the platform assign music to you.</p>
           <p>Put your name and license number in your post. Your state’s ad rules may require it.</p>
         </div>
       </div>
       <div className="sb-foot">
-        <div className="sb-styles light">{TEXT_STYLES.map((t, i) => <button key={t.key} type="button" className={i === 0 ? 'on' : ''}>{t.name}</button>)}</div>
         <button type="button" className="sb-btn" style={{ fontSize: 16 }}>Save to your phone</button>
         <button type="button" className="sb-quiet">Not now</button>
       </div>

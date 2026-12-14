@@ -4,10 +4,14 @@
 //   ask     "Turn on camera and mic": what each is for, what the phone will
 //           ask, and what to do if it didn't ask
 //   film    the camera, full screen, one shot at a time; the instruction,
-//           flip, record (it stops itself at the shot's length) and redo
-//           sit over it on see-through panels
+//           flip and record (it stops itself at the shot's length) sit over
+//           it on see-through panels
+//   edit    the shot editor (Dec 14 2026): it opens after every shot, and
+//           after the last one with a row of all three. Play a shot, drag
+//           its ends to cut it, delete it or film it again
+//   words   move, resize, restyle or turn off the words on the video
 //   make    the video being put together while the owner watches
-//   ready   the video, "Save for TikTok, Instagram and other apps"
+//   ready   the video, "Save to your phone", and the ways back in to edit
 //   clips   the phone cannot put it together: the three clips to save
 //
 // The clips stay on this phone; nothing is uploaded here.
@@ -18,10 +22,14 @@ import { markMyVideo, noteFilmProblem, recordMyVideo, videoStored, videoUploadLi
 import { supabase } from '@/integrations/supabase/client'
 import { cameraTip, defaultFacing, type Camera, type Facing, type Length } from '@/lib/shops/shop'
 import { canCompose, canFilm, composeVideo, pickMime, type VideoTexts } from '@/lib/shops/video/compose'
-import { DEFAULT_TEXT_STYLE, TEXT_STYLES, textStyle, type TextStyleKey } from '@/lib/shops/video/styles'
 import { shotSeconds } from '@/lib/shops/video/layout'
+import { NO_CUT, firstMissing } from '@/lib/shops/video/edit'
+import { ShotEditor } from '@/components/shotedit/ShotEditor'
+import { WordsEditor } from '@/components/shotedit/WordsEditor'
+import { ReadyExtras } from '@/components/shotedit/ReadyExtras'
+import { useShotEdit } from '@/components/shotedit/useShotEdit'
 
-type Phase = 'ask' | 'help' | 'film' | 'make' | 'ready' | 'clips'
+type Phase = 'ask' | 'help' | 'film' | 'edit' | 'words' | 'make' | 'ready' | 'clips'
 const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEvent(name, { product: 'smallbusiness', ...props }) }
 
 export type FilmProps = {
@@ -29,8 +37,8 @@ export type FilmProps = {
   title: string
   /** what to film, one per shot */
   actions: string[]
-  /** everything on the video but the look of the words, which is picked here */
-  texts: Omit<VideoTexts, 'style'>
+  /** everything on the video but the look and place of the words, which are picked here */
+  texts: Omit<VideoTexts, 'style' | 'words'>
   camera: Camera
   length: Length
   onDone: (video: ShopVideo | null) => void
@@ -68,7 +76,13 @@ export async function give(blob: Blob, name: string): Promise<'shared' | 'saved'
 export function Film({ setId, title, actions, texts, camera, length, onDone, onBack }: FilmProps) {
   const [phase, setPhase] = useState<Phase>('ask')
   const [facing, setFacing] = useState<Facing>(defaultFacing(camera))
-  const [clips, setClips] = useState<Blob[]>([])
+  // one place per shot: a deleted shot leaves a gap to film again
+  const [clips, setClips] = useState<(Blob | null)[]>([null, null, null])
+  // the shot the camera is filming (a reshoot names it), and the one in the editor
+  const [target, setTarget] = useState<number | null>(null)
+  const [sel, setSel] = useState(0)
+  const [fresh, setFresh] = useState(false)
+  const [allShots, setAllShots] = useState(false)
   const [recording, setRecording] = useState(false)
   const [left, setLeft] = useState(0)
   const [note, setNote] = useState<string | null>(null)
@@ -76,19 +90,21 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
   const [result, setResult] = useState<{ blob: Blob; ext: 'mp4' | 'webm'; url: string } | null>(null)
   const [video, setVideo] = useState<ShopVideo | null>(null)
   const [saved, setSaved] = useState(false)
-  // the look of the words: remembered on this phone for next time
-  const [style, setStyle] = useState<TextStyleKey>(() => { try { return textStyle(localStorage.getItem('shutap_sb_style')).key } catch { return DEFAULT_TEXT_STYLE } })
-  const pickStyle = (k: TextStyleKey) => { setStyle(k); try { localStorage.setItem('shutap_sb_style', k) } catch { /* noop */ } ev('sb_text_style', { style: k }) }
+  // each shot's cut, and the look, place and size of the words (the look and the place are remembered on this phone)
+  const edit = useShotEdit(3, { prefix: 'sb', styleKey: 'shutap_sb_style', wordsKey: 'shutap_sb_words', ev })
+  const { style } = edit
   const live = useRef<HTMLVideoElement | null>(null)
   const stream = useRef<MediaStream | null>(null)
   const recorder = useRef<MediaRecorder | null>(null)
   const timer = useRef<number | null>(null)
   const canvas = useRef<HTMLCanvasElement | null>(null)
   const host = useRef<HTMLDivElement | null>(null)
-  const shot = Math.min(clips.length, 2)
+  const missing = firstMissing(clips)
+  const allIn = missing < 0
+  const filmed = clips.filter(Boolean).length
+  const shot = Math.min(2, Math.max(0, target ?? missing))
   // this shot's own length: a 7-second video is 2, 3, 2
   const per = shotSeconds(length, shot)
-  const allIn = clips.length >= 3
 
   const stopCamera = useCallback(() => {
     if (timer.current) { window.clearInterval(timer.current); timer.current = null }
@@ -123,6 +139,7 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
     const ok = await openCamera(facing)
     ev('sb_camera', { ok, facing })
     if (!ok) setPhase('help')
+    else if (target === null && missing >= 0) setTarget(missing)
   }
 
   async function flip() {
@@ -133,12 +150,46 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
     if (!(await openCamera(next))) setPhase('help')
   }
 
+  /** Open the camera on shot `i` (the next one, or one being filmed again). */
+  async function goFilm(i: number) {
+    setNote(null)
+    setTarget(i)
+    setPhase('film')
+    // the <video> must be on the page before the stream is attached
+    await new Promise((r) => setTimeout(r, 0))
+    if (stream.current) { if (live.current) { live.current.srcObject = stream.current; await live.current.play().catch(() => {}) } return }
+    if (!(await openCamera(facing))) setPhase('help')
+  }
+
+  function openEditor(i: number, how: 'shot' | 'button' | 'ready') {
+    setSel(i)
+    setFresh(how === 'shot')
+    setAllShots(how !== 'shot')
+    setPhase('edit')
+    ev('sb_edit_open', { n: i + 1, from: how })
+  }
+
+  function deleteShot(i: number) {
+    setClips((c) => c.map((b, k) => (k === i ? null : b)))
+    edit.uncut(i)
+    setFresh(false)
+    ev('sb_shot_delete', { n: i + 1 })
+  }
+
+  function reshoot(i: number) {
+    setClips((c) => c.map((b, k) => (k === i ? null : b)))
+    edit.uncut(i)
+    ev('sb_shot_reshoot', { n: i + 1 })
+    void goFilm(i)
+  }
+
   function record() {
-    if (allIn || !stream.current) return
+    if (!stream.current) return
     if (recording) { recorder.current?.stop(); return }
     const format = pickMime()
     if (!format) { setNote('This browser can’t record.'); return }
     const chunks: Blob[] = []
+    const n = shot
     let r: MediaRecorder
     try { r = new MediaRecorder(stream.current, { mimeType: format.mime, videoBitsPerSecond: 5_000_000 }) } catch { setNote('This browser can’t record.'); problem('cannot_record', format.mime); return }
     recorder.current = r
@@ -147,7 +198,15 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
       if (timer.current) { window.clearInterval(timer.current); timer.current = null }
       setRecording(false)
       const blob = new Blob(chunks, { type: format.mime.split(';')[0] })
-      if (blob.size) { setClips((c) => [...c, blob].slice(0, 3)); ev('sb_shot', { n: clips.length + 1, bytes: blob.size }) } else setNote('That shot didn’t record. Try it again.')
+      if (!blob.size) { setNote('That shot didn’t record. Try it again.'); return }
+      setClips((c) => c.map((b, k) => (k === n ? blob : b)))
+      edit.uncut(n)
+      setTarget(null)
+      ev('sb_shot', { n: n + 1, bytes: blob.size })
+      // the last shot is in: the camera can rest while the shots are edited
+      if (clips.every((b, k) => b || k === n)) stopCamera()
+      // every shot opens in the editor before the next is filmed
+      openEditor(n, 'shot')
     }
     setNote(null)
     setRecording(true)
@@ -161,25 +220,22 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
     r.start()
   }
 
-  function redo() {
-    if (recording) return
-    setClips((c) => c.slice(0, -1))
-    ev('sb_redo')
-  }
-
-  async function make(look: TextStyleKey = style) {
+  async function make() {
     if (!allIn) return
+    const look = style
+    const shots = clips as Blob[]
+    if (result) { URL.revokeObjectURL(result.url); setResult(null); setSaved(false) }
     if (!canCompose()) { stopCamera(); setPhase('clips'); problem('cannot_compose'); return }
     stopCamera()
     setPhase('make')
     setProgress(0)
     await new Promise((r) => setTimeout(r, 0))
     try {
-      const out = await composeVideo({ clips, texts: { ...texts, style: look }, canvas: canvas.current!, host: host.current!, onProgress: setProgress })
+      const out = await composeVideo({ clips: shots, cuts: edit.cuts, texts: { ...texts, style: look, words: edit.words }, canvas: canvas.current!, host: host.current!, onProgress: setProgress })
       const url = URL.createObjectURL(out.blob)
       setResult({ blob: out.blob, ext: out.ext, url })
       setPhase('ready')
-      ev('sb_video_ready', { style: look, seconds: out.seconds, ext: out.ext, audio: out.audio, ...out.notes, errors: out.notes.errors.join('; ').slice(0, 160) })
+      ev('sb_video_ready', { style: look, words_off: edit.words.off, cuts: edit.cuts.filter((c) => c.start || c.end).length, seconds: out.seconds, ext: out.ext, audio: out.audio, ...out.notes, errors: out.notes.errors.join('; ').slice(0, 160) })
       const rec = await recordMyVideo({ data: { set_id: setId, seconds: Math.min(120, out.seconds), ext: out.ext, audio: out.audio, facing } }).catch(() => null)
       if (rec?.ok) {
         setVideo(rec.video)
@@ -255,16 +311,13 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
           </button>
           <div className="sb-glass sb-brief">
-            <p className="n">{allIn ? 'All 3 shots are in' : <><span>Shot {shot + 1} of 3</span><i>{SHOT_ROLE[shot]}</i></>}</p>
+            <p className="n"><span>Shot {shot + 1} of 3</span><i>{SHOT_ROLE[shot]}</i></p>
             {/* the guide: what to film, then every word to say, in the owner's own lines under the names the lines screen gives them. What is said and what is printed on the video are the same words. */}
-            {!allIn && (
-              <ol className="sb-guide">
-                <li><b>1</b><div><span>Film this</span><p>{actions[shot]}</p></div></li>
-                <li className="words"><b>2</b><div><span>Say exactly this</span>{shotSays(shot, texts).map((p) => <p key={p.label}>{p.text}</p>)}</div></li>
-              </ol>
-            )}
-            {allIn && <p className="act">Pick how the words look, then tap “Make my video”.</p>}
-            {!recording && !allIn && <p className="tip">{cameraTip(camera, facing)}</p>}
+            <ol className="sb-guide">
+              <li><b>1</b><div><span>Film this</span><p>{actions[shot]}</p></div></li>
+              <li className="words"><b>2</b><div><span>Say exactly this</span>{shotSays(shot, texts).map((p) => <p key={p.label}>{p.text}</p>)}</div></li>
+            </ol>
+            {!recording && <p className="tip">{cameraTip(camera, facing)}</p>}
           </div>
           <button type="button" className="sb-glass sb-round" aria-label={facing === 'front' ? 'Flip to back camera' : 'Flip to front camera'} disabled={recording} onClick={() => void flip()}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9a8 8 0 0 1 14-3l2 2" /><path d="M20 4v4h-4" /><path d="M20 15a8 8 0 0 1-14 3l-2-2" /><path d="M4 20v-4h4" /></svg>
@@ -272,21 +325,51 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
         </div>
         <div className="sb-full-bottom">
           {note && <p className="sb-glass sb-status" role="alert">{note}</p>}
-          <p className={`sb-glass sb-status${recording ? ' rec' : ''}`}>{recording ? `Recording · ${left}s · tap the button to stop` : allIn ? 'Ready to make your video' : `${clips.length ? `Shot ${clips.length} saved ✓ · ` : ''}Tap the red button, say it, tap again to stop`}</p>
-          {!allIn && !recording && <p className="sb-fine">Up to {Math.ceil(per)} seconds a shot · Don’t film real customers.</p>}
+          <p className={`sb-glass sb-status${recording ? ' rec' : ''}`}>{recording ? `Recording · ${left}s · tap the button to stop` : 'Tap the red button, say it, tap again to stop'}</p>
+          {!recording && <p className="sb-fine">Up to {Math.ceil(per)} seconds a shot · Don’t film real customers.</p>}
           <div className="sb-rec-row">
-            <div className="sb-thumbs sb-glass">{[0, 1, 2].map((k) => <span key={k} className={k < clips.length ? 'on' : ''}>{k < clips.length ? '✓' : k + 1}</span>)}</div>
+            <div className="sb-thumbs sb-glass">{[0, 1, 2].map((k) => <span key={k} className={clips[k] ? 'on' : ''}>{clips[k] ? '✓' : k + 1}</span>)}</div>
             <div className="sb-rec-wrap">
-              <button type="button" className={`sb-rec${recording ? ' on' : ''}`} aria-label={recording ? 'Stop recording' : 'Start recording'} disabled={allIn} onClick={record} />
+              <button type="button" className={`sb-rec${recording ? ' on' : ''}`} aria-label={recording ? 'Stop recording' : 'Start recording'} onClick={record} />
               {/* the countdown: a thin pale-pink ring on the record button's own rim, no bigger than the button */}
               {recording && <svg className="sb-count" viewBox="0 0 76 76" aria-hidden><circle cx="38" cy="38" r="35" style={{ animationDuration: `${per}s` }} /></svg>}
             </div>
-            <button type="button" className="sb-glass sb-redo" disabled={recording || !clips.length} onClick={redo}>Redo</button>
+            {/* the shots filmed so far, to play, cut, delete or film again */}
+            <button type="button" className="sb-glass sb-redo" disabled={recording || !filmed} onClick={() => { const last = clips.map((b, k) => (b ? k : -1)).filter((k) => k >= 0).pop() ?? 0; openEditor(last, 'button') }}>Edit shots</button>
           </div>
-          {allIn && <div className="sb-styles" role="group" aria-label="Text style">{TEXT_STYLES.map((t) => <button key={t.key} type="button" className={t.key === style ? 'on' : ''} aria-pressed={t.key === style} onClick={() => pickStyle(t.key)}>{t.name}</button>)}</div>}
-          {allIn ? <button type="button" className="sb-btn" disabled={recording} onClick={() => void make()}>Make my video</button> : <p className="sb-glass sb-status quiet">Film all 3 shots first</p>}
+          <p className="sb-glass sb-status quiet">{filmed ? `${3 - filmed} more to film` : 'Each shot opens to edit after you film it'}</p>
         </div>
       </div>
+    )
+  }
+
+  if (phase === 'edit') {
+    const has = !!clips[sel]
+    const primary = !has
+      ? { label: `Film shot ${sel + 1}`, onClick: () => void goFilm(sel) }
+      : allIn
+        ? { label: 'Make my video', onClick: () => void make() }
+        : { label: `Keep it. Film shot ${missing + 1}`, onClick: () => void goFilm(missing) }
+    return (
+      <ShotEditor
+        unit="shot" at={sel} strip={allIn || allShots} fresh={fresh}
+        shots={[0, 1, 2].map((i) => ({ label: SHOT_ROLE[i]!, say: shotSays(i, texts).map((x) => x.text).join(' '), words: texts.shots[i] ?? '' }))}
+        clips={clips} cuts={edit.cuts} words={edit.words} style={style} primary={primary}
+        onPick={(i) => { setSel(i); setFresh(false); ev('sb_edit_pick', { n: i + 1 }) }}
+        onCut={edit.cutShot} onDelete={deleteShot} onReshoot={reshoot}
+        onWords={() => { setPhase('words'); ev('sb_words_open', { n: sel + 1 }) }}
+        onPlay={(i) => ev('sb_shot_play', { n: i + 1 })}
+        onBack={result ? () => setPhase('ready') : !allIn ? () => void goFilm(missing) : undefined}
+      />
+    )
+  }
+
+  if (phase === 'words') {
+    return (
+      <WordsEditor
+        unit="shot" clip={clips[sel] ?? null} cut={edit.cuts[sel] ?? NO_CUT} line={texts.shots[sel] ?? ''} at={sel} of={3}
+        style={style} words={edit.words} onStyle={edit.pickStyle} onWords={edit.changeWords} onDone={() => setPhase('edit')}
+      />
     )
   }
 
@@ -306,8 +389,8 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
         <div className="sb-head"><h1 className="sb-h1">Your video <b>is ready</b></h1></div>
         <div className="sb-mid top"><div className="sb-cam"><video src={result.url} controls playsInline loop preload="auto" onLoadedMetadata={(e) => { try { e.currentTarget.currentTime = 0.05 } catch { /* the first frame is only a preview */ } }} /></div></div>
         <div className="sb-foot">
-          <div className="sb-styles light" role="group" aria-label="Text style: tap one to make the video again in that look">{TEXT_STYLES.map((t) => <button key={t.key} type="button" className={t.key === style ? 'on' : ''} aria-pressed={t.key === style} onClick={() => { if (t.key === style) return; pickStyle(t.key); if (result) URL.revokeObjectURL(result.url); setResult(null); setSaved(false); void make(t.key) }}>{t.name}</button>)}</div>
-          <button type="button" className="sb-btn" style={{ fontSize: 16 }} onClick={() => void save()}>{saved ? 'Saved ✓ · save again' : 'Save for TikTok, Instagram and other apps'}</button>
+          <button type="button" className="sb-btn" onClick={() => void save()}>{saved ? 'Saved ✓ · save again' : 'Save to your phone'}</button>
+          <ReadyExtras unit="shot" onEdit={() => { const i = Math.min(sel, 2); openEditor(i, 'ready') }} onWords={() => { setAllShots(true); setFresh(false); setPhase('words'); ev('sb_words_open', { n: sel + 1, from: 'ready' }) }} />
           <button type="button" className="sb-quiet" onClick={() => onDone(video)}>{saved ? 'Done' : 'Not now'}</button>
         </div>
       </div>
@@ -317,7 +400,7 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
   return (
     <div className="sb-screen">
       <div className="sb-head"><h1 className="sb-h1">Your 3 shots <b>are saved here</b></h1><p className="sb-sub">This phone couldn’t put them together with the words. Save the shots and post them as they are, or try again on another phone.</p></div>
-      <div className="sb-mid">{clips.map((_, i) => <button key={i} type="button" className="sb-white" onClick={() => void saveClip(i)}>Save shot {i + 1}</button>)}</div>
+      <div className="sb-mid">{clips.map((b, i) => (b ? <button key={i} type="button" className="sb-white" onClick={() => void saveClip(i)}>Save shot {i + 1}</button> : null))}</div>
       <div className="sb-foot"><button type="button" className="sb-quiet" onClick={() => onDone(null)}>Done</button></div>
     </div>
   )
