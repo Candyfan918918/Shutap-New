@@ -13,7 +13,7 @@ const UA = 'Mozilla/5.0 (compatible; ShutapKit/1.0; +https://shutap.com/realtors
 const BLOCKED_HOSTS = ['zillow.com', 'redfin.com', 'realtor.com', 'trulia.com', 'homes.com']
 
 export type ReadResult =
-  | { ok: true; listing: Listing; how: 'jsonld' | 'og' | 'text' | 'card'; seen?: string; /** the words the facts were read from (Dec 5 2026: the video product reads more facts from them) */ text?: string }
+  | { ok: true; listing: Listing; how: 'jsonld' | 'og' | 'text' | 'card' | 'data'; seen?: string; /** the words the facts were read from (Dec 5 2026: the video product reads more facts from them) */ text?: string }
   | { ok: false; reason: 'bad_url' | 'blocked' | 'fetch_failed' | 'nothing_found' | 'not_a_listing'; host?: string; seen?: string }
 
 function host(u: string): string | null {
@@ -244,6 +244,88 @@ function fromJsonLd(items: Record<string, unknown>[]): Partial<Listing> | null {
   return out
 }
 
+const ZILLOW_TYPE: Record<string, string> = { SINGLE_FAMILY: 'Single family', CONDO: 'Condo', TOWNHOUSE: 'Townhouse', MULTI_FAMILY: 'Multi-family', MANUFACTURED: 'Manufactured home', LOT: 'Vacant land' }
+const ZILLOW_STATUS: Record<string, string> = { FOR_SALE: 'Active', PENDING: 'Pending', SOLD: 'Sold', RECENTLY_SOLD: 'Sold' }
+
+/** A Zillow listing page carries the listing's own record as data: the same
+ *  values its "Facts & features" boxes show (Dec 14 2026; Candy: "why don't
+ *  you just crawl those fixed boxes for accuracy?"). Reading that record is
+ *  exact where reading the page's words is a match on phrasing: the baths,
+ *  the lot and the HOA come as fields, not as text to interpret.
+ *
+ *  The record sits in the page's data block, some of it as data written
+ *  inside a string, so strings that hold data are opened too. The home is
+ *  the one whose id is in the link. Null when the page has no such record
+ *  (the page changed, or it is not a listing): the words are read instead. */
+export function fromZillowData(html: string, url: string): ReadResult | null {
+  const m = /<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i.exec(html)
+  if (!m) return null
+  let root: unknown
+  try { root = JSON.parse(m[1]!) } catch { return null }
+  const want = /(\d+)_zpid/.exec(url)?.[1] ?? null
+  const hit: { home: Record<string, any> | null; other: Record<string, any> | null } = { home: null, other: null }
+  const walk = (v: unknown, depth: number): void => {
+    if (hit.home || depth > 16 || v === null || v === undefined) return
+    if (typeof v === 'string') {
+      if (v.length > 200 && (v[0] === '{' || v[0] === '[')) { try { walk(JSON.parse(v), depth + 1) } catch { /* words, not data */ } }
+      return
+    }
+    if (typeof v !== 'object') return
+    if (!Array.isArray(v)) {
+      const o = v as Record<string, any>
+      if (o.resoFacts && typeof o.resoFacts === 'object' && (o.price || o.address)) {
+        if (!want || String(o.zpid) === want) { hit.home = o; return }
+        hit.other ??= o
+      }
+    }
+    for (const x of Array.isArray(v) ? v : Object.values(v as object)) walk(x, depth + 1)
+  }
+  walk(root, 0)
+  // the link names a home: only that home's record will do
+  const p: Record<string, any> | null = hit.home ?? (want ? null : hit.other)
+  if (!p) return null
+  const r = (p.resoFacts ?? {}) as Record<string, any>
+  const a = (p.address ?? {}) as Record<string, any>
+  const street = str(a.streetAddress ?? p.streetAddress)
+  const price = money(p.price)
+  if (!street && !price) return null
+  // the lot, in the unit the listing uses
+  const lotSaid = str(r.lotSize) ?? (num(p.lotAreaValue) && str(p.lotAreaUnits) ? `${Math.round(num(p.lotAreaValue)! * 100) / 100} ${p.lotAreaUnits}` : null)
+  const lot = lotSaid ? lotFromText(`Lot size: ${lotSaid}`) : null
+  // the HOA: the record's own fee and period ("$260 annually"), else the monthly figure the page shows
+  const fee = str(r.hoaFee ?? r.associationFee)
+  const hoa = r.hasAssociation === false ? null : (fee ? hoaFromText(`HOA fee: ${fee}`) : null) ?? (num(p.monthlyHoaFee) ? `$${Math.round(num(p.monthlyHoaFee)!).toLocaleString('en-US')}/month` : null)
+  const full = num(r.bathroomsFull)
+  const half = num(r.bathroomsHalf)
+  const baths = num(p.bathrooms ?? r.bathrooms) ?? (full ? full + (half ?? 0) * 0.5 : null)
+  const description = str(typeof p.description === 'string' ? p.description.slice(0, 400) : null) ? String(p.description).replace(/\s+/g, ' ').trim().slice(0, 3000) : ''
+  const listing: Listing = {
+    source: 'zillow.com', url,
+    address: street, city: str(a.city ?? p.city),
+    price, beds: num(p.bedrooms ?? r.bedrooms), baths,
+    sqft: num(p.livingArea ?? p.livingAreaValue) ?? num(r.livingArea), year_built: num(p.yearBuilt ?? r.yearBuilt),
+    hoa, taxes: null, lot_sqft: lot?.sqft ?? (str(p.lotAreaUnits) && /sq/i.test(p.lotAreaUnits) ? num(p.lotAreaValue) : null),
+    mls: str(p.attributionInfo?.mlsId ?? p.mlsid), status: ZILLOW_STATUS[String(p.homeStatus ?? '')] ?? null,
+    open_houses: [], description, photos: [], note: '',
+  }
+  // the rest of the record, written out as labelled values: the fact sheet reads its type, parking, neighborhood and schools from labels
+  const type = ZILLOW_TYPE[String(p.homeType ?? '')] ?? str(p.propertyTypeDimension)
+  const garage = num(r.garageParkingCapacity)
+  const parking = garage ? null : Array.isArray(r.parkingFeatures) ? r.parkingFeatures.filter((x: unknown) => typeof x === 'string').slice(0, 3).join(' / ') : null
+  const labelled = [
+    type && `Home type: ${type}`,
+    garage && garage < 10 && `Garage spaces: ${Math.round(garage)}`,
+    parking && `Parking: ${parking}`,
+    lotSaid && `Lot size: ${lotSaid}`,
+    str(r.subdivisionName ?? a.subdivision ?? a.neighborhood) && `Subdivision: ${str(r.subdivisionName ?? a.subdivision ?? a.neighborhood)}`,
+    str(r.elementarySchoolDistrict ?? r.highSchoolDistrict) && `School District: ${str(r.elementarySchoolDistrict ?? r.highSchoolDistrict)}`,
+    str(r.elementarySchool) && `Elementary: ${str(r.elementarySchool)}`,
+    str(r.middleOrJuniorSchool) && `Middle: ${str(r.middleOrJuniorSchool)}`,
+    str(r.highSchool) && `High: ${str(r.highSchool)}`,
+  ].filter(Boolean).join(' | ')
+  return { ok: true, listing, how: 'data', seen: `zillow record · ${Object.keys(p).length} fields`, text: labelled }
+}
+
 /** Read a listing from a URL. The page is fetched once, briefly. */
 export async function readListingUrl(url: string): Promise<ReadResult> {
   const h = host(url)
@@ -267,6 +349,11 @@ async function tryFetch(url: string, h: string): Promise<ReadResult> {
     html = (await res.text()).slice(0, 1_500_000)
   } catch {
     return { ok: false, reason: 'fetch_failed', host: h }
+  }
+  // Zillow: the listing's own record, when the page carries it (exact); else its words, below
+  if (h === 'zillow.com' || h.endsWith('.zillow.com')) {
+    const z = fromZillowData(html, url)
+    if (z) return z
   }
   const base: Listing = { source: h, url, address: null, city: null, price: null, beds: null, baths: null, sqft: null, year_built: null, hoa: null, taxes: null, lot_sqft: null, mls: null, status: null, open_houses: [], description: '', photos: [], note: '' }
   // a results page with many homes: read the one card the link points at

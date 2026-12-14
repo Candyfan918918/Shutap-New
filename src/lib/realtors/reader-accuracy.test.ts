@@ -4,7 +4,7 @@
 // acres) and read the baths as 3.5 and then 6 (the listing says 5).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { factsFromText, readListingText } from './read.server'
+import { factsFromText, fromZillowData, readListingText } from './read.server'
 import { bathsFromText, detailsFromText, factsFromListing, hoaFromText, lotFromText } from './video/facts'
 import type { Listing } from './listing'
 
@@ -96,4 +96,41 @@ test('copied page text with no headings: the neighborhood stops at the next labe
   assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.lot, f.year, f.type, f.hoa, f.parking, f.city, f.neighborhood, f.schools], ['120 Summerhill Ln', '$6,500,000', '4', '5', '3,995 sq ft', '1.01 acres', '1950', 'Single family', '$260/year', '5-car garage', 'Woodside', 'Woodside Hills', ''])
   const labels = detailsFromText(r.text ?? '', 12).map((d) => d.label)
   for (const want of ['EV charger', 'Pool', 'Single level', 'Outdoor kitchen', 'Outdoor shower', 'Wine fridge', 'Walk-in closet', 'Fireplace']) assert.ok(labels.includes(want), `${want} in ${labels.join(', ')}`)
+})
+
+// the listing's record as the Zillow page carries it (the fields and the
+// nesting copied from the live page on Dec 14 2026; the values are its own)
+const RECORD = { zpid: 15590802, streetAddress: '120 Summerhill Ln', city: 'Woodside', state: 'CA', zipcode: '94062', price: 6500000, bedrooms: 4, bathrooms: 5, livingArea: 3995, livingAreaValue: 3995, lotSize: 44152, lotAreaValue: 1.0136, lotAreaUnits: 'Acres', yearBuilt: 1950, homeType: 'SINGLE_FAMILY', homeStatus: 'FOR_SALE', monthlyHoaFee: 22, mlsid: '41152938', propertyTypeDimension: 'Single Family', description: DESCRIPTION,
+  address: { city: 'Woodside', community: null, neighborhood: null, state: 'CA', streetAddress: '120 Summerhill Ln', subdivision: 'Woodside Hills', zipcode: '94062' },
+  attributionInfo: { mlsId: '41152938', mlsName: 'Bay East AOR' }, openHouseSchedule: [],
+  resoFacts: { associationFee: '$260 annually', bathrooms: 5, bathroomsFull: 3, bathroomsHalf: null, bedrooms: 4, elementarySchool: null, elementarySchoolDistrict: null, garageParkingCapacity: 5, hasAssociation: true, hasGarage: true, highSchool: null, highSchoolDistrict: null, hoaFee: '$260 annually', homeType: 'SingleFamily', levels: 'One', livingArea: '3,995 sqft', lotSize: '1.01 Acres', middleOrJuniorSchool: null, parkingCapacity: 5, parkingFeatures: ['Attached', 'Detached', 'Garage Door Opener'], propertySubType: ['Residential', 'Single Family Residence'], stories: 1, subdivisionName: 'Woodside Hills', yearBuilt: 1950 } }
+const NEARBY = { zpid: 999, price: 100, bedrooms: 9, bathrooms: 9, address: { streetAddress: '1 Other St', city: 'Elsewhere' }, resoFacts: { hoaFee: '$1 monthly' } }
+const zillowHtml = (cache: Record<string, unknown>) => `<html><head><title>x</title></head><body><div>4 beds 5 baths Room types: 3.5 Baths HOA fee: $999 monthly</div><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { componentProps: { gdpClientCache: JSON.stringify(cache) } } } })}</script></body></html>`
+const LINK = 'https://www.zillow.com/homedetails/120-Summerhill-Ln-Woodside-CA-94062/15590802_zpid/'
+
+test('Zillow: the listing’s own record is read, field for field', () => {
+  const r = fromZillowData(zillowHtml({ 'NearbyQuery{"zpid":999}': { property: NEARBY }, 'ForSaleBotsQuery{"zpid":15590802}': { property: RECORD } }), LINK)
+  assert.ok(r && r.ok)
+  if (!r || !r.ok) return
+  assert.equal(r.how, 'data')
+  const f = factsFromListing(r.listing, r.text ?? '', r.listing.description)
+  assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.lot, f.year, f.type, f.hoa, f.parking, f.city, f.neighborhood, f.schools], ['120 Summerhill Ln', '$6,500,000', '4', '5', '3,995 sq ft', '1.01 acres', '1950', 'Single family', '$260/year', '5-car garage', 'Woodside', 'Woodside Hills', ''])
+  assert.equal(r.listing.mls, '41152938'); assert.equal(r.listing.status, 'Active'); assert.equal(r.listing.lot_sqft, 43996)
+})
+
+test('Zillow: another home’s record is never taken for the one in the link; no record, no read', () => {
+  assert.equal(fromZillowData(zillowHtml({ 'NearbyQuery{"zpid":999}': { property: NEARBY } }), LINK), null)
+  assert.equal(fromZillowData('<html><body>4 beds 5 baths</body></html>', LINK), null)
+  assert.equal(fromZillowData('<script id="__NEXT_DATA__">{not json</script>', LINK), null)
+})
+
+test('Zillow: schools the record names, a monthly fee, no association', () => {
+  const withSchools = { ...RECORD, monthlyHoaFee: 410, resoFacts: { ...RECORD.resoFacts, hoaFee: null, associationFee: null, elementarySchool: 'Oak Knoll', highSchool: 'Menlo-Atherton', highSchoolDistrict: 'Sequoia Union High', garageParkingCapacity: null } }
+  const r = fromZillowData(zillowHtml({ k: { property: withSchools } }), LINK)
+  assert.ok(r && r.ok); if (!r || !r.ok) return
+  const f = factsFromListing(r.listing, r.text ?? '', r.listing.description)
+  assert.equal(f.hoa, '$410/month')
+  assert.match(f.schools, /Sequoia Union High School District/); assert.match(f.schools, /Elementary: Oak Knoll/); assert.match(f.schools, /High: Menlo-Atherton/)
+  const none = fromZillowData(zillowHtml({ k: { property: { ...RECORD, monthlyHoaFee: null, resoFacts: { ...RECORD.resoFacts, hasAssociation: false, hoaFee: null, associationFee: null } } } }), LINK)
+  assert.ok(none && none.ok && none.listing.hoa === null)
 })
