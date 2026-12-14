@@ -175,7 +175,7 @@ export const RV_FAQ: { q: string; a: string }[] = [
   // the five searches (Candy, Dec 6 2026), each answered with what the product does today
   { q: 'Where do I get real estate video ideas?', a: `Start with the listing you already have. Shutap turns one listing into ${SHOOTS.length} videos across three selling stages: just listed, open house and a price change. Each has its own script, drafted from that listing’s facts, so you never start from a blank page.` },
   { q: 'What are good open house video ideas?', a: `${OPEN.length} to film: “${OPEN[0]!.name}”, posted before the day with the day, the time and one reason to come; “${OPEN[1]!.name}”, a joke filmed while the house is open; and “${OPEN[2]!.name}”, a quick clip on the day. Your video says the day and time exactly as you type them.` },
-  { q: 'What real estate TikTok ideas can I film today?', a: 'Take a listing you have and film the 15-second Quick reveal: three shots and a few words. Pick Funny for a joke about house hunting or about yourself. The video is vertical, and you add the music in TikTok.' },
+  { q: 'What real estate TikTok ideas can I film today?', a: 'Take a listing you have and film the 15-second Quick reveal: three shots and a few words. Pick Funny for a joke about house hunting or about yourself. The video is vertical, and TikTok can assign the music when you post.' },
   { q: 'Why do my real estate videos get no views?', a: 'Nobody can tell you for certain, and Shutap does not promise views. The usual trouble with a listing video is that it looks like every other one: a slow walk through the rooms, no first line, nothing said about this house. Shutap gives each video a first line, a script from this listing’s own facts and its own tone, in 15, 30 or 60 seconds.' },
   { q: 'Do you have video ideas for loan officers?', a: 'Shutap for Realtors starts from a listing, so it fits a loan officer who films with an agent partner at that agent’s listing. For videos about your own work, Shutap for Small Businesses drafts a funny video from one thing that happened in your day, and guides the filming the same way.' },
   { q: 'How is Shutap different from AI listing video tools?', a: 'AI video tools make the picture and the voice for you, from the listing’s photos. Shutap makes neither. It drafts the script, shows you what to say and film on every shot, and joins your clips with the words on screen. What people see is really you and really the house.' },
@@ -184,14 +184,17 @@ export const RV_FAQ: { q: string; a: string }[] = [
   { q: 'Can I use it on my computer?', a: 'You make videos on your phone, where the camera is. On a computer you can read how it works and scan the code to start.' },
   { q: 'What does it cost?', a: `Your first ${FREE} videos are free, with no card. Basic is ${BASIC} a month for ${SHOP_VIDEO_CAPS.basic} new video every day.` },
   { q: 'What happens to my videos?', a: `Your clips stay on your phone. Finished videos are kept for ${KEEP_DAYS} days under My creations and you can delete them sooner. Nobody at Shutap watches them.` },
-  { q: 'Does Shutap post for me?', a: 'No. You save the video and post it yourself. Shutap adds no music, so add it in TikTok or Instagram.' },
+  { q: 'Does Shutap post for me?', a: 'No. You save the video and post it yourself.' },
+  { q: 'Does Shutap add music to my video?', a: 'No. Your video keeps the sound your phone recorded. Save the video to your phone, then upload it to the platforms you post on and let them assign music to you.' },
+  { q: 'Can I fix one shot without starting over?', a: 'Yes. Each shot opens to edit right after you film it, and again after the last one. Play it back, drag its ends to cut the start or the end, delete it or film that shot again. Your other shots stay as they are.' },
+  { q: 'Can I change the words on the video?', a: 'Yes. Drag the words where you want them, make them bigger or smaller, pick a style, or turn them off. Your end card stays.' },
 ]
 
 export const RV_ABOUT = {
   title: 'Who’s behind this',
   /** what the page is here to solve, in the words agents search with */
   helps: 'Shutap for Realtors is here for the agent asking for real estate video ideas, open house video ideas or real estate TikTok ideas, and for the one asking why their real estate videos get no views. Loan officer video ideas are covered in the questions above. The answer is the same each time: start from one real listing, and film it yourself with a script and directions for every shot.',
-  body: 'Shutap is built in Menlo Park, California by Candy Fan. Write to hello@shutap.com with a question.',
+  body: 'You film it, you cut it and you place the words, all on your phone. Shutap keeps your own sound and adds no music, so the platforms you post on can assign music to you. Shutap is built in Menlo Park, California by Candy Fan. Write to hello@shutap.com with a question.',
 }
 
 /** The structured data for the page: the questions, the three steps and the

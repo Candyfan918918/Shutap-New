@@ -61,7 +61,16 @@ export async function keptClips(key: string, shots: number): Promise<(Blob | nul
   return out
 }
 
-/** Forget shot `i` and every shot after it (a redo), or all of them. */
+/** Forget shot `i` alone (Dec 14 2026: any shot can be deleted or filmed
+ *  again; the others stay). */
+export async function dropClip(key: string, i: number): Promise<void> {
+  try {
+    const db = await open()
+    try { await run(db, 'readwrite', (s) => s.delete(`${key}:${i}`)) } finally { db.close() }
+  } catch { /* nothing to forget */ }
+}
+
+/** Forget shot `i` and every shot after it, or all of them. */
 export async function dropClips(key: string, from = 0): Promise<void> {
   try {
     const db = await open()
