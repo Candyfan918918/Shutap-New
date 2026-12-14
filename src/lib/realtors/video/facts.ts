@@ -91,6 +91,82 @@ export function parkingFromText(text: string, labelledOnly = false): string {
   return ''
 }
 
+const BATH = String.raw`(?:ba|baths?|bathrooms?)`
+const n1 = (v: string | undefined): number | null => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null }
+
+/** The bath count, as the listing states it (Dec 14 2026, after a live test
+ *  read 3.5 and then 6 for a home listed with 5). A listing page prints the
+ *  baths several ways at once ("5 baths", "3.5 Baths", "Full bathrooms: 3"),
+ *  so the order matters:
+ *    1. the listing's own labelled total ("Bathrooms: 5", "Total baths: 2.5")
+ *    2. labelled full and half counts ("Full bathrooms: 3 · Half bathrooms: 1")
+ *    3. full and half said together ("3 baths, & 2 half baths", "2 full, 1 half")
+ *    4. the first plain count ("2.5 baths", "2 bath")
+ *  A half bath counts as a half when only the split is known. */
+export function bathsFromText(text: string): number | null {
+  const t = text.replace(/\s+/g, ' ')
+  const total = new RegExp(String.raw`(?<!\b(?:full|half|partial|quarter|3\/4|1\/2|1\/4)\s)\b(?:total\s+)?(?:bathrooms?|baths?)(?:\s+total)?\s*[:|]\s*([0-9]{1,2}(?:\.[0-9]{1,2})?)\b(?!\s*(?:(?:full|half|partial)\b(?!\s*(?:ba|baths?|bathrooms?)\s*[:|])|\/|,\s*[0-9]+\s*(?:half|partial)))`, 'i').exec(t)
+  if (total) return n1(total[1])
+  const fullL = new RegExp(String.raw`\bfull\s+${BATH}\s*[:|]\s*([0-9]{1,2})\b`, 'i').exec(t)
+  const halfL = new RegExp(String.raw`\b(?:half|partial)\s+${BATH}\s*[:|]\s*([0-9]{1,2})\b`, 'i').exec(t)
+  if (fullL) return (n1(fullL[1]) ?? 0) + (halfL ? (n1(halfL[1]) ?? 0) * 0.5 : 0) || null
+  const pair = new RegExp(String.raw`\b([0-9]{1,2})\s*(?:full(?:\s*${BATH})?|${BATH})\b[\s,&]*(?:and\s+)?([0-9]{1,2})\s*(?:half|partial)\b`, 'i').exec(t)
+  if (pair) return (n1(pair[1]) ?? 0) + (n1(pair[2]) ?? 0) * 0.5 || null
+  const dec = new RegExp(String.raw`([0-9]{1,2}\.[0-9])\s*${BATH}\b`, 'i').exec(t)
+  if (dec) return n1(dec[1])
+  const plain = new RegExp(String.raw`\b([0-9]{1,2})\s*(?:full\s*)?${BATH}\b`, 'i').exec(t)
+  return plain ? n1(plain[1]) : null
+}
+
+const PERIOD = String.raw`(mo\b|month(?:ly)?|yr\b|year(?:ly)?|annual(?:ly)?|quarter(?:ly)?|qtr\b|semi-?annual(?:ly)?)`
+function per(word: string | undefined): string {
+  const w = (word ?? '').toLowerCase()
+  if (!w) return '/month'
+  if (/^semi/.test(w)) return '/6 months'
+  if (/^(?:yr|year|annual)/.test(w)) return '/year'
+  if (/^(?:q)/.test(w)) return '/quarter'
+  return '/month'
+}
+
+/** The HOA dues with how often they are paid, as the listing states them
+ *  (Dec 14 2026, after "$260 annually" was read as $260 a month). The
+ *  listing's labelled fee with its own period wins ("HOA fee: $260
+ *  annually"); then a fee printed before the word ("$22/mo HOA"); a fee
+ *  with no period is taken as monthly, the way listings quote it. */
+export function hoaFromText(text: string): string | null {
+  const t = text.replace(/\s+/g, ' ')
+  const AMT = String.raw`\$\s?([0-9]{1,3}(?:,[0-9]{3})*|[0-9]{1,6})(?:\.[0-9]{2})?`
+  const labelled = new RegExp(String.raw`\b(?:hoa|association)(?:\s*(?:dues|fees?))?\s*[:|]?\s*${AMT}\s*(?:\/|per\s+|a\s+|an\s+|each\s+)?\s*${PERIOD}?`, 'gi')
+  let first: string | null = null
+  let m: RegExpExecArray | null
+  while ((m = labelled.exec(t))) {
+    if (m[2]) return '$' + m[1] + per(m[2])
+    if (!first) first = m[1]!
+  }
+  const before = new RegExp(String.raw`${AMT}\s*(?:\/|per\s+|a\s+)\s*${PERIOD}\s*(?:hoa|association)\b`, 'i').exec(t)
+  if (before) return '$' + before[1] + per(before[2])
+  return first ? '$' + first + '/month' : null
+}
+
+/** The lot, as the listing labels it, in acres or square feet (Dec 14 2026:
+ *  "1.01 Acres Lot" was not read at all). Only a figure tied to the word
+ *  "lot" counts: "Lot size: 1.01 acres", "Lot: 7,405 sqft", "0.25 acre lot",
+ *  "7,405 sq ft lot". `said` is the size in the listing's own unit. */
+export function lotFromText(text: string): { sqft: number; said: string } | null {
+  const t = text.replace(/\s+/g, ' ')
+  const NUM = String.raw`([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)`
+  const UNIT = String.raw`(acres?|ac\b|sq\.?\s?ft\.?|sqft|square feet|sf\b)`
+  const after = new RegExp(String.raw`\blot(?:\s*(?:size|area))?(?:\s*(?:size|area))?\s*[:|]?\s*(?:size\s*[:|]\s*)?${NUM}\s*-?\s*${UNIT}`, 'i').exec(t)
+  const before = new RegExp(String.raw`${NUM}\s*-?\s*${UNIT}\s+lot\b(?!\s*(?:size|area)?\s*[:|])`, 'i').exec(t)
+  const m = after && before ? (after.index <= before.index ? after : before) : after ?? before
+  if (!m) return null
+  const n = Number(m[1]!.replace(/,/g, ''))
+  if (!Number.isFinite(n) || n <= 0) return null
+  const acres = /^ac/i.test(m[2]!)
+  if (acres) return n > 100000 ? null : { sqft: Math.round(n * 43560), said: `${n} ${n === 1 ? 'acre' : 'acres'}` }
+  return { sqft: Math.round(n), said: `${Math.round(n).toLocaleString('en-US')} sq ft` }
+}
+
 /** The neighborhood, only when the listing labels one. */
 export function neighborhoodFromText(text: string): string {
   const m = new RegExp(String.raw`\b(?:[Nn]eighborhood|[Ss]ubdivision|[Cc]ommunity)(?: [Nn]ame)?\s*[:|]\s*([A-Z0-9][A-Za-z0-9.'&\- ]{1,58}?)` + VALUE_END).exec(text)
@@ -143,12 +219,16 @@ const DETAIL_RULES: { label: string; re: RegExp; hides?: string }[] = [
   { label: 'Fruit trees', re: /\bfruit trees?\b/i },
   { label: 'Garden', re: /\bgardens?\b/ },
   { label: 'Solar', re: /\bsolar\b/i },
-  { label: 'EV charger', re: /\bEV charg(?:er|ing)\b/i },
+  { label: 'EV charger', re: /\b(?:EV|electric (?:car|vehicle)) charg(?:er|ing)\b/i },
+  { label: 'Outdoor kitchen', re: /\b(?:outdoor|outside) kitchen\b/i },
+  { label: 'Outdoor shower', re: /\b(?:outdoor|outside) showers?\b/i },
+  { label: 'Single level', re: /\bsingle[- ](?:level|story)\b|\bone[- ]story\b/i },
+  { label: 'Wine fridge', re: /\bwine (?:refrigerator|fridge|cooler)\b/i },
   { label: 'ADU', re: /\bADU\b|\baccessory dwelling\b|\bguest (?:house|cottage)\b|\bin-?law (?:unit|suite)\b/ },
   { label: 'Home office', re: /\bhome office\b|\boffice nook\b/i },
   { label: 'Wine cellar', re: /\bwine (?:cellar|room)\b/i },
   { label: 'Primary suite', re: /\b(?:primary|master) suite\b/i },
-  { label: 'Walk-in closet', re: /\bwalk-?in closets?\b/i },
+  { label: 'Walk-in closet', re: /\bwalk[- ]?in closets?\b/i },
   { label: 'Air conditioning', re: /\bcentral (?:air|a\/c|ac)\b|\bair conditioning\b/i },
   { label: 'Basement', re: /\b(?:finished )?basement\b/i },
   { label: 'Corner lot', re: /\bcorner lot\b/i },
@@ -195,7 +275,8 @@ export function factsFromListing(l: Listing, page = '', own = l.description): Fa
     beds: l.beds ? String(l.beds) : '',
     baths: l.baths ? String(l.baths) : '',
     home: sqft(l.sqft),
-    lot: sqft(l.lot_sqft),
+    // in the listing's own unit when it labels the lot ("1.01 acres"), else square feet
+    lot: lotFromText(words)?.said || sqft(l.lot_sqft),
     year: l.year_built ? String(l.year_built) : '',
     type: typeFromText(words, true) || typeFromText(own),
     hoa: clip(l.hoa ?? '', 30),
