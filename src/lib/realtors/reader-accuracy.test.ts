@@ -4,7 +4,7 @@
 // acres) and read the baths as 3.5 and then 6 (the listing says 5).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { factsFromText, fromZillowData, readListingText } from './read.server'
+import { factsFromText, fromZillowData, readListingText, readPage } from './read.server'
 import { bathsFromText, detailsFromText, factsFromListing, hoaFromText, lotFromText } from './video/facts'
 import type { Listing } from './listing'
 
@@ -133,4 +133,38 @@ test('Zillow: schools the record names, a monthly fee, no association', () => {
   assert.match(f.schools, /Sequoia Union High School District/); assert.match(f.schools, /Elementary: Oak Knoll/); assert.match(f.schools, /High: Menlo-Atherton/)
   const none = fromZillowData(zillowHtml({ k: { property: { ...RECORD, monthlyHoaFee: null, resoFacts: { ...RECORD.resoFacts, hasAssociation: false, hoaFee: null, associationFee: null } } } }), LINK)
   assert.ok(none && none.ok && none.listing.hoa === null)
+})
+
+// A Redfin listing page: its schema.org record, in the shape copied from a
+// live page on Dec 14 2026 (the home sits under mainEntity, the price under
+// offers), and the words its fact boxes print. The values are this
+// listing's own, as Redfin would state them.
+const REDFIN_LD = { '@context': 'https://schema.org', '@type': ['Product', 'RealEstateListing'], name: '120 Summerhill Ln', description: 'This single level beautiful 4 bedroom, 3 baths, &amp; 2 half baths, a 5 car garage, and an inviting pool. Outside kitchen, outside showers, and pool. Electric car charging station.',
+  mainEntity: { '@type': 'SingleFamilyResidence', accommodationCategory: 'Single Family Residential', name: '120 Summerhill Ln',
+    address: { '@type': 'PostalAddress', addressCountry: 'US', addressLocality: 'Woodside', addressRegion: 'CA', postalCode: '94062', streetAddress: '120 Summerhill Ln' },
+    amenityFeature: [{ '@type': 'LocationFeatureSpecification', name: 'Heating & cooling: Has A/C', value: true }, { '@type': 'LocationFeatureSpecification', name: 'Parking: 5 car garage', value: true }],
+    floorSize: { '@type': 'QuantitativeValue', unitText: 'FTK', value: 3995 }, numberOfBathroomsTotal: 4, numberOfBedrooms: 4, yearBuilt: 1950 },
+  offers: { '@type': 'Offer', availability: 'https://schema.org/InStock', price: 6500000, priceCurrency: 'USD' } }
+const redfinHtml = `<html><head><meta property="og:title" content="120 Summerhill Ln, Woodside, CA 94062 | MLS# 41152938 | Redfin"><script type="application/ld+json">${JSON.stringify({ '@type': 'Organization', name: 'Redfin' })}</script><script type="application/ld+json">${JSON.stringify(REDFIN_LD)}</script></head><body><div>Nearby homes $3,495,000 3 bed 2.5 bath 3,490 sq ft 133 Russell Ave, Portola Valley</div><div>For sale $6,500,000 4 bd 4 ba 3,995 sq ft 120 Summerhill Ln, Woodside, CA 94062 About this home ${'Lorem '.repeat(120)} Property Type Single-family Year Built 1950 Lot Size 1.01 acres Price/Sq.Ft. $1,627 Parking 5 car garage HOA Dues $22/month Community Woodside Hills</div></body></html>`
+
+test('Redfin and other sites: the schema.org record, with the home one level down', () => {
+  const r = readPage(redfinHtml, 'https://www.redfin.com/CA/Woodside/120-Summerhill-Ln-94062/home/1', 'redfin.com')
+  assert.ok(r.ok); if (!r.ok) return
+  assert.equal(r.how, 'jsonld')
+  const f = factsFromListing(r.listing, r.text ?? '', r.listing.description)
+  // the price, beds, baths, size and year are the record's, never the nearby home's
+  assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.year, f.type, f.city], ['120 Summerhill Ln', '$6,500,000', '4', '4', '3,995 sq ft', '1950', 'Single family', 'Woodside'])
+  assert.equal(f.parking, '5 car garage')
+  // what the record leaves out is read from the page's own labels
+  assert.equal(f.lot, '1.01 acres'); assert.equal(f.hoa, '$22/month')
+  assert.match(r.listing.description, /3 baths, & 2 half baths/)
+})
+
+test('a schema.org record with the lot and split baths (a brokerage site)', () => {
+  const ld = { '@type': 'SingleFamilyResidence', address: { streetAddress: '9 Oak Way', addressLocality: 'Menlo Park' }, numberOfBedrooms: 3, numberOfFullBathrooms: 2, numberOfPartialBathrooms: 1, floorSize: { value: 1850, unitCode: 'FTK' }, lotSize: { value: 0.25, unitText: 'acres' }, yearBuilt: 1962, offers: [{ price: '2395000' }], description: 'A bright home with a remodeled kitchen and a deck.' }
+  const html = `<html><head><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body>${'word '.repeat(150)}</body></html>`
+  const r = readPage(html, 'https://example-brokerage.com/listing/9-oak-way', 'example-brokerage.com')
+  assert.ok(r.ok); if (!r.ok) return
+  const f = factsFromListing(r.listing, r.text ?? '', r.listing.description)
+  assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.lot, f.year, f.type, f.city], ['9 Oak Way', '$2,395,000', '3', '2.5', '1,850 sq ft', '0.25 acres', '1962', 'Single family', 'Menlo Park'])
 })
