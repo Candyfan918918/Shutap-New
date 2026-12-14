@@ -63,11 +63,29 @@ async function track(admin: any, who: Reader, name: string, properties: Record<s
 
 const filled = (f: Facts) => FACT_KEYS.filter((k) => f[k]).length
 
+/** The fact sheet as an AI model reads it from the listing, checked against
+ *  the listing's own words and numbers (realtors/video/ai-read.ts). `note`
+ *  goes on the read's event: whether the model answered, how long it took,
+ *  which boxes it filled and which values were dropped. */
+async function readWithAi(r: { how: string; text?: string; record?: string; listing: { description: string } }, own: string, ruled: Facts, ruledDetails: string[], may: boolean): Promise<{ facts: Facts; details: string[]; note: Record<string, unknown> }> {
+  if (!may) return { facts: ruled, details: ruledDetails, note: { ai: false, ai_why: 'allowance' } }
+  try {
+    const { aiReadSheet } = await import('./realtors/video/ai-read.server')
+    const page = r.how === 'text' ? own : [r.listing.description, r.text ?? ''].join('\n')
+    const a = await aiReadSheet({ record: r.record ?? '', page, own, fallback: ruled, fallbackDetails: ruledDetails })
+    return { facts: a.facts, details: a.details.slice(0, 10), note: { ai: a.ai, ai_model: a.model, ai_ms: a.ms, ai_version: a.version, ai_filled: a.filled.length, ai_dropped: a.dropped.slice(0, 6).join(' | ').slice(0, 300), ...(a.error ? { ai_why: a.error } : {}) } }
+  } catch (e) {
+    return { facts: ruled, details: ruledDetails, note: { ai: false, ai_why: (e instanceof Error ? e.message : 'failed').slice(0, 120) } }
+  }
+}
+
 export type ListingSheet = {
   source: 'link' | 'pasted'
   url: string | null
-  /** the site the link is on, for "Read from …" */
+  /** the site the listing was read from, for "Read from …" */
   host: string | null
+  /** the site the agent's link is on, when it refused and the same listing was read from another site */
+  instead_of?: string
   facts: Facts
   /** what the listing's own words back, for "Your videos can mention" */
   details: string[]
@@ -123,11 +141,23 @@ export const readListingSheet = createServerFn({ method: 'POST' })
     // pasted. The rest of a fetched page also names other homes, so only its
     // labelled values are read and no "can mention" chip comes from it.
     const own = r.how === 'text' ? r.text ?? r.listing.description : r.listing.description
-    const facts = factsFromListing(r.listing, r.how === 'text' ? '' : r.text ?? '', own)
-    const details = detailsFromText(own).map((d) => d.label)
+    // An AI model reads the listing and fills the sheet (Dec 14 2026). The
+    // rule-based sheet is what it is checked against and what stands when the
+    // model does not answer. Pasted text is not a counted read, so its AI
+    // reads have their own daily allowance; past it the rules read alone.
+    const ruled = factsFromListing(r.listing, r.how === 'text' ? '' : r.text ?? '', own)
+    const ruledDetails = detailsFromText(own).map((d) => d.label)
+    let mayAi = true
+    if (source === 'pasted') {
+      const { today } = await import('./bits/tier.server')
+      mayAi = (await takeRead(admin, { subject: `${who.subject}#ai`, userId: who.userId }, 'pasted', today().day, null).catch(() => 'error')) === 'ok'
+    }
+    const read = await readWithAi(r, own, ruled, ruledDetails, mayAi)
+    const { facts, details } = read
     const { status, filmable } = statusFromListing(r.listing)
-    await track(admin, who, 'realtor_listing_read', { via: source, host, found: true, how: r.how, facts: filled(facts), details: details.length, status, filmable })
-    return { ok: true, source, url, host, facts, details, status, filmable }
+    const from = r.instead_of ? 'zillow.com' : host
+    await track(admin, who, 'realtor_listing_read', { via: source, host, found: true, how: r.how, facts: filled(facts), details: details.length, status, filmable, ...read.note, ...(r.instead_of ? { read_from: from, instead_of: r.instead_of } : {}) })
+    return { ok: true, source, url, host: from, facts, details, status, filmable, ...(r.instead_of ? { instead_of: r.instead_of } : {}) }
   })
 
 const Chips = (max: number) => z.array(z.string().max(CHIP_MAX * 2)).max(max * 2)
@@ -892,8 +922,8 @@ export const refreshMyListing = createServerFn({ method: 'POST' })
       return { ok: false, reason: r.reason === 'blocked' ? 'blocked' : 'unavailable' }
     }
     const own = r.how === 'text' ? r.text ?? r.listing.description : r.listing.description
-    const facts = factsFromListing(r.listing, r.how === 'text' ? '' : r.text ?? '', own)
-    const details = detailsFromText(own).map((d) => d.label)
+    const read = await readWithAi(r, own, factsFromListing(r.listing, r.how === 'text' ? '' : r.text ?? '', own), detailsFromText(own).map((d) => d.label), true)
+    const { facts, details } = read
     const { status, filmable } = statusFromListing(r.listing)
     const { factChanges } = await import('./realtors/video/board')
     const changed = factChanges(listing.facts, facts)

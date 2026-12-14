@@ -64,6 +64,8 @@ type Draft = {
   source: 'link' | 'pasted' | 'typed'
   url: string | null
   host: string | null
+  /** the site the agent's link is on, when the listing was read from another site instead */
+  insteadOf?: string | null
   facts: Facts
   details: string[]
   /** the chips Shutap offered from the listing's own words (for tracking what gets removed) */
@@ -321,7 +323,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
 
   function take(r: Extract<ReadListingSheetResult, { ok: true }>) {
     edited.current = new Set()
-    setD((x) => ({ ...x, step: 'sheet', source: r.source, url: r.url, host: r.host, facts: { ...EMPTY_FACTS, ...r.facts }, details: r.details, offered: r.details, must_say: [], never_say: [], status: r.status, filmable: r.filmable, open_read: !!r.facts.open_house, id: null, shoot: null, script_id: null }))
+    setD((x) => ({ ...x, step: 'sheet', source: r.source, url: r.url, host: r.host, insteadOf: r.instead_of ?? null, facts: { ...EMPTY_FACTS, ...r.facts }, details: r.details, offered: r.details, must_say: [], never_say: [], status: r.status, filmable: r.filmable, open_read: !!r.facts.open_house, id: null, shoot: null, script_id: null }))
     setOpenTime(r.facts.open_house ?? '')
     setScript(null)
     setNote(null)
@@ -817,7 +819,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
               {note && <p className="rv-warn" role="status">{note}</p>}
               {!d.filmable && <p className="rv-warn" role="status">The listing’s page says this home is pending or sold. Videos are for homes still for sale.</p>}
               {sample && <p className="rv-sample" role="status"><b>Sample listing.</b> {SAMPLE_WORDS.sheet}</p>}
-              {d.source !== 'typed' && <p className="rv-from">{d.source === 'link' && d.host ? `Read from ${d.host}` : d.source === 'link' ? 'Read from your link' : 'Read from the text you pasted'}</p>}
+              {d.source !== 'typed' && <p className="rv-from">{d.source === 'link' && d.host ? `Read from ${d.host}${d.insteadOf ? `, because ${d.insteadOf} didn’t let us read your link` : ''}` : d.source === 'link' ? 'Read from your link' : 'Read from the text you pasted'}</p>}
               <div className="rv-grid">
                 {fields.map((f) => (
                   <label key={f.key} className={`sb-label${f.wide ? ' wide' : ''}`}>{f.label}
