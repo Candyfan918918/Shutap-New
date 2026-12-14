@@ -4,7 +4,7 @@
 // acres) and read the baths as 3.5 and then 6 (the listing says 5).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { factsFromText, fromZillowData, readListingText, readPage } from './read.server'
+import { factsFromText, fromZillowData, homeFromLink, readListingText, readPage, sameHome } from './read.server'
 import { bathsFromText, detailsFromText, factsFromListing, hoaFromText, lotFromText } from './video/facts'
 import type { Listing } from './listing'
 
@@ -167,4 +167,31 @@ test('a schema.org record with the lot and split baths (a brokerage site)', () =
   assert.ok(r.ok); if (!r.ok) return
   const f = factsFromListing(r.listing, r.text ?? '', r.listing.description)
   assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.lot, f.year, f.type, f.city], ['9 Oak Way', '$2,395,000', '3', '2.5', '1,850 sq ft', '0.25 acres', '1962', 'Single family', 'Menlo Park'])
+})
+
+test('the home a link names, read from the link itself', () => {
+  assert.deepEqual(homeFromLink('https://www.redfin.com/CA/Woodside/120-Summerhill-Ln-94062/home/2032481'), { street: '120 Summerhill Ln', city: 'Woodside', state: 'CA', zip: '94062' })
+  assert.deepEqual(homeFromLink('https://www.redfin.com/CA/San-Mateo/4B-Alder-Ct-94401/unit-4B/home/1'), { street: '4B Alder Ct', city: 'San Mateo', state: 'CA', zip: '94401' })
+  assert.deepEqual(homeFromLink('https://www.realtor.com/realestateandhomes-detail/120-Summerhill-Ln_Woodside_CA_94062_M17265-48243'), { street: '120 Summerhill Ln', city: 'Woodside', state: 'CA', zip: '94062' })
+  assert.deepEqual(homeFromLink('https://www.trulia.com/home/120-summerhill-ln-woodside-ca-94062-15590802'), { street: '120 Summerhill Ln Woodside', city: '', state: 'CA', zip: '94062', zpid: '15590802' })
+  assert.equal(homeFromLink('https://www.redfin.com/city/20966/CA/Woodside'), null)
+  assert.equal(homeFromLink('https://www.compass.com/listing/abc'), null)
+  assert.equal(homeFromLink('not a link'), null)
+})
+
+test('a listing read from another site is kept only when it is the same address', () => {
+  assert.ok(sameHome('120 Summerhill Ln', '120 Summerhill Lane'))
+  assert.ok(sameHome('120 Summerhill Ln Woodside', '120 Summerhill Ln'))
+  assert.ok(!sameHome('120 Summerhill Ln', '122 Summerhill Ln'))
+  assert.ok(!sameHome('120 Summerhill Ln', '120 Summit Rd'))
+  assert.ok(!sameHome('120 Summerhill Ln', null))
+})
+
+test('the AI reader is shown the site’s own record', () => {
+  const z = fromZillowData(zillowHtml({ k: { property: RECORD } }), LINK)
+  assert.ok(z && z.ok && z.record)
+  if (!z || !z.ok) return
+  for (const want of ['"bathrooms":5', '"lotSize":"1.01 Acres"', '"hoaFee":"$260 annually"', '"subdivisionName":"Woodside Hills"', '"price":6500000']) assert.ok(z.record!.includes(want), want)
+  const r = readPage(redfinHtml, 'https://www.redfin.com/CA/Woodside/120-Summerhill-Ln-94062/home/1', 'redfin.com')
+  assert.ok(r.ok && r.record && r.record.includes('"numberOfBathroomsTotal":4') && !r.record.includes('Organization'))
 })

@@ -13,7 +13,7 @@ const UA = 'Mozilla/5.0 (compatible; ShutapKit/1.0; +https://shutap.com/realtors
 const BLOCKED_HOSTS = ['zillow.com', 'redfin.com', 'realtor.com', 'trulia.com', 'homes.com']
 
 export type ReadResult =
-  | { ok: true; listing: Listing; how: 'jsonld' | 'og' | 'text' | 'card' | 'data'; seen?: string; /** the words the facts were read from (Dec 5 2026: the video product reads more facts from them) */ text?: string }
+  | { ok: true; listing: Listing; how: 'jsonld' | 'og' | 'text' | 'card' | 'data'; seen?: string; /** the site's own record of the listing, as text, when the page carried one (the AI reader is shown it) */ record?: string; /** the site the agent's link is on, when the listing had to be read from another site */ instead_of?: string; /** the words the facts were read from (Dec 5 2026: the video product reads more facts from them) */ text?: string }
   | { ok: false; reason: 'bad_url' | 'blocked' | 'fetch_failed' | 'nothing_found' | 'not_a_listing'; host?: string; seen?: string }
 
 function host(u: string): string | null {
@@ -356,17 +356,70 @@ export function fromZillowData(html: string, url: string): ReadResult | null {
     str(r.middleOrJuniorSchool) && `Middle: ${str(r.middleOrJuniorSchool)}`,
     str(r.highSchool) && `High: ${str(r.highSchool)}`,
   ].filter(Boolean).join(' | ')
-  return { ok: true, listing, how: 'data', seen: `zillow record · ${Object.keys(p).length} fields`, text: labelled }
+  // the record as the AI reader is shown it: its plain values, and the listing's facts section
+  const plain = (o: Record<string, any>) => Object.fromEntries(Object.entries(o).filter(([k, v]) => v !== null && v !== '' && (typeof v === 'string' ? v.length < 300 : typeof v === 'number' || typeof v === 'boolean' || (Array.isArray(v) && v.length < 12 && v.every((x) => typeof x === 'string'))) && !/url|photo|image|token|id$|^zpid|latitude|longitude|zestimate|tax|mortgage|rent/i.test(k)))
+  const record = JSON.stringify({ ...plain(p), address: plain(a), facts: plain(r) }).slice(0, 9000)
+  return { ok: true, listing, how: 'data', seen: `zillow record · ${Object.keys(p).length} fields`, text: labelled, record }
 }
 
-/** Read a listing from a URL. The page is fetched once, briefly. */
+const title = (s: string) => s.split(/[-\s]+/).filter(Boolean).map((w) => (/^\d/.test(w) ? w.toUpperCase() : w[0]!.toUpperCase() + w.slice(1).toLowerCase())).join(' ')
+
+/** The home a listing link names, read from the link itself: the big
+ *  listing sites put the street address in the address of the page. Used to
+ *  find the same listing on a site that lets Shutap read it when the
+ *  agent's own site refuses (Dec 14 2026; Candy: "if AI cannot read the
+ *  listing, gets blocked, use other methods"). Null when the link does not
+ *  say. `zpid` is Zillow's own id for the home, which a Trulia link carries. */
+export function homeFromLink(url: string): { street: string; city: string; state: string; zip: string; zpid?: string } | null {
+  let u: URL
+  try { u = new URL(url) } catch { return null }
+  const h = u.hostname.replace(/^www\./, '')
+  const seg = u.pathname.split('/').filter(Boolean).map((x) => decodeURIComponent(x))
+  if (h.endsWith('redfin.com')) {
+    // /CA/Woodside/120-Summerhill-Ln-94062/home/2032481
+    const i = seg.findIndex((x) => /^[A-Z]{2}$/.test(x))
+    const m = i >= 0 && seg[i + 2] ? /^(\d[\w-]*?)-(\d{5})$/.exec(seg[i + 2]!) : null
+    if (m && seg[i + 1]) return { street: title(m[1]!), city: title(seg[i + 1]!), state: seg[i]!, zip: m[2]! }
+  }
+  if (h.endsWith('realtor.com')) {
+    // /realestateandhomes-detail/120-Summerhill-Ln_Woodside_CA_94062_M17265-48243
+    const m = /^(\d[^_]*)_([^_]+)_([A-Z]{2})_(\d{5})/.exec(seg[1] ?? '')
+    if (seg[0] === 'realestateandhomes-detail' && m) return { street: title(m[1]!), city: title(m[2]!), state: m[3]!, zip: m[4]! }
+  }
+  if (h.endsWith('trulia.com')) {
+    // /home/120-summerhill-ln-woodside-ca-94062-15590802 (the last number is Zillow's id)
+    const m = /^(\d[\w-]*?)-([a-z]{2})-(\d{5})-(\d{5,12})$/.exec(seg[1] ?? '')
+    if (seg[0] === 'home' && m) return { street: title(m[1]!), city: '', state: m[2]!.toUpperCase(), zip: m[3]!, zpid: m[4]! }
+  }
+  return null
+}
+
+/** Is the listing that was read the home the link named? The street number
+ *  and the first word of the street must match. */
+export function sameHome(named: string, read: string | null | undefined): boolean {
+  const key = (s: string) => { const m = /(\d+[a-z]?)\s+([a-z0-9]+)/i.exec(s.replace(/[.,#]/g, ' ')); return m ? `${m[1]} ${m[2]}`.toLowerCase() : '' }
+  const a = key(named), b = key(read ?? '')
+  return !!a && a === b
+}
+
+/** Read a listing from a URL. The page is fetched once, briefly. When the
+ *  agent's site refuses and the link names the home, the same listing is
+ *  read from Zillow instead, and only kept if it is the same address. */
 export async function readListingUrl(url: string): Promise<ReadResult> {
   const h = host(url)
   if (!h || !/^https?:$/.test(new URL(url).protocol)) return { ok: false, reason: 'bad_url' }
   if (BLOCKED_HOSTS.some((b) => h === b || h.endsWith('.' + b))) {
     // try once anyway: some pages do answer; most don't
     const r = await tryFetch(url, h)
-    return r.ok ? r : { ok: false, reason: 'blocked', host: h }
+    if (r.ok) return r
+    const home = h.endsWith('zillow.com') ? null : homeFromLink(url)
+    if (home) {
+      const slug = [home.street, home.city, home.state, home.zip].filter(Boolean).join(' ').replace(/\s+/g, '-')
+      const other = home.zpid ? `https://www.zillow.com/homedetails/${home.zpid}_zpid/` : `https://www.zillow.com/homes/${encodeURIComponent(slug)}_rb/`
+      const z = await tryFetch(other, 'zillow.com')
+      if (z.ok && sameHome(home.street, z.listing.address)) return { ...z, listing: { ...z.listing, url }, instead_of: h, seen: `${h} refused · ${z.seen ?? ''}` }
+    }
+    return { ok: false, reason: 'blocked', host: h }
   }
   return tryFetch(url, h)
 }
@@ -380,6 +433,8 @@ async function tryFetch(url: string, h: string): Promise<ReadResult> {
     clearTimeout(t)
     if (!res.ok) return { ok: false, reason: 'fetch_failed', host: h }
     html = (await res.text()).slice(0, 1_500_000)
+    // where the link ended up (an address link on Zillow lands on the home's own page)
+    if (res.url && host(res.url) === h) url = res.url
   } catch {
     return { ok: false, reason: 'fetch_failed', host: h }
   }
@@ -418,6 +473,8 @@ export function readPage(html: string, url: string, h: string): ReadResult {
   const textFacts = factsFromText([ogTitle ?? '', ogDesc ?? '', thin ? '' : bodyText.slice(0, 20000)].join(' '))
   const ldLabels = ld?.labels ?? ''
   if (ld) delete ld.labels
+  // the record as the AI reader is shown it (pictures and maps left out)
+  const ldRecord = ld ? JSON.stringify(jsonLd(html).filter((it) => /(residence|house|apartment|accommodation|realestatelisting|product|offer)/i.test(String(it['@type'] ?? ''))), (k, v) => (/^(?:image|photo|geo|hasMap|url|logo)$/i.test(k) ? undefined : v)).slice(0, 9000) : ''
   const merged: Listing = { ...base, ...textFacts, ...(ld ? Object.fromEntries(Object.entries(ld).filter(([, v]) => v !== null && v !== '' && !(Array.isArray(v) && !v.length))) : {}) } as Listing
   if (!merged.description) merged.description = ogDesc ?? ''
   if (!merged.address && ogTitle && /\d/.test(ogTitle)) merged.address = ogTitle.split('|')[0]!.trim().slice(0, 120)
@@ -425,7 +482,7 @@ export function readPage(html: string, url: string, h: string): ReadResult {
   // a thin page with no description and no structured data is a guess, not a read
   if (found < 2 || (thin && !ld && !merged.description)) return { ok: false, reason: 'nothing_found', host: h, seen }
   // the record's own labelled values come first: the fact sheet reads them before the page's words
-  return { ok: true, listing: merged, how: ld ? 'jsonld' : 'og', seen, text: [ldLabels ? `${ldLabels} |` : '', ogTitle ?? '', ogDesc ?? '', merged.description, thin ? '' : bodyText.slice(0, 20000)].join(' ') }
+  return { ok: true, listing: merged, how: ld ? 'jsonld' : 'og', seen, text: [ldLabels ? `${ldLabels} |` : '', ogTitle ?? '', ogDesc ?? '', merged.description, thin ? '' : bodyText.slice(0, 20000)].join(' '), ...(ldRecord ? { record: ldRecord } : {}) }
 }
 
 /** Read a listing from pasted text. */
