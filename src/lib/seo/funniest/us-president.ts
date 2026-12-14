@@ -4,7 +4,7 @@ const entry: FunniestEntry = {
   slug: "us-president",
   category: "US president",
   field: "politics",
-  title: "Who Was the Funniest US President? 4 Techniques | Shutap",
+  title: "Funniest US Presidents: Who Was the Funniest, and Why | Shutap",
   h1: "Who was the funniest US president?",
   description:
     "Abraham Lincoln is the president most often named the funniest, with Ronald Reagan the usual modern pick. What made them funny, and four techniques you can use today.",
