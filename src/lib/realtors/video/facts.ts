@@ -43,7 +43,7 @@ const EMPTYISH = /^(?:none|n\/?a|no|other|unknown|see remarks|tbd|-+|0)$/i
 /** Where a labelled value ends in flattened page text: a separator, the end,
  *  or the next label a listing page uses ("County:", "School District:").
  *  A value with no such end in reach is not read at all: empty beats a guess. */
-const LABEL_WORD = '(?:County|Zip|School|Elementary|Middle|Junior|High|Year|Lot|HOA|Parking|Garage|Heating|Cooling|MLS|Property|Home|Status|Type|Stories|Levels|Flooring|Roof|Sewer|Water|Zoning|Tax(?:es)?|Price|Bed(?:room)?s?|Bath(?:room)?s?|List(?:ed|ing)|Style|Appliances|Laundry|Fireplaces?|Pool|View|Construction|Foundation|Region|Area|Subdivision|Neighborhood|Community|Built|Source|Association|Utilities|Basement|Exterior|Interior|Features|Days)'
+const LABEL_WORD = '(?:County|Zip|School|Elementary|Middle|Junior|High|Year|Lot|HOA|Parking|Garage|Heating|Cooling|MLS|Property|Home|Status|Type|Stories|Levels|Flooring|Roof|Sewer|Water|Zoning|Tax(?:es)?|Price|Bed(?:room)?s?|Bath(?:room)?s?|List(?:ed|ing)|Style|Appliances|Laundry|Fireplaces?|Pool|View|Construction|Foundation|Region|Area|Subdivision|Neighborhood|Community|Built|Source|Association|Utilities|Basement|Exterior|Interior|Features|Days|Has|Number|Total|Amenities|Services|Parcel|Date|Architectural|Senior|Fencing|Electric|Windows|Kitchen|Room|Rooms|Full|Half|Partial|Details|Location)'
 const VALUE_END = String.raw`(?=\s*(?:[|;,.]|$|\s` + LABEL_WORD + String.raw`(?: [A-Za-z#/]+){0,2}\s*:))`
 
 const TYPE_RULES: { label: string; re: RegExp }[] = [
