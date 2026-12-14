@@ -7,6 +7,7 @@
 //   3. pasted text (an MLS sheet, the page copied): facts are pulled by regex
 // Nothing is invented: a field we can't read stays null.
 import type { Listing } from './listing'
+import { bathsFromText, hoaFromText, lotFromText } from './video/facts'
 
 const UA = 'Mozilla/5.0 (compatible; ShutapKit/1.0; +https://shutap.com/realtors)'
 const BLOCKED_HOSTS = ['zillow.com', 'redfin.com', 'realtor.com', 'trulia.com', 'homes.com']
@@ -94,12 +95,9 @@ export function factsFromText(text: string): Partial<Listing> {
   const out: Partial<Listing> = {}
   const beds = /([0-9]+(?:\.[0-9])?)\s*(?:bd|bds|bed|beds|bedrooms?|br)\b/i.exec(t)
   if (beds) out.beds = num(beds[1])
-  // "2 bath" · "2.5 baths" · "1 Full Baths 1 Half Baths" (Matrix) · "2 full, 1 half"
-  const full = /([0-9]+)\s*(?:full\s*)?(?:ba|bath|baths|bathrooms?)\b/i.exec(t)
-  const half = /([0-9]+)\s*half\s*(?:ba|bath|baths|bathrooms?)\b/i.exec(t)
-  const dec = /([0-9]+\.[0-9])\s*(?:ba|bath|baths|bathrooms?)\b/i.exec(t)
-  if (dec) out.baths = num(dec[1])
-  else if (full) out.baths = (num(full[1]) ?? 0) + (half ? (num(half[1]) ?? 0) * 0.5 : 0) || null
+  // the baths: the listing's own labelled count first (Dec 14 2026; see bathsFromText)
+  const baths = bathsFromText(t)
+  if (baths) out.baths = baths
   // living area, not the lot: skip a figure labelled lot
   const sqRe = /(?<![\d,])([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,5})\s*(lot\s*)?(?:sq\.?\s?ft|sqft|square feet)/gi
   let sm: RegExpExecArray | null
@@ -109,8 +107,11 @@ export function factsFromText(text: string): Partial<Listing> {
     if (sm[2] || /\blot\b/.test(before) || /lot\s*sq/.test(after)) { if (out.lot_sqft === undefined) out.lot_sqft = num(sm[1]); continue }
     if (out.sqft === undefined) out.sqft = num(sm[1])
   }
-  const hoa = /\bhoa(?:\s*(?:dues|fee|fees))?\s*:?\s*\$\s?([0-9]{1,3}(?:,[0-9]{3})*)(?:\s*(?:\/|per|a)\s*(mo|month|yr|year))?/i.exec(t)
-  if (hoa) out.hoa = '$' + hoa[1] + (hoa[2] ? (/^y/i.test(hoa[2]) ? '/year' : '/month') : '/month')
+  // a lot the listing labels, in acres or square feet, wins over a loose figure (Dec 14 2026)
+  const lot = lotFromText(t)
+  if (lot) out.lot_sqft = lot.sqft
+  const hoa = hoaFromText(t)
+  if (hoa) out.hoa = hoa
   const taxes = taxFromText(t)
   if (taxes) out.taxes = taxes
   const built = /(?:built(?: in)?|year built)[:\s]+((?:18|19|20)[0-9]{2})\b/i.exec(t)
