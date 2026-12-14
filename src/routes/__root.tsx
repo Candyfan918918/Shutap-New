@@ -131,7 +131,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           description:
             "Shutap makes funny videos for small businesses and listing videos for real estate agents. The script is drafted from your real story or listing, and you film it yourself on your phone, shot by shot. No AI actors.",
           email: "hello@shutap.com",
+          // Dec 14 2026: the three profiles were opened and checked that day; each links back to shutap.com.
+          sameAs: [
+            "https://www.youtube.com/@ShutapOfficial",
+            "https://www.tiktok.com/@shutapofficial",
+            "https://www.instagram.com/shutapofficial/",
+          ],
           knowsAbout: ["small business video ideas", "funny business videos", "real estate video ideas", "open house video ideas", "listing video scripts", "short video for TikTok, Reels and YouTube Shorts"],
+        }),
+      },
+      {
+        // The site's own name for search results ("Shutap", not a page title).
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "@id": "https://shutap.com/#website",
+          name: "Shutap",
+          alternateName: ["Shutap.com", "shutap"],
+          url: "https://shutap.com/",
+          publisher: { "@id": "https://shutap.com/#org" },
         }),
       },
       {
