@@ -106,8 +106,14 @@ export function WordsEditor(p: WordsEditorProps) {
       <div className="se-stage">
         <div ref={frame} className="se-frame we-frame">
           {url && <video key={url} src={url} muted playsInline preload="auto" onLoadedMetadata={(e) => { try { e.currentTarget.currentTime = Math.max(0.1, p.cut.start + 0.1) } catch { /* the first frame will do */ } }} />}
-          <div className="we-zone side" aria-hidden><span>App buttons sit here</span></div>
-          <div className="we-zone foot" aria-hidden><span>Your caption sits here</span></div>
+          {/* where TikTok and Instagram put their own buttons and the caption: soft shapes of them, never in the video (Candy, Dec 14 2026: not boxes that read as placeholders) */}
+          <div className="we-zone side" aria-hidden>
+            <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M13 5l8 7-8 7v-4.2C8 14.8 5 16.3 3 19c.6-5.2 3.6-9.4 10-10z" /></svg>
+            <svg viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 0 1 1 1v17l-6-4-6 4V4a1 1 0 0 1 1-1z" /></svg>
+          </div>
+          <div className="we-zone foot" aria-hidden><i /><span><b /><b /></span></div>
           <canvas ref={over} width={VIDEO_W} height={VIDEO_H} aria-hidden />
           {!words.off && box && (
             <>
