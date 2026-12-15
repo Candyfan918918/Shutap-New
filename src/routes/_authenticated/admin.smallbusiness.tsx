@@ -65,7 +65,7 @@ function AdminSmallBusinessPage() {
           <div style={CARD}>
             <b>What went wrong</b>
             <p style={{ margin: '8px 0 0', fontSize: 14 }}>Filming and making the video: {list(data.problems)}</p>
-            <p style={{ margin: '6px 0 0', fontSize: 14 }}>Mic on “Anything fun happen today?”: {list(data.mic)}</p>
+            <p style={{ margin: '6px 0 0', fontSize: 14 }}>Mic on “Anything fun happen today?”: {list(data.mic)} · skipped “Anything to promote today?”: {data.promote_skips}</p>
             <p style={{ margin: '6px 0 0', fontSize: 14 }}>Google lookups: {data.lookups.searches} searches, {data.lookups.details} detail reads, {data.lookups.failed} that came back with nothing or failed</p>
             <p style={{ margin: '6px 0 0', fontSize: 14 }}>Text styles picked: {list(data.text_styles)}</p>
           </div>

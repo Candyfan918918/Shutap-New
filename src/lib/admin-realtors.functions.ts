@@ -41,6 +41,8 @@ export type RealtorsReport = {
   videos: { by_video: Tally; by_tone: Tally; by_camera: Tally; with_card: number; text_styles: Tally }
   problems: Tally
   mic: Tally
+  /** taps on "Skip" on "What do you tell buyers about this house?" */
+  story_skips: number
   limits: Tally
 }
 
@@ -106,6 +108,7 @@ export const adminRealtorsReport = createServerFn({ method: 'POST' })
       videos: { by_video: tally(videos, 'realtor_video_made', 'shoot'), by_tone: tally(videos, 'realtor_video_made', 'tone'), by_camera: tally(videos, 'realtor_video_made', 'camera'), with_card: videos.filter((e) => e.properties?.['card'] === true).length, text_styles: tally(videos, 'realtor_video_made', 'style') },
       problems: tally(real, 'rv_film_problem', 'what'),
       mic: tally(real, 'rv_mic', 'how'),
+      story_skips: real.filter((e) => e.name === 'rv_story_skip').length,
       limits: tally(real, 'realtor_limit_reached', 'at'),
     }
   })

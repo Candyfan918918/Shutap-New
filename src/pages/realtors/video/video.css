@@ -62,6 +62,12 @@
 .rv .sb-label .rv-hint { margin-top: 6px; }
 .rv .rv-mic { width: 148px; height: 148px; }
 .rv .rv-mic button { width: 100px; height: 100px; }
+/* in the flow the mic follows the phone's height (see .sb-fit in smallbusiness.css) */
+.rv .sb-fit .rv-mic { width: clamp(84px, calc(34dvh - 100px), 148px); height: clamp(84px, calc(34dvh - 100px), 148px); }
+.rv .sb-fit .rv-mic button { width: 68%; height: 68%; }
+/* "Or type it": one line until it is tapped or holds words, so the buttons under it always fit */
+.rv textarea.rv-type { align-self: stretch; flex-shrink: 0; font-size: 17px; line-height: 1.4; border-radius: 18px; padding: 15px 18px; resize: none; }
+.rv textarea.rv-type::placeholder { color: var(--muted); }
 .rv .rv-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .rv .sb-linecard .rv-three .sb-white { padding: 0 6px; font-size: 14.5px; }
 .rv .sb-linecard .sb-white[aria-pressed='true'] { background: var(--ink); color: #fff; }

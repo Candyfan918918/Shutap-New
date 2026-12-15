@@ -419,3 +419,44 @@ textarea.sb-input { font-size: 20px; line-height: 1.4; border-radius: 24px; padd
 .sb-do span, .sb-do-edit span { display: block; margin-bottom: 3px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .sb-do-edit { display: block; margin-top: 10px; }
 .sb-linecard .sb-do-edit .sb-input { font-size: 15.5px; }
+
+/* ---- Every step fits the phone (Dec 15 2026, Candy: "ensure all fits and show skip") ----
+ * A realtor's phone (393 x 647) cut "Write my script" and "Skip" off the bottom of
+ * "What do you tell buyers": the screen grew past the phone and the buttons went with
+ * it. From here every step after the first screen is exactly as tall as the phone
+ * under the site header. The buttons (.sb-foot) stay at the bottom, always in view,
+ * and the middle scrolls behind them when a step is long. Used by small business and
+ * realtors (.sb-fit is set on .sb-phone in both Flow.tsx files, not on the first
+ * screen or the sign-in sheet, which size themselves). */
+.sb-phone.sb-fit { height: calc(100dvh - 51px); min-height: 0; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+.sb-fit .sb-foot { padding-top: 8px; gap: 8px; }
+/* centred when there is room, from the top and scrolling when there is not */
+.sb-fit .sb-mid { justify-content: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.sb-fit .sb-mid::-webkit-scrollbar { display: none; }
+.sb-fit .sb-mid:not(.top) > :first-child { margin-top: auto; }
+.sb-fit .sb-mid:not(.top) > :last-child { margin-bottom: auto; }
+/* a long step fades out at the buttons, so it reads as "there is more" (not over the finished video) */
+.sb-fit .sb-mid.top:not(:has(.sb-cam)), .sb-fit .sb-lines { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); padding-bottom: 20px; }
+/* shadows and focus rings of what sits at the edge of the scrolling middle are not cut */
+.sb-fit .sb-mid { margin: 0 -8px; padding-left: 8px; padding-right: 8px; }
+/* "Skip" is a button of its own, above the main one */
+.sb-skip { min-height: 50px; border: 2px solid var(--rose); border-radius: 999px; background: #fff; color: var(--rose); font: 600 17px var(--inter); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 20px; }
+.sb-skip:disabled { opacity: .45; cursor: default; }
+.sb-fit .sb-btn { min-height: 56px; }
+/* the mic gets smaller on a shorter phone, and its parts with it */
+.sb-fit .sb-mic { width: clamp(92px, calc(40dvh - 125px), 184px); height: clamp(92px, calc(40dvh - 125px), 184px); flex-shrink: 0; }
+.sb-fit .sb-mic::after { inset: 9%; }
+.sb-fit .sb-mic button { width: 66%; height: 66%; }
+.sb-fit .sb-mic button svg { width: 40%; height: 40%; }
+/* a shorter phone (a small or standard iPhone with Safari's bars showing): the heading and the gaps tighten, nothing is removed */
+@media (max-height: 700px) {
+  .sb-fit .sb-top { height: 50px; }
+  .sb-fit .sb-back { width: 44px; height: 44px; }
+  .sb-fit .sb-head { padding-top: 8px; }
+  .sb-fit .sb-h1 { font-size: 25px; }
+  .sb-fit .sb-sub { margin-top: 6px; font-size: 15px; }
+  .sb-fit .sb-mid { padding-top: 12px; padding-bottom: 12px; gap: 10px; }
+}
+@media (max-height: 580px) {
+  .sb-fit .sb-mid { padding-top: 8px; padding-bottom: 8px; }
+}

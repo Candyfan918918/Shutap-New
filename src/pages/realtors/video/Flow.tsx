@@ -535,6 +535,8 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     go('story')
   }
 
+  // the type box on "What do you tell buyers" is one line until it is tapped or holds words
+  const [typing, setTyping] = useState(false)
   const mic = useDictation((how, text) => {
     ev('rv_mic', { how })
     if (how === 'heard') { patch({ story: text }); setNote(null) }
@@ -755,7 +757,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
 
   return (
     <div className="sb rv" data-ph-private={onWelcome ? undefined : ''}>
-      <div className="sb-phone">
+      <div className={onWelcome || (step === 'signin' && !busy && !waiting) ? 'sb-phone' : 'sb-phone sb-fit'}>
         <div className="sb-top">
           {back && !busy && step !== 'film' ? (
             <button type="button" className="sb-back" aria-label="Back" onClick={() => go(back)}>
@@ -991,15 +993,14 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
               <p className="sb-small">{!mic.listening ? 'Tap and say it' : mic.loud ? 'Listening. Tap to stop.' : mic.on ? 'Mic is on. Go ahead.' : 'Turning on your mic…'}</p>
               {mic.listening && mic.live && <p className="sb-heard" aria-live="polite">{mic.live}</p>}
               {!mic.listening && (
-                <label className="sb-label" style={{ alignSelf: 'stretch' }}>Or type it
-                  <textarea className="sb-input" rows={3} maxLength={600} value={d.story} placeholder="The kitchen gets the morning sun, and the oak out back is 80 years old." style={{ resize: 'none', lineHeight: 1.4 }} onChange={(e) => patch({ story: e.target.value })} />
-                </label>
+                <textarea className="sb-input rv-type" rows={typing || d.story ? 3 : 1} maxLength={600} value={d.story} aria-label="Or type it" placeholder={typing ? 'The kitchen gets the morning sun, and the oak out back is 80 years old.' : 'Or type it'} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} onChange={(e) => patch({ story: e.target.value })} />
               )}
               {note && <p className="rv-warn" role="status" style={{ alignSelf: 'stretch' }}>{note}</p>}
             </div>
             <div className="sb-foot">
+              {/* Skip is a button of its own, above the main one, and both are always on screen (Candy, Dec 15 2026) */}
+              <button type="button" className="sb-skip" disabled={mic.listening} onClick={() => { ev('rv_story_skip'); patch({ story: '' }); void write({ story: '' }) }}>Skip</button>
               <button type="button" className="sb-btn" disabled={mic.listening} onClick={() => void write()}>Write my script</button>
-              <button type="button" className="sb-quiet" disabled={mic.listening} onClick={() => { patch({ story: '' }); void write({ story: '' }) }}>Skip</button>
             </div>
           </div>
         ) : step === 'script' && script && view ? (
