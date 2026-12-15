@@ -999,8 +999,9 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
             </div>
             <div className="sb-foot">
               {/* Skip is a button of its own, above the main one, and both are always on screen (Candy, Dec 15 2026) */}
-              <button type="button" className="sb-skip" disabled={mic.listening} onClick={() => { ev('rv_story_skip'); patch({ story: '' }); void write({ story: '' }) }}>Skip</button>
-              <button type="button" className="sb-btn" disabled={mic.listening} onClick={() => void write()}>Write my script</button>
+              <button type="button" className="sb-skip" disabled={mic.listening} onClick={() => { ev('rv_story_skip'); patch({ story: '' }); void write({ story: '' }) }}>Skip, use my listing only</button>
+              {/* the main button is for the agent's own words, so it waits for some: with an empty box only Skip is live (Candy, Dec 15 2026: the two buttons read as the same thing) */}
+              <button type="button" className="sb-btn" disabled={mic.listening || !d.story.trim()} onClick={() => void write()}>Add my words to the script</button>
             </div>
           </div>
         ) : step === 'script' && script && view ? (

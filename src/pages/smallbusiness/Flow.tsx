@@ -679,7 +679,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">Anything to <b>promote today?</b></h1><p className="sb-sub">Optional. Your video will work it in.</p></div>
             <div className="sb-mid"><input className="sb-input" value={promote} maxLength={120} aria-label="What to promote today" placeholder="Something new, a special, an event" onChange={(e) => setPromote(e.target.value)} />{note && <p className="sb-err">{note}</p>}</div>
-            <div className="sb-foot"><button type="button" className="sb-skip" onClick={() => { ev('sb_promote_skip'); setPromote(''); void write() }}>Skip</button><button type="button" className="sb-btn" onClick={() => void write()}>Make my skits</button></div>
+            <div className="sb-foot"><button type="button" className="sb-skip" onClick={() => { ev('sb_promote_skip'); setPromote(''); void write() }}>Skip, nothing to promote</button><button type="button" className="sb-btn" disabled={!promote.trim()} onClick={() => void write()}>Add it to my video</button></div>
           </div>
         ) : step === 'pick' && set ? (
           <div className="sb-screen">

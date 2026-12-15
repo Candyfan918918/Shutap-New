@@ -428,7 +428,9 @@ textarea.sb-input { font-size: 20px; line-height: 1.4; border-radius: 24px; padd
  * and the middle scrolls behind them when a step is long. Used by small business and
  * realtors (.sb-fit is set on .sb-phone in both Flow.tsx files, not on the first
  * screen or the sign-in sheet, which size themselves). */
-.sb-phone.sb-fit { height: calc(100dvh - 51px); min-height: 0; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+/* the site header is 52 px with its line: the page itself never scrolls */
+.sb:has(> .sb-fit) { min-height: calc(100dvh - 52px); }
+.sb-phone.sb-fit { height: calc(100dvh - 52px); min-height: 0; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 .sb-fit .sb-foot { padding-top: 8px; gap: 8px; }
 /* centred when there is room, from the top and scrolling when there is not */
 .sb-fit .sb-mid { justify-content: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
