@@ -2,7 +2,7 @@
 // network and the database. See check.ts for what it checks and why.
 //
 // It reads real, public listings only. No agent's link or text passes here.
-import { HOMES_A_DAY, SEED_LINKS, TOWNS, cardsFromSearch, pickForDay, realReads, sheetProblems, townUrl, type Card, type ReadEvent } from './check'
+import { HOMES_A_DAY, SEED_LINKS, TOWNS, cardsFromSearch, corrections, pickForDay, realReads, sheetProblems, townUrl, type Card, type EditEvent, type ReadEvent } from './check'
 
 export type HomeResult = { url: string; found_by: 'search' | 'earlier' | 'seed'; ok: boolean; problems: string[]; how?: string; ai?: boolean; ai_model?: string; ai_ms?: number; ai_dropped?: string[]; facts?: Record<string, string>; details?: number }
 export type HealthRun = { ok: boolean; ms: number; problems: string[]; detail: Record<string, unknown> }
@@ -81,6 +81,21 @@ export async function runListingHealth(db: any): Promise<HealthRun> {
     problems.push(...real.problems)
   } catch (e) {
     detail.real_reads = `not counted: ${(e instanceof Error ? e.message : String(e)).slice(0, 120)}`
+  }
+
+  // 5. Which boxes agents changed after a link was read, over the last week
+  try {
+    const week = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+    const [{ data: reads }, { data: edits }] = await Promise.all([
+      db.from('events').select('properties').eq('name', 'realtor_listing_read').gte('ts', week).limit(5000),
+      db.from('events').select('properties').eq('name', 'rv_fact_edit').gte('ts', week).limit(5000),
+    ])
+    const sheets = ((reads ?? []) as any[]).filter((r) => r.properties?.via === 'link' && r.properties?.found && !r.properties?.sample).length
+    const fixed = corrections(sheets, ((edits ?? []) as any[]).map((r) => (r.properties ?? {}) as EditEvent))
+    detail.corrections = fixed
+    problems.push(...fixed.problems)
+  } catch (e) {
+    detail.corrections = `not counted: ${(e instanceof Error ? e.message : String(e)).slice(0, 120)}`
   }
 
   return { ok: !problems.length, ms: Date.now() - t0, problems, detail }
