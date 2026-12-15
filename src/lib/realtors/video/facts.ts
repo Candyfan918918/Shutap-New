@@ -128,24 +128,36 @@ function per(word: string | undefined): string {
   return '/month'
 }
 
-/** The HOA dues with how often they are paid, as the listing states them
- *  (Dec 14 2026, after "$260 annually" was read as $260 a month). The
- *  listing's labelled fee with its own period wins ("HOA fee: $260
- *  annually"); then a fee printed before the word ("$22/mo HOA"); a fee
+/** How many months one payment covers, from the listing's own word for it. */
+function months(word: string | undefined): number {
+  const p = per(word)
+  return p === '/year' ? 12 : p === '/6 months' ? 6 : p === '/quarter' ? 3 : 1
+}
+const dollars = (s: string) => Number(s.replace(/,/g, ''))
+const aMonth = (amount: number, over: number) => '$' + Math.max(1, Math.round(amount / over)).toLocaleString('en-US') + '/month'
+
+/** The HOA dues, always per month (Dec 14 2026: agents quote HOA by the
+ *  month, and the listing sites' own boxes do too). A monthly figure the
+ *  listing prints wins ("$22/mo HOA", "HOA: $410/month"); a fee stated for
+ *  a longer period is divided down ("$260 annually" is $22/month); a fee
  *  with no period is taken as monthly, the way listings quote it. */
 export function hoaFromText(text: string): string | null {
   const t = text.replace(/\s+/g, ' ')
   const AMT = String.raw`\$\s?([0-9]{1,3}(?:,[0-9]{3})*|[0-9]{1,6})(?:\.[0-9]{2})?`
   const labelled = new RegExp(String.raw`\b(?:hoa|association)(?:\s*(?:dues|fees?))?\s*[:|]?\s*${AMT}\s*(?:\/|per\s+|a\s+|an\s+|each\s+)?\s*${PERIOD}?`, 'gi')
-  let first: string | null = null
+  let bare: string | null = null
+  let longer: { amount: number; over: number } | null = null
   let m: RegExpExecArray | null
   while ((m = labelled.exec(t))) {
-    if (m[2]) return '$' + m[1] + per(m[2])
-    if (!first) first = m[1]!
+    if (m[2] && months(m[2]) === 1) return aMonth(dollars(m[1]!), 1)
+    if (m[2] && !longer) longer = { amount: dollars(m[1]!), over: months(m[2]) }
+    if (!m[2] && !bare) bare = m[1]!
   }
   const before = new RegExp(String.raw`${AMT}\s*(?:\/|per\s+|a\s+)\s*${PERIOD}\s*(?:hoa|association)\b`, 'i').exec(t)
-  if (before) return '$' + before[1] + per(before[2])
-  return first ? '$' + first + '/month' : null
+  if (before && months(before[2]) === 1) return aMonth(dollars(before[1]!), 1)
+  if (longer) return aMonth(longer.amount, longer.over)
+  if (before) return aMonth(dollars(before[1]!), months(before[2]))
+  return bare ? aMonth(dollars(bare), 1) : null
 }
 
 /** The lot, as the listing labels it, in acres or square feet (Dec 14 2026:
@@ -283,7 +295,7 @@ export function factsFromListing(l: Listing, page = '', own = l.description): Fa
     parking: parkingFromText(words, true) || parkingFromText(own),
     city: clip(l.city ?? '', 80),
     neighborhood: neighborhoodFromText(words),
-    schools: schoolsFromText(words),
+    schools: clip(l.schools ?? '', 200) || schoolsFromText(words),
     open_house: clip((l.open_houses ?? []).join('; '), 160),
   }
 }

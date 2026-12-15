@@ -325,9 +325,16 @@ export function fromZillowData(html: string, url: string): ReadResult | null {
   // the lot, in the unit the listing uses
   const lotSaid = str(r.lotSize) ?? (num(p.lotAreaValue) && str(p.lotAreaUnits) ? `${Math.round(num(p.lotAreaValue)! * 100) / 100} ${p.lotAreaUnits}` : null)
   const lot = lotSaid ? lotFromText(`Lot size: ${lotSaid}`) : null
-  // the HOA: the record's own fee and period ("$260 annually"), else the monthly figure the page shows
+  // the HOA, per month: the record's own monthly figure, else its fee divided down ("$260 annually" is $22/month)
   const fee = str(r.hoaFee ?? r.associationFee)
-  const hoa = r.hasAssociation === false ? null : (fee ? hoaFromText(`HOA fee: ${fee}`) : null) ?? (num(p.monthlyHoaFee) ? `$${Math.round(num(p.monthlyHoaFee)!).toLocaleString('en-US')}/month` : null)
+  const hoa = r.hasAssociation === false ? null : (num(p.monthlyHoaFee) ? `$${Math.round(num(p.monthlyHoaFee)!).toLocaleString('en-US')}/month` : null) ?? (fee ? hoaFromText(`HOA fee: ${fee}`) : null)
+  // the schools: the ones the listing's own fields name, else the ones its page lists by name. A district comes glued
+  // in the record ("PortolaValleyElementary"), so it is spaced out, and used only when no school is named (Dec 14 2026).
+  const spaced = (v: unknown) => (str(v) ?? '').replace(/([a-z])([A-Z])/g, '$1 $2')
+  const own = [r.elementarySchool, r.middleOrJuniorSchool, r.highSchool].map(spaced).filter((x) => x && !/^(?:other|none|n\/a|call|tbd)/i.test(x))
+  const listed = (Array.isArray(p.assignedSchools) && p.assignedSchools.length ? p.assignedSchools : Array.isArray(p.schools) ? p.schools : []).map((x: any) => str(x?.name)).filter(Boolean) as string[]
+  const schoolNames = [...new Set(own.length ? own : listed)].slice(0, 3)
+  const district = spaced(r.elementarySchoolDistrict ?? r.highSchoolDistrict)
   const full = num(r.bathroomsFull)
   const half = num(r.bathroomsHalf)
   const baths = num(p.bathrooms ?? r.bathrooms) ?? (full ? full + (half ?? 0) * 0.5 : null)
@@ -338,6 +345,7 @@ export function fromZillowData(html: string, url: string): ReadResult | null {
     price, beds: num(p.bedrooms ?? r.bedrooms), baths,
     sqft: num(p.livingArea ?? p.livingAreaValue) ?? num(r.livingArea), year_built: num(p.yearBuilt ?? r.yearBuilt),
     hoa, taxes: null, lot_sqft: lot?.sqft ?? (str(p.lotAreaUnits) && /sq/i.test(p.lotAreaUnits) ? num(p.lotAreaValue) : null),
+    schools: schoolNames.join(' · ').slice(0, 200) || null,
     mls: str(p.attributionInfo?.mlsId ?? p.mlsid), status: ZILLOW_STATUS[String(p.homeStatus ?? '')] ?? null,
     open_houses: [], description, photos: [], note: '',
   }
@@ -351,14 +359,12 @@ export function fromZillowData(html: string, url: string): ReadResult | null {
     parking && `Parking: ${parking}`,
     lotSaid && `Lot size: ${lotSaid}`,
     str(r.subdivisionName ?? a.subdivision ?? a.neighborhood) && `Subdivision: ${str(r.subdivisionName ?? a.subdivision ?? a.neighborhood)}`,
-    str(r.elementarySchoolDistrict ?? r.highSchoolDistrict) && `School District: ${str(r.elementarySchoolDistrict ?? r.highSchoolDistrict)}`,
-    str(r.elementarySchool) && `Elementary: ${str(r.elementarySchool)}`,
-    str(r.middleOrJuniorSchool) && `Middle: ${str(r.middleOrJuniorSchool)}`,
-    str(r.highSchool) && `High: ${str(r.highSchool)}`,
+    !schoolNames.length && district && `School District: ${district}`,
   ].filter(Boolean).join(' | ')
   // the record as the AI reader is shown it: its plain values, and the listing's facts section
   const plain = (o: Record<string, any>) => Object.fromEntries(Object.entries(o).filter(([k, v]) => v !== null && v !== '' && (typeof v === 'string' ? v.length < 300 : typeof v === 'number' || typeof v === 'boolean' || (Array.isArray(v) && v.length < 12 && v.every((x) => typeof x === 'string'))) && !/url|photo|image|token|id$|^zpid|latitude|longitude|zestimate|tax|mortgage|rent/i.test(k)))
-  const record = JSON.stringify({ ...plain(p), address: plain(a), facts: plain(r) }).slice(0, 9000)
+  const factsShown = Object.fromEntries(Object.entries(plain(r)).map(([k, v]) => [k, /School/.test(k) && typeof v === 'string' ? spaced(v) : v]))
+  const record = JSON.stringify({ ...plain(p), ...(schoolNames.length ? { schools: schoolNames } : {}), address: plain(a), facts: factsShown }).slice(0, 9000)
   return { ok: true, listing, how: 'data', seen: `zillow record · ${Object.keys(p).length} fields`, text: labelled, record }
 }
 
@@ -402,6 +408,25 @@ export function sameHome(named: string, read: string | null | undefined): boolea
   return !!a && a === b
 }
 
+/** Zillow counts a half bath as one bath ("5 baths" for 4 full and 1 half);
+ *  Redfin, Realtor.com and the MLS count it as a half ("4.5"). When a listing
+ *  is read from Zillow in place of the agent's own site, the baths are counted
+ *  the way that site shows them, so the sheet matches the page the agent
+ *  pasted (Dec 14 2026). Only when the record's full and half counts add up
+ *  to its total; otherwise the total stands. */
+export function halfBathsAsHalves<T extends Extract<ReadResult, { ok: true }>>(z: T): T {
+  if (!z.record) return z
+  let rec: any
+  try { rec = JSON.parse(z.record) } catch { return z }
+  const f = rec?.facts ?? {}
+  const full = Number(f.bathroomsFull), half = Number(f.bathroomsHalf), total = Number(rec?.bathrooms ?? f.bathrooms)
+  if (!(full > 0 && half > 0 && full + half === total)) return z
+  const baths = full + half * 0.5
+  rec.bathrooms = baths
+  for (const k of ['bathrooms', 'bathroomsFloat']) delete f[k]
+  return { ...z, listing: { ...z.listing, baths }, record: JSON.stringify(rec) }
+}
+
 /** Read a listing from a URL. The page is fetched once, briefly. When the
  *  agent's site refuses and the link names the home, the same listing is
  *  read from Zillow instead, and only kept if it is the same address. */
@@ -417,7 +442,7 @@ export async function readListingUrl(url: string): Promise<ReadResult> {
       const slug = [home.street, home.city, home.state, home.zip].filter(Boolean).join(' ').replace(/\s+/g, '-')
       const other = home.zpid ? `https://www.zillow.com/homedetails/${home.zpid}_zpid/` : `https://www.zillow.com/homes/${encodeURIComponent(slug)}_rb/`
       const z = await tryFetch(other, 'zillow.com')
-      if (z.ok && sameHome(home.street, z.listing.address)) return { ...z, listing: { ...z.listing, url }, instead_of: h, seen: `${h} refused · ${z.seen ?? ''}` }
+      if (z.ok && sameHome(home.street, z.listing.address)) { const c = halfBathsAsHalves(z); return { ...c, listing: { ...c.listing, url }, instead_of: h, seen: `${h} refused · ${z.seen ?? ''}` } }
     }
     return { ok: false, reason: 'blocked', host: h }
   }
