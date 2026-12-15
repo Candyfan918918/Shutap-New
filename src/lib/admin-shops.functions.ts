@@ -33,6 +33,8 @@ export type ShopsReport = {
   totals: { businesses: number; from_google: number; with_logo: number; reminders_on: number; videos_made: number; videos_saved: number; videos_kept: number; skit_sets: number; code_says: number }
   problems: { what: string; n: number }[]
   mic: { what: string; n: number }[]
+  /** taps on "Skip" on "Anything to promote today?" */
+  promote_skips: number
   lookups: { searches: number; details: number; failed: number }
   limits: number
   text_styles: { what: string; n: number }[]
@@ -98,6 +100,7 @@ export const adminShopsReport = createServerFn({ method: 'POST' })
       totals: { businesses, from_google: fromGoogle, with_logo: withLogo, reminders_on: remindOn, videos_made: made, videos_saved: saved, videos_kept: kept, skit_sets: sets, code_says: says },
       problems: tally(real, 'shop_film_problem', 'what'),
       mic: tally(real, 'sb_mic', 'how'),
+      promote_skips: real.filter((e) => e.name === 'sb_promote_skip').length,
       lookups: { searches: lookups.filter((e) => e.properties?.['kind'] === 'search').length, details: lookups.filter((e) => e.properties?.['kind'] === 'details').length, failed: lookups.filter((e) => e.properties?.['reason']).length },
       limits: real.filter((e) => e.name === 'shop_limit_reached').length,
       text_styles: tally(real, 'sb_video_ready', 'style'),

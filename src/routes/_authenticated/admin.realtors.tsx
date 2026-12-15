@@ -87,7 +87,7 @@ function AdminRealtorsPage() {
           <div style={CARD}>
             <b>What went wrong</b>
             <p style={P}>Filming and making the video: {list(data.problems)}</p>
-            <p style={P}>Mic on “What do you tell buyers about this house?”: {list(data.mic)}</p>
+            <p style={P}>Mic on “What do you tell buyers about this house?”: {list(data.mic)} · skipped that step: {data.story_skips}</p>
             <p style={P}>Reached the plan’s limit: {list(data.limits)}</p>
           </div>
           <p style={{ color: '#6f666c', fontSize: 12 }}>Left out: {data.left_out.admin_accounts} admin account(s), {data.left_out.admin_browsers} browser(s) an admin was seen on, {data.left_out.events} of their events in this period. Funnel steps count distinct people; the other lines count events in the period. Events of the old realtor kit are not counted here.</p>
