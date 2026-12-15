@@ -22,6 +22,8 @@ export type Listing = {
   baths: number | null
   sqft: number | null
   year_built: number | null
+  /** the schools the listing's own record names, already written out ("A School · B School"); optional, most readers leave it out */
+  schools?: string | null
   /** monthly HOA dues, annual taxes, lot size, as the listing states them */
   hoa: string | null
   taxes: string | null

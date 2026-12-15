@@ -13,7 +13,7 @@
 // for that box, so the model can fill a box but never invent one.
 import { CHIP_MAX, EMPTY_FACTS, SUGGESTED_DETAILS, hoaFromText, lotFromText, typeFromText, type FactKey, type Facts } from './facts'
 
-export const AI_READ_VERSION = 'rread-0.1'
+export const AI_READ_VERSION = 'rread-0.2'
 
 export const AI_READ_SYSTEM = `You read one real-estate listing and fill a fact sheet for the listing agent. You are careful and literal.
 
@@ -35,11 +35,11 @@ Return JSON only, with exactly these keys:
   "lot": lot size in the listing's own unit ("1.01 acres" or "7,405 sq ft"),
   "year": year built,
   "type": one of: Single family, Condo, Townhouse, Multi-family, Co-op, Manufactured home, Land,
-  "hoa": HOA dues with how often they are paid, as the listing's record states them ("$260/year", "$410/month", "$900/quarter"); "" when there is no HOA or it is not stated,
+  "hoa": HOA dues: the monthly figure when the listing states one ("$22/month"); else the fee with the period the listing gives ("$260/year", "$900/quarter") and do not divide it yourself; "" when there is no HOA or it is not stated,
   "parking": parking as stated ("5-car garage", "2-car attached garage", "Carport"),
   "neighborhood": the neighborhood or subdivision the listing names,
-  "schools": schools or the school district the listing itself names, separated by " · "; "" when it names none,
-  "details": up to 10 physical features of the property from the listing's own description, each {"label": 2 to 4 words ("Outdoor kitchen"), "evidence": the exact words from the description that say so}. Features of the home and lot only: never anything about people, who would like it, or who lives nearby.
+  "schools": the schools the listing names, by their full names as written, separated by " · "; the school district only when no school is named; "" when it names none,
+  "details": up to 10 physical features of the property from the listing's own description, each {"label": 2 to 4 words ("Outdoor kitchen"), "evidence": the exact words from the description that say so}. Features of the home and lot only: never anything about people, who would like it, or who lives nearby. Only what the home has today: never something it could have (\"wine cellar potential\", \"room for a pool\", plans, permits).
 }`
 
 export function aiReadPrompt(record: string, page: string): string {
@@ -61,6 +61,18 @@ export function numbersIn(text: string): Set<string> {
 }
 const numbersOf = (v: string) => [...numbersIn(v)]
 const str = (v: unknown, max: number): string => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim().slice(0, max) : '')
+
+/** Words that say the home does not have the thing yet. */
+const NOT_YET = /\b(?:potential(?:ly)?|possib(?:le|ility)|could (?:be|become|add)|room for an?|space for an?|opportunity (?:to|for)|plans? (?:for|to)|permits?|proposed|future|ready for an?|imagine|envision)\b/i
+/** The same words right around the evidence, where the description has them ("... with wine cellar potential"). */
+const notYetAround = (own: string, evidence: string): boolean => {
+  const at = own.indexOf(evidence)
+  if (at < 0) return false
+  // only within the evidence's own clause: the words just before it and just after, up to the nearest comma or full stop
+  const before = own.slice(Math.max(0, at - 22), at).split(/[,.;:!?]/).pop() ?? ''
+  const after = own.slice(at + evidence.length, at + evidence.length + 14).split(/[,.;:!?]/)[0] ?? ''
+  return NOT_YET.test(before + evidence + after)
+}
 
 export type AiSheet = {
   facts: Facts
@@ -127,6 +139,7 @@ export function groundSheet(raw: unknown, source: string, own: string, fallback:
     const evidence = str((d as any)?.evidence, 200)
     if (!label || !evidence) continue
     if (evidence.length < 3 || !ownFlat.includes(flat(evidence))) { dropped.push(`detail "${label}": words not in the description`); continue }
+    if (NOT_YET.test(label) || NOT_YET.test(evidence) || notYetAround(ownFlat, flat(evidence))) { dropped.push(`detail "${label}": not something the home has yet`); continue }
     if (!details.some((x) => x.toLowerCase() === label.toLowerCase())) details.push(label)
     if (details.length >= SUGGESTED_DETAILS + 2) break
   }

@@ -10,7 +10,7 @@ const GOOD = { address: '120 Summerhill Ln', city: 'Woodside', price: '$6,500,00
 
 test('the model’s sheet is kept when the listing backs every value', () => {
   const s = groundSheet(GOOD, SOURCE, OWN, EMPTY_FACTS)
-  assert.deepEqual([s.facts.address, s.facts.city, s.facts.price, s.facts.beds, s.facts.baths, s.facts.home, s.facts.lot, s.facts.year, s.facts.type, s.facts.hoa, s.facts.parking, s.facts.neighborhood, s.facts.schools], ['120 Summerhill Ln', 'Woodside', '$6,500,000', '4', '5', '3,995 sq ft', '1.01 acres', '1950', 'Single family', '$260/year', '5-car garage', 'Woodside Hills', ''])
+  assert.deepEqual([s.facts.address, s.facts.city, s.facts.price, s.facts.beds, s.facts.baths, s.facts.home, s.facts.lot, s.facts.year, s.facts.type, s.facts.hoa, s.facts.parking, s.facts.neighborhood, s.facts.schools], ['120 Summerhill Ln', 'Woodside', '$6,500,000', '4', '5', '3,995 sq ft', '1.01 acres', '1950', 'Single family', '$22/month', '5-car garage', 'Woodside Hills', ''])
   assert.deepEqual(s.details, ['Outdoor kitchen', 'Pool', 'EV charger'])
   assert.deepEqual(s.dropped, [])
   assert.equal(s.filled.length, 12)
@@ -40,4 +40,18 @@ test('an answer that is not a sheet changes nothing', () => {
 test('numbers match with or without commas, and a long decimal by its printed form', () => {
   const n = numbersIn('6,500,000 and 3995 and 1.0136 and 2.50')
   for (const want of ['6500000', '3995', '1.0136', '1.01', '2.5']) assert.ok(n.has(want), want)
+})
+
+test('a feature the home does not have yet is not offered as something to mention', () => {
+  const own = 'Arranged across two levels with elevator access, lower-level storage room with wine cellar potential, and a detached guest house. Room for a pool. A spa and rose gardens.'
+  const s = groundSheet({ details: [{ label: 'Elevator access', evidence: 'elevator access' }, { label: 'Wine cellar potential', evidence: 'wine cellar potential' }, { label: 'Wine cellar', evidence: 'wine cellar' }, { label: 'Pool', evidence: 'Room for a pool' }, { label: 'Detached guest house', evidence: 'detached guest house' }, { label: 'Spa', evidence: 'A spa' }] }, own, own, EMPTY_FACTS)
+  assert.deepEqual(s.details, ['Elevator access', 'Detached guest house', 'Spa'])
+  assert.equal(s.dropped.filter((d) => /not something the home has yet/.test(d)).length, 3)
+})
+
+test('a monthly HOA figure the model works out itself is not kept; the listing’s own is', () => {
+  const src = '{"hoaFee":"$260 annually"} HOA fee: $260 annually'
+  assert.equal(groundSheet({ hoa: '$21.67/month' }, src, '', { ...EMPTY_FACTS, hoa: '$22/month' }).facts.hoa, '$22/month')
+  assert.equal(groundSheet({ hoa: '$260/year' }, src, '', EMPTY_FACTS).facts.hoa, '$22/month')
+  assert.equal(groundSheet({ hoa: '$22/month' }, '{"monthlyHoaFee":22}', '', EMPTY_FACTS).facts.hoa, '$22/month')
 })

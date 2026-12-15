@@ -4,7 +4,7 @@
 // acres) and read the baths as 3.5 and then 6 (the listing says 5).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { factsFromText, fromZillowData, homeFromLink, readListingText, readPage, sameHome } from './read.server'
+import { factsFromText, fromZillowData, halfBathsAsHalves, homeFromLink, readListingText, readPage, sameHome } from './read.server'
 import { bathsFromText, detailsFromText, factsFromListing, hoaFromText, lotFromText } from './video/facts'
 import type { Listing } from './listing'
 
@@ -27,7 +27,7 @@ test('a Zillow page: every fact on the sheet is the listing’s own', () => {
   assert.equal(l.lot_sqft, 43996)
   assert.equal(f.year, '1950')
   assert.equal(f.type, 'Single family')
-  assert.equal(f.hoa, '$260/year')
+  assert.equal(f.hoa, '$22/month')
   assert.equal(f.parking, '5-car garage')
   assert.equal(f.city, 'Woodside')
   assert.equal(f.neighborhood, 'Woodside Hills')
@@ -39,7 +39,7 @@ test('the same page pasted as text reads the same', () => {
   assert.ok(r.ok)
   if (!r.ok) return
   const f = factsFromListing(r.listing, '', r.text ?? r.listing.description)
-  assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.lot, f.year, f.type, f.hoa, f.parking, f.city, f.neighborhood], ['120 Summerhill Ln', '$6,500,000', '4', '5', '3,995 sq ft', '1.01 acres', '1950', 'Single family', '$260/year', '5-car garage', 'Woodside', 'Woodside Hills'])
+  assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.lot, f.year, f.type, f.hoa, f.parking, f.city, f.neighborhood], ['120 Summerhill Ln', '$6,500,000', '4', '5', '3,995 sq ft', '1.01 acres', '1950', 'Single family', '$22/month', '5-car garage', 'Woodside', 'Woodside Hills'])
 })
 
 test('what the videos can mention comes from the description’s own words', () => {
@@ -61,14 +61,16 @@ test('baths: the labelled total, then the split, then the first count', () => {
   assert.equal(bathsFromText('a bright kitchen'), null)
 })
 
-test('HOA: the listing’s own period, never a month by mistake', () => {
-  assert.equal(hoaFromText('$22/mo HOA ... HOA fee: $260 annually'), '$260/year')
-  assert.equal(hoaFromText('HOA fee: $260 annually'), '$260/year')
+test('HOA: always per month; a yearly or quarterly fee is divided down', () => {
+  assert.equal(hoaFromText('$22/mo HOA ... HOA fee: $260 annually'), '$22/month')
+  assert.equal(hoaFromText('HOA fee: $260 annually'), '$22/month')
   assert.equal(hoaFromText('HOA $410/month. Taxes $10,000.'), '$410/month')
   assert.equal(hoaFromText('HOA Dues $350/mo'), '$350/month')
-  assert.equal(hoaFromText('HOA dues: $1,200 per year'), '$1,200/year')
-  assert.equal(hoaFromText('HOA Fee: $900 Quarterly'), '$900/quarter')
+  assert.equal(hoaFromText('HOA dues: $1,200 per year'), '$100/month')
+  assert.equal(hoaFromText('HOA Fee: $900 Quarterly'), '$300/month')
+  assert.equal(hoaFromText('HOA Fee: $1,500 Semi-Annually'), '$250/month')
   assert.equal(hoaFromText('Association Fee: $475 Monthly'), '$475/month')
+  assert.equal(hoaFromText('Association Fee: $14,400 Annually'), '$1,200/month')
   assert.equal(hoaFromText('$512/mo HOA'), '$512/month')
   assert.equal(hoaFromText('HOA fees $300'), '$300/month')
   assert.equal(hoaFromText('Has HOA: No'), null)
@@ -93,7 +95,7 @@ test('copied page text with no headings: the neighborhood stops at the next labe
   assert.ok(r.ok)
   if (!r.ok) return
   const f = factsFromListing(r.listing, '', r.text ?? r.listing.description)
-  assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.lot, f.year, f.type, f.hoa, f.parking, f.city, f.neighborhood, f.schools], ['120 Summerhill Ln', '$6,500,000', '4', '5', '3,995 sq ft', '1.01 acres', '1950', 'Single family', '$260/year', '5-car garage', 'Woodside', 'Woodside Hills', ''])
+  assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.lot, f.year, f.type, f.hoa, f.parking, f.city, f.neighborhood, f.schools], ['120 Summerhill Ln', '$6,500,000', '4', '5', '3,995 sq ft', '1.01 acres', '1950', 'Single family', '$22/month', '5-car garage', 'Woodside', 'Woodside Hills', ''])
   const labels = detailsFromText(r.text ?? '', 12).map((d) => d.label)
   for (const want of ['EV charger', 'Pool', 'Single level', 'Outdoor kitchen', 'Outdoor shower', 'Wine fridge', 'Walk-in closet', 'Fireplace']) assert.ok(labels.includes(want), `${want} in ${labels.join(', ')}`)
 })
@@ -114,7 +116,7 @@ test('Zillow: the listing’s own record is read, field for field', () => {
   if (!r || !r.ok) return
   assert.equal(r.how, 'data')
   const f = factsFromListing(r.listing, r.text ?? '', r.listing.description)
-  assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.lot, f.year, f.type, f.hoa, f.parking, f.city, f.neighborhood, f.schools], ['120 Summerhill Ln', '$6,500,000', '4', '5', '3,995 sq ft', '1.01 acres', '1950', 'Single family', '$260/year', '5-car garage', 'Woodside', 'Woodside Hills', ''])
+  assert.deepEqual([f.address, f.price, f.beds, f.baths, f.home, f.lot, f.year, f.type, f.hoa, f.parking, f.city, f.neighborhood, f.schools], ['120 Summerhill Ln', '$6,500,000', '4', '5', '3,995 sq ft', '1.01 acres', '1950', 'Single family', '$22/month', '5-car garage', 'Woodside', 'Woodside Hills', ''])
   assert.equal(r.listing.mls, '41152938'); assert.equal(r.listing.status, 'Active'); assert.equal(r.listing.lot_sqft, 43996)
 })
 
@@ -130,7 +132,17 @@ test('Zillow: schools the record names, a monthly fee, no association', () => {
   assert.ok(r && r.ok); if (!r || !r.ok) return
   const f = factsFromListing(r.listing, r.text ?? '', r.listing.description)
   assert.equal(f.hoa, '$410/month')
-  assert.match(f.schools, /Sequoia Union High School District/); assert.match(f.schools, /Elementary: Oak Knoll/); assert.match(f.schools, /High: Menlo-Atherton/)
+  assert.equal(f.schools, 'Oak Knoll · Menlo-Atherton')
+  // no school in the record's own fields: the ones the page lists by name; the glued district is not shown as a school
+  const farm = { ...RECORD, assignedSchools: [{ name: 'Ormondale Elementary School', level: 'Elementary' }, { name: 'Corte Madera School', level: 'Elementary' }, { name: 'Woodside High School', level: 'High' }], resoFacts: { ...RECORD.resoFacts, elementarySchoolDistrict: 'PortolaValleyElementary', highSchoolDistrict: 'SequoiaUnionHigh' } }
+  const fr = fromZillowData(zillowHtml({ k: { property: farm } }), LINK)
+  assert.ok(fr && fr.ok); if (!fr || !fr.ok) return
+  assert.equal(factsFromListing(fr.listing, fr.text ?? '', fr.listing.description).schools, 'Ormondale Elementary School · Corte Madera School · Woodside High School')
+  assert.ok(!/PortolaValleyElementary|SequoiaUnionHigh/.test(fr.record ?? ''), 'the model is not shown a glued district')
+  // only a district: spaced out, and named as a district
+  const onlyDistrict = fromZillowData(zillowHtml({ k: { property: { ...RECORD, resoFacts: { ...RECORD.resoFacts, elementarySchoolDistrict: 'PortolaValleyElementary' } } } }), LINK)
+  assert.ok(onlyDistrict && onlyDistrict.ok); if (!onlyDistrict || !onlyDistrict.ok) return
+  assert.equal(factsFromListing(onlyDistrict.listing, onlyDistrict.text ?? '', onlyDistrict.listing.description).schools, 'Portola Valley Elementary School District')
   const none = fromZillowData(zillowHtml({ k: { property: { ...RECORD, monthlyHoaFee: null, resoFacts: { ...RECORD.resoFacts, hasAssociation: false, hoaFee: null, associationFee: null } } } }), LINK)
   assert.ok(none && none.ok && none.listing.hoa === null)
 })
@@ -194,4 +206,18 @@ test('the AI reader is shown the site’s own record', () => {
   for (const want of ['"bathrooms":5', '"lotSize":"1.01 Acres"', '"hoaFee":"$260 annually"', '"subdivisionName":"Woodside Hills"', '"price":6500000']) assert.ok(z.record!.includes(want), want)
   const r = readPage(redfinHtml, 'https://www.redfin.com/CA/Woodside/120-Summerhill-Ln-94062/home/1', 'redfin.com')
   assert.ok(r.ok && r.record && r.record.includes('"numberOfBathroomsTotal":4') && !r.record.includes('Organization'))
+})
+
+test('read from Zillow in place of another site: a half bath counts as a half, as that site shows it', () => {
+  const farm = { ...RECORD, bathrooms: 5, resoFacts: { ...RECORD.resoFacts, bathrooms: 5, bathroomsFloat: 5, bathroomsFull: 4, bathroomsHalf: 1 } }
+  const r = fromZillowData(zillowHtml({ k: { property: farm } }), LINK)
+  assert.ok(r && r.ok); if (!r || !r.ok) return
+  assert.equal(r.listing.baths, 5) // a Zillow link shows Zillow's own count
+  const c = halfBathsAsHalves(r)
+  assert.equal(c.listing.baths, 4.5)
+  assert.match(c.record ?? '', /"bathrooms":4.5/); assert.ok(!/"bathrooms":5|"bathroomsFloat"/.test(c.record ?? ''))
+  // the counts do not add up to the total (3 full, no half count, 5 in all): the total stands
+  const s = fromZillowData(zillowHtml({ k: { property: RECORD } }), LINK)
+  assert.ok(s && s.ok); if (!s || !s.ok) return
+  assert.equal(halfBathsAsHalves(s).listing.baths, s.listing.baths)
 })
