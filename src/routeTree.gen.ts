@@ -105,6 +105,7 @@ import { Route as AuthenticatedCheckinIdRouteImport } from './routes/_authentica
 import { Route as ApiFeedbackEventsRouteImport } from './routes/api/feedback/events'
 import { Route as ApiPublicBitHealthRouteImport } from './routes/api/public/bit-health'
 import { Route as ApiPublicJokeCardRouteImport } from './routes/api/public/joke-card'
+import { Route as ApiPublicListingHealthRouteImport } from './routes/api/public/listing-health'
 import { Route as GuidesTopicTopicRouteImport } from './routes/guides.topic.$topic'
 import { Route as RealtorsShootIdRouteImport } from './routes/realtors.shoot.$id'
 import { Route as StoryPillarSlugRouteImport } from './routes/story.$pillar.$slug'
@@ -619,6 +620,11 @@ const ApiPublicJokeCardRoute = ApiPublicJokeCardRouteImport.update({
   path: '/api/public/joke-card',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicListingHealthRoute = ApiPublicListingHealthRouteImport.update({
+  id: '/api/public/listing-health',
+  path: '/api/public/listing-health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidesTopicTopicRoute = GuidesTopicTopicRouteImport.update({
   id: '/guides/topic/$topic',
   path: '/guides/topic/$topic',
@@ -827,6 +833,7 @@ export interface FileRoutesByFullPath {
   '/api/feedback/events': typeof ApiFeedbackEventsRoute
   '/api/public/bit-health': typeof ApiPublicBitHealthRoute
   '/api/public/joke-card': typeof ApiPublicJokeCardRoute
+  '/api/public/listing-health': typeof ApiPublicListingHealthRoute
   '/guides/topic/$topic': typeof GuidesTopicTopicRoute
   '/realtors/shoot/$id': typeof RealtorsShootIdRoute
   '/story/$pillar/$slug': typeof StoryPillarSlugRoute
@@ -944,6 +951,7 @@ export interface FileRoutesByTo {
   '/api/feedback/events': typeof ApiFeedbackEventsRoute
   '/api/public/bit-health': typeof ApiPublicBitHealthRoute
   '/api/public/joke-card': typeof ApiPublicJokeCardRoute
+  '/api/public/listing-health': typeof ApiPublicListingHealthRoute
   '/guides/topic/$topic': typeof GuidesTopicTopicRoute
   '/realtors/shoot/$id': typeof RealtorsShootIdRoute
   '/story/$pillar/$slug': typeof StoryPillarSlugRoute
@@ -1063,6 +1071,7 @@ export interface FileRoutesById {
   '/api/feedback/events': typeof ApiFeedbackEventsRoute
   '/api/public/bit-health': typeof ApiPublicBitHealthRoute
   '/api/public/joke-card': typeof ApiPublicJokeCardRoute
+  '/api/public/listing-health': typeof ApiPublicListingHealthRoute
   '/guides/topic/$topic': typeof GuidesTopicTopicRoute
   '/realtors/shoot/$id': typeof RealtorsShootIdRoute
   '/story/$pillar/$slug': typeof StoryPillarSlugRoute
@@ -1182,6 +1191,7 @@ export interface FileRouteTypes {
     | '/api/feedback/events'
     | '/api/public/bit-health'
     | '/api/public/joke-card'
+    | '/api/public/listing-health'
     | '/guides/topic/$topic'
     | '/realtors/shoot/$id'
     | '/story/$pillar/$slug'
@@ -1299,6 +1309,7 @@ export interface FileRouteTypes {
     | '/api/feedback/events'
     | '/api/public/bit-health'
     | '/api/public/joke-card'
+    | '/api/public/listing-health'
     | '/guides/topic/$topic'
     | '/realtors/shoot/$id'
     | '/story/$pillar/$slug'
@@ -1417,6 +1428,7 @@ export interface FileRouteTypes {
     | '/api/feedback/events'
     | '/api/public/bit-health'
     | '/api/public/joke-card'
+    | '/api/public/listing-health'
     | '/guides/topic/$topic'
     | '/realtors/shoot/$id'
     | '/story/$pillar/$slug'
@@ -1520,6 +1532,7 @@ export interface RootRouteChildren {
   ApiFeedbackEventsRoute: typeof ApiFeedbackEventsRoute
   ApiPublicBitHealthRoute: typeof ApiPublicBitHealthRoute
   ApiPublicJokeCardRoute: typeof ApiPublicJokeCardRoute
+  ApiPublicListingHealthRoute: typeof ApiPublicListingHealthRoute
   GuidesTopicTopicRoute: typeof GuidesTopicTopicRoute
   RealtorsShootIdRoute: typeof RealtorsShootIdRoute
   StoryPillarSlugRoute: typeof StoryPillarSlugRoute
@@ -2215,6 +2228,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJokeCardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/listing-health': {
+      id: '/api/public/listing-health'
+      path: '/api/public/listing-health'
+      fullPath: '/api/public/listing-health'
+      preLoaderRoute: typeof ApiPublicListingHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/topic/$topic': {
       id: '/guides/topic/$topic'
       path: '/guides/topic/$topic'
@@ -2501,6 +2521,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFeedbackEventsRoute: ApiFeedbackEventsRoute,
   ApiPublicBitHealthRoute: ApiPublicBitHealthRoute,
   ApiPublicJokeCardRoute: ApiPublicJokeCardRoute,
+  ApiPublicListingHealthRoute: ApiPublicListingHealthRoute,
   GuidesTopicTopicRoute: GuidesTopicTopicRoute,
   RealtorsShootIdRoute: RealtorsShootIdRoute,
   StoryPillarSlugRoute: StoryPillarSlugRoute,

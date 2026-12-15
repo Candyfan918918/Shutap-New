@@ -439,31 +439,45 @@ export async function readListingUrl(url: string): Promise<ReadResult> {
     if (r.ok) return r
     const home = h.endsWith('zillow.com') ? null : homeFromLink(url)
     if (home) {
-      const slug = [home.street, home.city, home.state, home.zip].filter(Boolean).join(' ').replace(/\s+/g, '-')
-      const other = home.zpid ? `https://www.zillow.com/homedetails/${home.zpid}_zpid/` : `https://www.zillow.com/homes/${encodeURIComponent(slug)}_rb/`
-      const z = await tryFetch(other, 'zillow.com')
-      if (z.ok && sameHome(home.street, z.listing.address)) { const c = halfBathsAsHalves(z); return { ...c, listing: { ...c.listing, url }, instead_of: h, seen: `${h} refused · ${z.seen ?? ''}` } }
+      const z = await readFromZillowByAddress(home)
+      if (z) { const c = halfBathsAsHalves(z); return { ...c, listing: { ...c.listing, url }, instead_of: h, seen: `${h} refused · ${z.seen ?? ''}` } }
     }
     return { ok: false, reason: 'blocked', host: h }
   }
   return tryFetch(url, h)
 }
 
-async function tryFetch(url: string, h: string): Promise<ReadResult> {
-  let html: string
+/** The same home on Zillow, found by its address (or by Zillow's own id when
+ *  the link carries one). Kept only when the street number and street name
+ *  match. Also run by the daily check (realtors/health), so the day this
+ *  route stops working is the day the founder hears. */
+export async function readFromZillowByAddress(home: { street: string; city: string; state: string; zip: string; zpid?: string }): Promise<Extract<ReadResult, { ok: true }> | null> {
+  const slug = [home.street, home.city, home.state, home.zip].filter(Boolean).join(' ').replace(/\s+/g, '-')
+  const other = home.zpid ? `https://www.zillow.com/homedetails/${home.zpid}_zpid/` : `https://www.zillow.com/homes/${encodeURIComponent(slug)}_rb/`
+  const z = await tryFetch(other, 'zillow.com')
+  return z.ok && sameHome(home.street, z.listing.address) ? z : null
+}
+
+/** One brief, plain request for a page, saying honestly that it is Shutap. */
+export async function fetchPage(url: string): Promise<{ html: string; url: string } | null> {
   try {
     const ctrl = new AbortController()
     const t = setTimeout(() => ctrl.abort(), 9000)
     const res = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,*/*' }, redirect: 'follow', signal: ctrl.signal })
     clearTimeout(t)
-    if (!res.ok) return { ok: false, reason: 'fetch_failed', host: h }
-    html = (await res.text()).slice(0, 1_500_000)
-    // where the link ended up (an address link on Zillow lands on the home's own page)
-    if (res.url && host(res.url) === h) url = res.url
+    if (!res.ok) return null
+    return { html: (await res.text()).slice(0, 1_500_000), url: res.url || url }
   } catch {
-    return { ok: false, reason: 'fetch_failed', host: h }
+    return null
   }
-  return readPage(html, url, h)
+}
+
+async function tryFetch(url: string, h: string): Promise<ReadResult> {
+  const page = await fetchPage(url)
+  if (!page) return { ok: false, reason: 'fetch_failed', host: h }
+  // where the link ended up (an address link on Zillow lands on the home's own page)
+  if (host(page.url) === h) url = page.url
+  return readPage(page.html, url, h)
 }
 
 /** Read a listing from a page already fetched: the site's own record first
