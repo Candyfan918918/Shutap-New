@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cardsFromSearch, pickForDay, realReads, sheetProblems, type Card } from './check'
+import { cardsFromSearch, corrections, pickForDay, realReads, sheetProblems, type Card } from './check'
 import { EMPTY_FACTS } from '../video/facts'
 
 // the shape of zillow.com/menlo-park-ca/ on Dec 14 2026 (fields copied from the live page)
@@ -55,4 +55,12 @@ test('real reads: quiet under five reads, speaks up when most fail', () => {
   assert.match(realReads([silent, silent, silent, silent, ok]).problems[0]!, /answered only 1 of 5/)
   // a pasted read past its AI allowance was never asked, so it is not a miss
   assert.deepEqual(realReads(Array(6).fill({ via: 'pasted', found: true, ai: false, ai_why: 'allowance' })).problems, [])
+})
+
+test('corrections: a box agents change on 40% of link reads is named; pasted and typed sheets and the open-house time are not counted', () => {
+  const edit = (field: string, source = 'link') => ({ field, source, host: 'zillow.com' })
+  assert.deepEqual(corrections(3, [edit('hoa'), edit('hoa'), edit('hoa')]).problems, [])
+  const c = corrections(10, [edit('hoa'), edit('hoa'), edit('hoa'), edit('hoa'), edit('lot'), edit('open_house'), edit('open_house'), edit('open_house'), edit('open_house'), edit('baths', 'pasted'), edit('baths', 'typed')])
+  assert.deepEqual(c.by_box, { hoa: 4, lot: 1 })
+  assert.deepEqual(c.problems, ['agents changed the hoa box on 4 of 10 listings read from a link in the last week'])
 })

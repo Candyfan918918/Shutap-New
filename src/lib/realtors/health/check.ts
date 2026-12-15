@@ -107,3 +107,20 @@ export function realReads(events: ReadEvent[]): RealReads {
   if (asked.length >= ENOUGH_READS && answered.length / asked.length < 0.5) problems.push(`the AI reader answered only ${answered.length} of ${asked.length} reads in the last day`)
   return { links: links.length, found: found.length, blocked: blocked.length, ai_asked: asked.length, ai_answered: answered.length, problems }
 }
+
+/** Which boxes agents change after a link is read. An agent who changes a
+ *  box is saying the reader got it wrong (or left it blank), so a box that
+ *  is changed often is where the reader is weakest. Only the box's name and
+ *  the site are counted, never what was typed. The open-house time is left
+ *  out: agents add that themselves. */
+export type EditEvent = { field?: string; source?: string; host?: string | null }
+export type Corrections = { sheets: number; by_box: Record<string, number>; problems: string[] }
+export const EDITED_TOO_OFTEN = 0.4
+
+export function corrections(sheets: number, edits: EditEvent[]): Corrections {
+  const by_box: Record<string, number> = {}
+  for (const e of edits) if (e.source === 'link' && e.field && e.field !== 'open_house') by_box[e.field] = (by_box[e.field] ?? 0) + 1
+  const problems: string[] = []
+  if (sheets >= ENOUGH_READS) for (const [box, count] of Object.entries(by_box).sort((a, b) => b[1] - a[1])) if (count / sheets >= EDITED_TOO_OFTEN) problems.push(`agents changed the ${box} box on ${Math.min(count, sheets)} of ${sheets} listings read from a link in the last week`)
+  return { sheets, by_box, problems }
+}

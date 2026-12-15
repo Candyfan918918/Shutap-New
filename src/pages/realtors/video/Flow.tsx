@@ -368,7 +368,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
   }
 
   function setFact(key: FactKey, value: string) {
-    if (!edited.current.has(key)) { edited.current.add(key); ev('rv_fact_edit', { field: key, source: d.source }) }
+    if (!edited.current.has(key)) { edited.current.add(key); ev('rv_fact_edit', { field: key, source: d.source, host: d.host, was_blank: !d.facts[key].trim() }) }
     setD((x) => ({ ...x, facts: { ...x.facts, [key]: value } }))
     if (key === 'open_house') setOpenTime(value)
   }
@@ -413,7 +413,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
   }
 
   function confirm() {
-    ev('rv_confirm', { source: d.source, facts: FACT_FIELDS.filter((f) => d.facts[f.key].trim()).length, edited: edited.current.size, details: d.details.length, must_say: d.must_say.length, never_say: d.never_say.length, signed_in: !!userId })
+    ev('rv_confirm', { source: d.source, host: d.host, facts: FACT_FIELDS.filter((f) => d.facts[f.key].trim()).length, edited: edited.current.size, details: d.details.length, must_say: d.must_say.length, never_say: d.never_say.length, signed_in: !!userId })
     if (userId) void save()
     else go('signin')
   }
