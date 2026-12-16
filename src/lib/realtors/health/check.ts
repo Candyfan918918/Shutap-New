@@ -71,6 +71,8 @@ const firstTwo = (v: string) => v.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').spli
 
 /** The boxes every for-sale home must come back with. */
 export const REQUIRED: (keyof Facts)[] = ['address', 'price', 'beds', 'baths', 'home', 'type', 'city']
+/** boxes a land listing leaves blank because there is nothing to fill */
+export const NOT_ON_LAND: (keyof Facts)[] = ['beds', 'baths', 'home']
 
 /** What is wrong with a sheet, in plain words; empty when nothing is.
  *  `card` is the same home's card from the results page, when there is one:
@@ -78,7 +80,10 @@ export const REQUIRED: (keyof Facts)[] = ['address', 'price', 'beds', 'baths', '
  *  and home size. */
 export function sheetProblems(facts: Facts, card: Card | null): string[] {
   const out: string[] = []
-  for (const k of REQUIRED) if (!facts[k]) out.push(`${k} is blank`)
+  // Dec 16 2026: a lot for sale has no bedrooms, bathrooms or house, so
+  // those boxes are rightly blank (0 Misty Ridge Rd: 17.67 acres of land).
+  const land = /\b(land|lot|acreage)\b/i.test(facts.type ?? '')
+  for (const k of REQUIRED) if (!facts[k] && !(land && NOT_ON_LAND.includes(k))) out.push(`${k} is blank`)
   if (!card) return out
   if (facts.address && firstTwo(facts.address) !== firstTwo(card.street)) out.push(`address reads "${facts.address}", the site shows "${card.street}"`)
   if (facts.price && Number(digits(facts.price)) !== card.price) out.push(`price reads ${facts.price}, the site shows $${card.price.toLocaleString('en-US')}`)

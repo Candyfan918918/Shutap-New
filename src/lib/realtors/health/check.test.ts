@@ -64,3 +64,10 @@ test('corrections: a box agents change on 40% of link reads is named; pasted and
   assert.deepEqual(c.by_box, { hoa: 4, lot: 1 })
   assert.deepEqual(c.problems, ['agents changed the hoa box on 4 of 10 listings read from a link in the last week'])
 })
+
+test('a land listing is not flagged for having no bedrooms, bathrooms or house', () => {
+  const land = { address: '0 Misty Ridge Rd', price: '$1,950,000', type: 'Land', city: 'Redwood City', lot: '17.67 acres' } as any
+  assert.deepEqual(sheetProblems(land, null), [])
+  assert.deepEqual(sheetProblems({ ...land, type: 'Single family' }, null), ['beds is blank', 'baths is blank', 'home is blank'])
+  assert.deepEqual(sheetProblems({ ...land, price: '' }, null), ['price is blank'])
+})
