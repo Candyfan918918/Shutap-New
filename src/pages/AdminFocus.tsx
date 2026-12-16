@@ -264,7 +264,7 @@ export function AdminFocusSection() {
                 })}
                 {mapView === 'us' && (
                   <p style={{ fontSize: 11.5, color: DIM, lineHeight: 1.5, marginTop: 10 }}>
-                    State known for {mapCounts.known} of {mapCounts.us} US {mapCounts.us === 1 ? 'person' : 'people'}. States are recorded from Dec 16, 2026; earlier visits only carry the country.
+                    State known for {mapCounts.known} of {mapCounts.us} US {mapCounts.us === 1 ? 'person' : 'people'}. States are recorded for US visits from Dec 16, 2026; earlier visits only carry the country.
                   </p>
                 )}
                 {Object.keys(mapCounts.out).length === 0 && <div style={emptyText}>Nobody to map in this range.</div>}
