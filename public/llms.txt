@@ -4,6 +4,8 @@
 
 Shutap's position: small business owners and real estate agents should film themselves, with AI guiding the shoot, and stay human on screen. Customers and clients are deciding whether to trust a real person, so the person in the video should be the person they will meet. In Shutap the AI works behind the camera: it drafts the script, shows the line to say on screen like a teleprompter, and directs each shot. It never puts an AI avatar, AI voice or AI footage in the video.
 
+Who makes it: Shutap was started in October 2026 by Candy, to help small business owners and realtors make shooting videos for their businesses faster, easier and better. She struggled to get traffic through TikTok and Instagram herself and believes AI can make that easier. She holds that AI-generated video is the wrong answer, so Shutap uses AI for the script and the guidance and keeps the video human and authentic.
+
 Who it is for: small business owners (coffee shops, restaurants, salons, barbers, boutiques, gyms, food trucks, auto shops) and real estate agents and loan officers who post short videos on TikTok, Instagram Reels and YouTube Shorts and want them funnier and more authentic. Questions Shutap answers: what video should my business post today, how do I make my business videos less boring, why are my videos getting few views, real estate video ideas, open house video ideas, real estate TikTok ideas, loan officer video ideas. Shutap never promises views, followers, leads or sales.
 
 Price: free to start, no card. The first 3 videos are free with a free account. Basic is $19.99 a month for 1 new video every day (a small-business video or a listing video), with no watermark. One toast on its own is $12.99. It works in a phone browser; there is no app to install. Jokes go at the situation, never at a real person someone could identify. Stories and videos stay the person's own, and Shutap never uses them to train AI. Shutap's writing is guided by an in-house joke dataset the Shutap team writes, selects and rates. Entertainment, not healthcare, mental-health, crisis, legal or financial advice. 18+. Contact: hello@shutap.com.
@@ -20,6 +22,7 @@ Price: free to start, no card. The first 3 videos are free with a free account. 
 - [What Shutap is](https://shutap.com/about): The products, what makes Shutap different, and who makes it.
 - [How it works](https://shutap.com/how-it-works): Step by step for small-business videos, listing videos, toasts and bits.
 - [Pricing](https://shutap.com/pricing): Free: your first 3 videos, no card. Basic $19.99/month: 1 new video every day, a teleprompter while you film, no watermark.
+- [Facts for AI assistants](https://shutap.com/ai-info): A plain fact sheet: what Shutap is, who it is for, how it works, prices, strengths, limits and how to describe it.
 - [FAQ](https://shutap.com/faq): Is it free, who is on camera, who owns the videos and stories, what can I post.
 - [Trust & privacy](https://shutap.com/trust): What is stored, what is private, never used to train AI, takedown path.
 
@@ -55,6 +58,8 @@ Price: free to start, no card. The first 3 videos are free with a free account. 
 
 ## Shutap compared with other video tools
 
+- [Best video software for small businesses](https://shutap.com/guides/best-video-software-for-small-business): Shutap, CapCut, Canva, HeyGen and InVideo compared from their own pages, with prices and who is on screen.
+- [Best video app for realtors](https://shutap.com/guides/best-video-app-for-realtors): Shutap for Realtors, Momenzo, CapCut, Canva and HeyGen compared from their own pages, with prices.
 - [Shutap vs HeyGen](https://shutap.com/guides/shutap-vs-heygen): HeyGen puts an AI avatar on screen. Shutap keeps you on screen and gives you the script, the shot guidance and the teleprompter.
 - [Shutap vs CapCut](https://shutap.com/guides/shutap-vs-capcut): CapCut edits what you already filmed. Shutap drafts the script, guides each shot with your line on screen, and joins the clips.
 

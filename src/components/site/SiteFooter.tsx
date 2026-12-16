@@ -10,6 +10,7 @@ const INFO_LINKS: { href: string; label: string }[] = [
   { href: '/pricing', label: 'pricing' },
   { href: '/contact', label: 'contact' },
   { href: '/ai-disclosure', label: 'ai disclosure' },
+  { href: '/ai-info', label: 'for ai assistants' },
   { href: '/disclaimer', label: 'disclaimer' },
 ]
 

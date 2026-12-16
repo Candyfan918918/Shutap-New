@@ -67,6 +67,7 @@ export function getCoreEntries(): SitemapEntry[] {
   { path: "/how-it-works", lastmod: REWRITTEN, changefreq: "monthly", priority: "0.8" },
   { path: "/pricing", lastmod: REPOSITIONED, changefreq: "monthly", priority: "0.8" },
   { path: "/trust", lastmod: REWRITTEN, changefreq: "monthly", priority: "0.6" },
+  { path: "/ai-info", lastmod: "2026-12-15", changefreq: "monthly", priority: "0.7" },
   { path: "/faq", lastmod: REWRITTEN, changefreq: "monthly", priority: "0.7" },
   { path: "/contact", lastmod: REPOSITIONED, changefreq: "yearly", priority: "0.4" },
   { path: "/business", lastmod: REPOSITIONED, changefreq: "monthly", priority: "0.6" },
