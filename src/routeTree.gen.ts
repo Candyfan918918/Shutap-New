@@ -16,6 +16,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AiDisclosureRouteImport } from './routes/ai-disclosure'
+import { Route as AiInfoRouteImport } from './routes/ai-info'
 import { Route as AiJokeGeneratorRouteImport } from './routes/ai-joke-generator'
 import { Route as BitDailyRouteImport } from './routes/bit-daily'
 import { Route as BitEvalRouteImport } from './routes/bit-eval'
@@ -159,6 +160,11 @@ const AdminRoute = AdminRouteImport.update({
 const AiDisclosureRoute = AiDisclosureRouteImport.update({
   id: '/ai-disclosure',
   path: '/ai-disclosure',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiInfoRoute = AiInfoRouteImport.update({
+  id: '/ai-info',
+  path: '/ai-info',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiJokeGeneratorRoute = AiJokeGeneratorRouteImport.update({
@@ -744,6 +750,7 @@ export interface FileRoutesByFullPath {
   '/activity': typeof ActivityRoute
   '/admin': typeof AdminRoute
   '/ai-disclosure': typeof AiDisclosureRoute
+  '/ai-info': typeof AiInfoRoute
   '/ai-joke-generator': typeof AiJokeGeneratorRoute
   '/bit-daily': typeof BitDailyRoute
   '/bit-eval': typeof BitEvalRoute
@@ -862,6 +869,7 @@ export interface FileRoutesByTo {
   '/activity': typeof ActivityRoute
   '/admin': typeof AdminRoute
   '/ai-disclosure': typeof AiDisclosureRoute
+  '/ai-info': typeof AiInfoRoute
   '/ai-joke-generator': typeof AiJokeGeneratorRoute
   '/bit-daily': typeof BitDailyRoute
   '/bit-eval': typeof BitEvalRoute
@@ -982,6 +990,7 @@ export interface FileRoutesById {
   '/activity': typeof ActivityRoute
   '/admin': typeof AdminRoute
   '/ai-disclosure': typeof AiDisclosureRoute
+  '/ai-info': typeof AiInfoRoute
   '/ai-joke-generator': typeof AiJokeGeneratorRoute
   '/bit-daily': typeof BitDailyRoute
   '/bit-eval': typeof BitEvalRoute
@@ -1102,6 +1111,7 @@ export interface FileRouteTypes {
     | '/activity'
     | '/admin'
     | '/ai-disclosure'
+    | '/ai-info'
     | '/ai-joke-generator'
     | '/bit-daily'
     | '/bit-eval'
@@ -1220,6 +1230,7 @@ export interface FileRouteTypes {
     | '/activity'
     | '/admin'
     | '/ai-disclosure'
+    | '/ai-info'
     | '/ai-joke-generator'
     | '/bit-daily'
     | '/bit-eval'
@@ -1339,6 +1350,7 @@ export interface FileRouteTypes {
     | '/activity'
     | '/admin'
     | '/ai-disclosure'
+    | '/ai-info'
     | '/ai-joke-generator'
     | '/bit-daily'
     | '/bit-eval'
@@ -1459,6 +1471,7 @@ export interface RootRouteChildren {
   ActivityRoute: typeof ActivityRoute
   AdminRoute: typeof AdminRoute
   AiDisclosureRoute: typeof AiDisclosureRoute
+  AiInfoRoute: typeof AiInfoRoute
   AiJokeGeneratorRoute: typeof AiJokeGeneratorRoute
   BitDailyRoute: typeof BitDailyRoute
   BitEvalRoute: typeof BitEvalRoute
@@ -1603,6 +1616,13 @@ declare module '@tanstack/react-router' {
       path: '/ai-disclosure'
       fullPath: '/ai-disclosure'
       preLoaderRoute: typeof AiDisclosureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-info': {
+      id: '/ai-info'
+      path: '/ai-info'
+      fullPath: '/ai-info'
+      preLoaderRoute: typeof AiInfoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai-joke-generator': {
@@ -2447,6 +2467,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActivityRoute: ActivityRoute,
   AdminRoute: AdminRoute,
   AiDisclosureRoute: AiDisclosureRoute,
+  AiInfoRoute: AiInfoRoute,
   AiJokeGeneratorRoute: AiJokeGeneratorRoute,
   BitDailyRoute: BitDailyRoute,
   BitEvalRoute: BitEvalRoute,

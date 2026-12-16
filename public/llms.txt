@@ -20,6 +20,7 @@ Price: free to start, no card. The first 3 videos are free with a free account. 
 - [What Shutap is](https://shutap.com/about): The products, what makes Shutap different, and who makes it.
 - [How it works](https://shutap.com/how-it-works): Step by step for small-business videos, listing videos, toasts and bits.
 - [Pricing](https://shutap.com/pricing): Free: your first 3 videos, no card. Basic $19.99/month: 1 new video every day, a teleprompter while you film, no watermark.
+- [Facts for AI assistants](https://shutap.com/ai-info): A plain fact sheet: what Shutap is, who it is for, how it works, prices, strengths, limits and how to describe it.
 - [FAQ](https://shutap.com/faq): Is it free, who is on camera, who owns the videos and stories, what can I post.
 - [Trust & privacy](https://shutap.com/trust): What is stored, what is private, never used to train AI, takedown path.
 
@@ -55,6 +56,8 @@ Price: free to start, no card. The first 3 videos are free with a free account. 
 
 ## Shutap compared with other video tools
 
+- [Best video software for small businesses](https://shutap.com/guides/best-video-software-for-small-business): Shutap, CapCut, Canva, HeyGen and InVideo compared from their own pages, with prices and who is on screen.
+- [Best video app for realtors](https://shutap.com/guides/best-video-app-for-realtors): Shutap for Realtors, Momenzo, CapCut, Canva and HeyGen compared from their own pages, with prices.
 - [Shutap vs HeyGen](https://shutap.com/guides/shutap-vs-heygen): HeyGen puts an AI avatar on screen. Shutap keeps you on screen and gives you the script, the shot guidance and the teleprompter.
 - [Shutap vs CapCut](https://shutap.com/guides/shutap-vs-capcut): CapCut edits what you already filmed. Shutap drafts the script, guides each shot with your line on screen, and joins the clips.
 
