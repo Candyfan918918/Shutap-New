@@ -55,3 +55,12 @@ export function clipInfo(blob: Blob): Promise<ClipInfo> {
   }
   return p
 }
+
+/** The length the shot editor already worked out for this clip, if it did.
+ *  The video joiner asks for it when the phone won't tell it the length
+ *  again (Dec 16 2026: trims shown in the editor were dropped from the video). */
+export async function knownSeconds(blob: Blob): Promise<number | null> {
+  const p = KNOWN.get(blob)
+  if (!p) return null
+  try { return (await p).seconds } catch { return null }
+}
