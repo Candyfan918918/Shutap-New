@@ -70,7 +70,7 @@ const SECTIONS = [
   },
   {
     heading: "Who makes Shutap",
-    body: "An independent product. Questions, ideas or press: hello@shutap.com. Enterprise: shutap.com/business. Adults 18+. Shutap is entertainment, not therapy or advice.",
+    body: "Shutap was started by Candy, who runs it as an independent product. She struggled to get traffic through TikTok and Instagram herself, and believes AI can make that easier for small business owners and real estate agents. She also holds that AI-generated video is the wrong answer: she calls it \"the worst creation in human history\", poison and brain rot. So Shutap uses AI for the script and the guidance, and keeps the video human and authentic. Questions, ideas or press: hello@shutap.com. Enterprise: shutap.com/business. Adults 18+. Shutap is entertainment, not therapy or advice.",
   },
 ];
 const OTHERS = [
