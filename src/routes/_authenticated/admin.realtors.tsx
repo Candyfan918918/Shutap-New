@@ -90,6 +90,12 @@ function AdminRealtorsPage() {
             <p style={P}>Mic on “What do you tell buyers about this house?”: {list(data.mic)} · skipped that step: {data.story_skips}</p>
             <p style={P}>Reached the plan’s limit: {list(data.limits)}</p>
           </div>
+          <div style={CARD}>
+            <b>Shorter first video (not switched on yet)</b>
+            <p style={P}>“Shoot now”: {data.quick.shoot_now} taps, {data.quick.shoot_now_people} people · “Customize first”: {data.quick.customize} taps, {data.quick.customize_people} people</p>
+            <p style={P}>Customize menu, rows opened: {list(data.quick.rows)} · settings changed: {list(data.quick.changes)}</p>
+            <p style={P}>“Change this line” on the camera: opened {data.quick.line_sheet_opened}, line changed {data.quick.line_changed} · camera flips: {data.quick.flips}</p>
+          </div>
           <p style={{ color: '#6f666c', fontSize: 12 }}>Left out: {data.left_out.admin_accounts} admin account(s), {data.left_out.admin_browsers} browser(s) an admin was seen on, {data.left_out.events} of their events in this period. Funnel steps count distinct people; the other lines count events in the period. Events of the old realtor kit are not counted here.</p>
         </div>
       )}
