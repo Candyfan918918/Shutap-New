@@ -341,7 +341,14 @@ export function RvDemo({ size }: { size?: number }) {
   useEffect(() => {
     const el = box.current
     if (!el || size) return
-    const fit = () => setK(Math.max(0.36, Math.min(1.2, (el.clientHeight - 44) / BOX_H)))
+    // Dec 15 2026: on short phones (ChatGPT's in-app browser leaves ~630 px)
+    // the caption wraps to two lines and the old fixed 44 px allowance plus a
+    // 0.36 floor made the demo spill over the headline and under the button.
+    // Now the caption's real height is taken off, and the floor is lower.
+    const fit = () => {
+      const cap = el.querySelector<HTMLElement>('.rvd-cap')?.offsetHeight ?? 22
+      setK(Math.max(0.28, Math.min(1.2, (el.clientHeight - cap - 8 - 12) / BOX_H)))
+    }
     fit()
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null
     ro?.observe(el)
