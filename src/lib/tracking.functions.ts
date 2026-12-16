@@ -83,6 +83,29 @@ function cfGeo(req: unknown): { city: string | null; region: string | null } {
   } catch { return { city: null, region: null } }
 }
 
+function clientIp(): string | null {
+  const h = getRequest()?.headers
+  const ip = h?.get('cf-connecting-ip') || (h?.get('x-forwarded-for') ?? '').split(',')[0]?.trim() || h?.get('x-real-ip') || ''
+  return /^[0-9a-fA-F:.]{3,45}$/.test(ip) ? ip : null
+}
+
+/** Approximate US state and city for an IP (ipapi.co). Null on any failure. */
+async function lookupUsPlace(ip: string): Promise<{ region: string; city: string | null } | null> {
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), 1500)
+  try {
+    const res = await fetch(`https://ipapi.co/${encodeURIComponent(ip)}/json/`, { signal: ctl.signal, headers: { 'user-agent': 'shutap.com' } })
+    if (!res.ok) return null
+    const j = (await res.json()) as { country_code?: string; region_code?: string; city?: string; error?: boolean }
+    if (j.error || j.country_code !== 'US' || !j.region_code || !/^[A-Z]{2}$/.test(j.region_code)) return null
+    return { region: j.region_code, city: typeof j.city === 'string' && j.city ? j.city.slice(0, 80) : null }
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 function extractGeo(): { country: string | null; city: string | null; region: string | null; userAgent: string | null } {
   const req = getRequest()
   const h = req?.headers
@@ -230,6 +253,17 @@ export const recordVisit = createServerFn({ method: 'POST' })
       ;({ error } = await supabaseAdmin.from('visits').insert(rest as never))
     }
     if (error) return { ok: false, reason: error.message }
+    // Lovable's hosting passes only the country. For a US visitor with no
+    // state yet, look the state and city up from the IP (ipapi.co, free tier)
+    // and keep only those two: never the address. Fail-soft, 1.5 s at most.
+    if (geo.country === 'US' && !geo.region) {
+      const ip = clientIp()
+      const place = ip ? await lookupUsPlace(ip) : null
+      if (place) {
+        await supabaseAdmin.from('visits').update({ region: place.region, city: place.city } as never)
+          .eq('session_id', data.session_id).is('region', null).gte('started_at', new Date(Date.now() - 60_000).toISOString())
+      }
+    }
     return { ok: true, geo, isRevisit }
   })
 

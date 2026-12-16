@@ -35,7 +35,7 @@ function PrivacyPage() {
     <DocLayout
       active="/privacy"
       title="Privacy Policy"
-      subline={`Last updated: ${sbOpen ? 'November 21, 2026' : 'November 16, 2026'} · Controller: Shutap`}
+      subline={`Last updated: ${sbOpen ? 'December 15, 2026' : 'November 16, 2026'} · Controller: Shutap`}
     >
       <h3>1. The short version</h3>
       <p>
@@ -92,7 +92,8 @@ function PrivacyPage() {
           to estimate your approximate location) and error reports. When you sign in, these are
           linked to your account ID, email and name. Our own database also logs the pages you
           visit, where you came from (referrer and campaign tags), your approximate city and your
-          browser.
+          browser. For visitors in the United States we look up the approximate state and city from
+          your IP address with ipapi.co, and keep only the state and city, not the address.
         </li>
         <li>
           <b>Session replay (PostHog):</b> recordings of clicks, scrolling and the pages you move
@@ -159,8 +160,8 @@ function PrivacyPage() {
       <h3>6. Service providers</h3>
       <p>
         Lovable / Supabase (hosting and database), Google and OpenAI (AI models, via the Lovable AI
-        Gateway), Stripe (payments), Resend (email), PostHog (analytics and session replay) and
-        OpenAI Ads (ad measurement).
+        Gateway), Stripe (payments), Resend (email), PostHog (analytics and session replay),
+        ipapi.co (approximate state and city of US visitors) and OpenAI Ads (ad measurement).
         Each uses data only to provide its service to us.
       </p>
 
