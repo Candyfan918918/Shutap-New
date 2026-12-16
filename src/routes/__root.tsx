@@ -131,6 +131,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           description:
             "Shutap makes funny videos for small businesses and listing videos for real estate agents. You stay human on screen and AI guides the shoot: the script is drafted from your real story or listing, your line shows on screen like a teleprompter, and you film it yourself on your phone, shot by shot. No AI actors.",
           email: "hello@shutap.com",
+          // Dec 15 2026: founding month and founder name as Candy gave them.
+          foundingDate: "2026-10",
+          founder: { "@type": "Person", name: "Candy" },
           // Dec 14 2026: the three profiles were opened and checked that day; each links back to shutap.com.
           sameAs: [
             "https://www.youtube.com/@ShutapOfficial",
