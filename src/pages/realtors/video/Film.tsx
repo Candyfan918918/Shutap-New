@@ -80,9 +80,11 @@ export type RealtorFilmProps = {
   onDone: () => void
   /** leave the camera and go back to the script */
   onBack: () => void
+  /** "Shoot now" (Dec 16 2026): the camera opens itself, and what "Before you film" says sits over the first shot until it is put away */
+  quick?: boolean
 }
 
-export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, marked, readyNote, onMade, onSaved, onDone, onBack }: RealtorFilmProps) {
+export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, marked, readyNote, onMade, onSaved, onDone, onBack, quick = false }: RealtorFilmProps) {
   const total = shots.length
   const [phase, setPhase] = useState<Phase>('ask')
   const [facing, setFacing] = useState<Facing>(facingFor(shots[0]?.move ?? '', camera))
@@ -132,6 +134,9 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
   const scroller = useRef<HTMLDivElement | null>(null)
   const words = useRef<HTMLParagraphElement | null>(null)
   const [travel, setTravel] = useState(0)
+  // "Shoot now": the get-ready list shows over the first shot until "Got it"
+  const [prep, setPrep] = useState<boolean>(quick)
+  const autoOn = useRef(false)
   const toggleTips = () => { const next = !tips; setTips(next); try { localStorage.setItem(TIPS_KEY, next ? 'on' : 'off') } catch { /* noop */ } ev('rv_tips', { on: next }) }
 
   // the shots filmed before a phone call or a closed tab come back
@@ -140,12 +145,15 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
     void keptClips(clipKey, total).then((kept) => {
       // every kept shot comes back in its own place, gaps and all
       const had = kept.filter(Boolean).length
+      // "Shoot now" with nothing filmed before: no "Before you film" screen, the camera opens (the phone asks for it here)
+      if (!gone && !had && quick && !autoOn.current) { autoOn.current = true; void turnOn() }
       if (gone || !had) return
       setClips((c) => (c.some(Boolean) ? c : Array.from({ length: total }, (_, i) => kept[i] ?? null)))
       setBack(had)
       ev('rv_shots_back', { n: had, of: total })
     })
     return () => { gone = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clipKey, total])
 
   const stopCamera = useCallback(() => {
@@ -393,8 +401,10 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
             {!(prompter && recording) && <p className="rv-how">{guide.how}</p>}
             {!(prompter && recording) && <p className="act">{shot.move}</p>}
             {/* tips for this room, this camera and these seconds: put away while recording, so only the line is left to read */}
-            {!recording && tips && <ul className="rv-tips">{guide.tips.map((t) => <li key={t}>{t}</li>)}</ul>}
-            {!recording && <button type="button" className="rv-tips-toggle" onClick={toggleTips}>{tips ? 'Hide tips' : 'Show tips'}</button>}
+            {/* "Shoot now": what "Before you film" would have said, over the first shot, until it is put away */}
+            {!recording && prep && !filmed && <><p className="rv-read">Before you film</p><ul className="rv-tips">{plan.prep.map((t) => <li key={t}>{t}</li>)}</ul><button type="button" className="rv-tips-toggle" onClick={() => { setPrep(false); ev('rv_prep_ok') }}>Got it</button></>}
+            {!recording && !(prep && !filmed) && tips && <ul className="rv-tips">{guide.tips.map((t) => <li key={t}>{t}</li>)}</ul>}
+            {!recording && !(prep && !filmed) && <button type="button" className="rv-tips-toggle" onClick={toggleTips}>{tips ? 'Hide tips' : 'Show tips'}</button>}
           </div>
           <button type="button" className="sb-glass sb-round" aria-label={facing === 'front' ? 'Flip to back camera' : 'Flip to front camera'} disabled={recording} onClick={() => void flip()}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9a8 8 0 0 1 14-3l2 2" /><path d="M20 4v4h-4" /><path d="M20 15a8 8 0 0 1-14 3l-2-2" /><path d="M4 20v-4h4" /></svg>
