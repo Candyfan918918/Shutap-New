@@ -26,7 +26,7 @@ import { anonSessionId } from '@/pages/home/joke/jokeClient'
 import { LoadingDots, SignInButtons, SignInLegal } from '@/components/signin/SignIn'
 import {
   deleteMyRealtorVideo, getMyBoard, getMyRealtorCreations, getMyRealtorHome, keepMyScriptLine, lockMyScriptLine, markMyRealtorVideo, readListingSheet, readyToFilm, realtorVideoStored, realtorVideoUploadLink,
-  recordMyRealtorVideo, refreshMyListing, saveMyAgentCard, saveMyListing, setMyListingStatus, touchMyScriptLine, writeMyScript, type MyBoard, type MyScript, type ReadListingSheetResult, type RealtorCreation,
+  recordMyRealtorVideo, refreshMyListing, saveMyAgentCard, saveMyListing, setMyListingStatus, touchMyScriptLine, writeMyScript, claimQuickScript, writeGuestQuickScript, type GuestQuickScript, type MyBoard, type MyScript, type ReadListingSheetResult, type RealtorCreation,
 } from '@/lib/realtors-video.functions'
 import { CHIP_MAX, DETAILS_MAX, EMPTY_FACTS, FACT_FIELDS, SAY_MAX, type FactKey, type Facts } from '@/lib/realtors/video/facts'
 import { CAMERAS, ROOM_KEYS, STATUSES, TONES, cameraAllowed, defaultLength, lengthLabel, propertyKind, roomName, roomsFor, shootByKey, shootsFor, unitFor, type Length, type RoomKey, type SaleStatus, type ShootKey, type VideoCamera, type VideoTone } from '@/lib/realtors/video/shoots'
@@ -50,7 +50,7 @@ import './video.css'
 
 export const RV_PATH = '/realtors'
 
-type Step = 'welcome' | 'link' | 'paste' | 'sheet' | 'signin' | 'board' | 'status' | 'video' | 'how' | 'story' | 'script' | 'agent' | 'film' | 'creations' | 'limit' | 'crisis'
+type Step = 'welcome' | 'link' | 'paste' | 'sheet' | 'signin' | 'gfilm' | 'board' | 'status' | 'video' | 'how' | 'story' | 'script' | 'agent' | 'film' | 'creations' | 'limit' | 'crisis'
 const BACK: Partial<Record<Step, Step>> = { link: 'welcome', paste: 'link', sheet: 'link', signin: 'sheet', status: 'board', video: 'board', how: 'video', story: 'how', script: 'story', agent: 'script', creations: 'board', limit: 'board' }
 /** The screens that need an account and a saved listing. */
 const AFTER_SIGNIN: Step[] = ['board', 'status', 'video', 'how', 'story', 'script', 'agent', 'film', 'creations', 'limit', 'crisis']
@@ -96,10 +96,14 @@ type Draft = {
   quick?: boolean
   /** this script came from "Shoot now": the camera opens itself and "Before you film" sits over the first shot */
   quick_film?: boolean
+  /** "Shoot now" before sign-up (Candy, Dec 16 2026: "after the shoot is done, sign in to download"): the script written for this visitor, signed by the server. `claimed` once they signed in and it was kept under their account. */
+  guest?: (GuestQuickScript & { claimed?: boolean }) | null
+  /** the address that script was written for: the same home asked again gets the same script, and the shots filmed for it */
+  guest_for?: string
 }
 const EMPTY: Draft = { step: 'welcome', link: '', source: 'typed', url: null, host: null, facts: EMPTY_FACTS, details: [], offered: [], must_say: [], never_say: [], status: 'listed', filmable: true, open_read: false, id: null, shoot: null, length: 15, tone: 'funny', camera: 'me', rooms: [...ROOM_KEYS], story: '', script_id: null, card_asked: false }
 const DRAFT_KEY = 'shutap_rv_draft'
-const STEPS = new Set<string>(['welcome', 'link', 'paste', 'sheet', 'signin', ...AFTER_SIGNIN])
+const STEPS = new Set<string>(['welcome', 'link', 'paste', 'sheet', 'signin', 'gfilm', ...AFTER_SIGNIN])
 
 function readDraft(): Draft {
   try {
@@ -237,9 +241,25 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
   // the shorter first video (Dec 16 2026): dark behind the quickshoot flag, admins see it
   const [flagOn, setFlagOn] = useState(false)
   useEffect(() => { let gone = false; void getFlags().then((f) => { if (!gone) setFlagOn(!!f?.quickshoot) }).catch(() => {}); return () => { gone = true } }, [])
-  const quick = quickShootSeen({ quickshoot: flagOn }, admin)
+  // ?quick=1 shows it in this browser tab while it is dark, so the founder can test it signed out
+  const [preview, setPreview] = useState(false)
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search)
+      if ((q.get('quick') ?? '').replace(/^"|"$/g, '') === '1') sessionStorage.setItem('shutap_quick', '1')
+      setPreview(sessionStorage.getItem('shutap_quick') === '1')
+    } catch { /* a preview is a convenience */ }
+  }, [])
+  const quick = quickShootSeen({ quickshoot: flagOn }, admin) || preview
+  // sign in to save: the sheet over the finished video, and the video made before signing in
+  const [askSign, setAskSign] = useState(false)
+  const [claimNote, setClaimNote] = useState<string | null>(null)
+  const claiming = useRef(false)
+  const guestMade = useRef<MadeVideo | null>(null)
+  const stepNow = useRef<Step>('welcome')
 
   const step = d.step
+  stepNow.current = step
   useEffect(() => { onStep?.(desk ? 'desk' : step) }, [desk, step, onStep])
   const go = (s: Step, keepNote = false) => { if (!keepNote) setNote(null); if (s !== 'board') setGood(null); setD((x) => ({ ...x, step: s })); ev('rv_step', { step: s }); try { window.scrollTo({ top: 0 }) } catch { /* noop */ } }
   // a start button lower on the page: open the first step, never back to the top (Dec 9 2026)
@@ -257,6 +277,8 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
   useEffect(() => {
     let was = readDraft()
     if (was.step === 'film') was = { ...was, step: 'script' }
+    // a guest's video already kept under the account is an ordinary script from here on
+    if (was.step === 'gfilm' && (was.guest?.claimed || !was.guest)) was = { ...was, step: was.guest?.claimed && was.script_id ? 'script' : was.facts.address ? 'sheet' : 'welcome', guest: null }
     // from a guide's paste box: ?url= comes in already typed, ?text=1 opens
     // "paste the text". Read once (the address is cleaned right after), kept
     // in a ref so a second run of this effect still has it.
@@ -302,6 +324,8 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
       if (!r.open) return
       setUsage(r.usage); setAgent(r.agent); setPaid(r.paid); setAdmin(r.admin)
       if (r.agent) setCard(r.agent)
+      // a guest who just signed in over their finished video: the claim sets the listing and the script
+      if (stepNow.current === 'gfilm') return
       const sc = r.script
       setScript(sc)
       setD((x) => {
@@ -329,7 +353,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
   // old draft): back to the last screen a visitor can use
   useEffect(() => {
     if (!ready || !loaded || userId) return
-    setD((x) => (AFTER_SIGNIN.includes(x.step) ? { ...x, step: x.facts.address ? 'sheet' : 'welcome', id: null, script_id: null } : x))
+    setD((x) => (AFTER_SIGNIN.includes(x.step) && x.step !== 'crisis' ? { ...x, step: x.facts.address ? 'sheet' : 'welcome', id: null, script_id: null } : x))
   }, [ready, loaded, userId])
 
   function take(r: Extract<ReadListingSheetResult, { ok: true }>) {
@@ -432,8 +456,72 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     const wantQuick = choice === 'shoot'
     patch({ quick: wantQuick })
     if (userId) void save(wantQuick)
+    // "Shoot now" before sign-up: straight to the script and the camera; signing in comes when the video is saved
+    else if (wantQuick) void shootNowGuest()
     else go('signin')
   }
+
+  const sheetNow = () => ({ source: d.source, url: d.url, facts: d.facts, details: d.details, must_say: d.must_say, never_say: d.never_say, status: d.status })
+
+  /** "Yes. Shoot now" for a visitor who has not signed up (Candy, Dec 16
+   *  2026: "after the shoot is done, sign in to download"). What cannot be
+   *  written for a guest goes to the sign-in screen, the path as it was. */
+  async function shootNowGuest() {
+    const q = quickPick(d.status)
+    // the same home again (they came back from the camera): the script they have, and the shots kept on this phone
+    if (d.guest && !d.guest.claimed && d.guest.shoot === q.shoot && d.guest_for === d.facts.address.trim()) { setAskSign(false); go('gfilm'); return }
+    ev('rv_write_tap', { shoot: q.shoot, tone: q.tone, has_story: false, again: false, quick: true, guest: true })
+    setBusy(WRITING)
+    const r = await writeGuestQuickScript({ data: { listing: sheetNow(), anon_session_id: anonSessionId() } }).catch(() => null)
+    setBusy(null)
+    ev('rv_write_result', r ? (r.ok ? { ok: true, shots: r.script.shots.length, quick: true, guest: true } : { ok: false, reason: r.reason, quick: true, guest: true }) : { ok: false, reason: 'no_answer', quick: true, guest: true })
+    if (r?.ok) {
+      guestMade.current = null
+      setMade(false); setAskSign(false); setClaimNote(null)
+      setD((x) => ({ ...x, step: 'gfilm', quick: false, guest: r.script, guest_for: x.facts.address.trim(), shoot: r.script.shoot, length: r.script.length, tone: r.script.tone, camera: r.script.camera, story: '' }))
+      ev('rv_film_tap', { shoot: r.script.shoot, tone: r.script.tone, edited: 0, locked: 0, quick: true, guest: true })
+      ev('rv_step', { step: 'gfilm' })
+      try { window.scrollTo({ top: 0 }) } catch { /* noop */ }
+      return
+    }
+    if (r?.reason === 'crisis') { go('crisis'); return }
+    if (r?.reason === 'chips') { setNote(`Change this before we write: “${r.chips[0]!.chip}” describes people (“${r.chips[0]!.word}”). Describe the home instead.`); return }
+    if (r?.reason === 'no_address') { setNote('Add the address first.'); return }
+    if (!r || r.reason === 'failed') { setNote('We couldn’t write your script just now. Try again.'); return }
+    // too many for one day, or not available to a guest: sign in first, then it carries on to the camera
+    go('signin')
+  }
+
+  /** The guest signed in over their finished video: keep the listing and the
+   *  script under the account, count the video, and let it be saved. */
+  async function claim() {
+    const g = d.guest
+    if (!g || g.claimed || claiming.current) return
+    claiming.current = true
+    setClaimNote(null)
+    const { claimed: _c, ...scriptIn } = g
+    void _c
+    const r = await claimQuickScript({ data: { listing: sheetNow(), script: scriptIn } }).catch(() => null)
+    claiming.current = false
+    ev('rv_quick_claim', r ? (r.ok ? { ok: true } : { ok: false, reason: r.reason }) : { ok: false, reason: 'no_answer' })
+    if (!r) { setClaimNote('That didn’t go through. Check your connection and try again.'); return }
+    if (!r.ok) {
+      if (r.reason === 'limited') { setUsage(r.usage); setAskSign(false); go('limit'); return }
+      setClaimNote(r.reason === 'not_set_up' ? NOT_SET_UP : 'We couldn’t save that to your account. Try again.')
+      return
+    }
+    const l = r.listing
+    setScript(r.script); setUsage(r.usage); setAskSign(false)
+    setOpenTime(l.facts.open_house)
+    setD((x) => ({ ...x, id: l.id, facts: l.facts, details: l.details, must_say: l.must_say, never_say: l.never_say, script_id: r.script.id, guest: x.guest ? { ...x.guest, claimed: true } : x.guest }))
+    // the video made before signing in is counted and kept now
+    if (guestMade.current) videoMade(guestMade.current, r.script)
+  }
+  // signed in (in place, or back from Google or Apple) on a guest's video: claim it
+  useEffect(() => {
+    if (loaded && ready && userId && step === 'gfilm' && d.guest && !d.guest.claimed) void claim()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, ready, userId, step, d.guest?.claimed])
 
   /** "Yes. Shoot now" (Dec 16 2026): the first video of the listing's status
    *  on defaults, written from the listing alone, then the camera. Whatever
@@ -737,12 +825,14 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
 
   /** The video was made on this phone: count it on the plan and keep it 30
    *  days in My creations, in the background; saving to the phone never waits. */
-  function videoMade(v: MadeVideo) {
-    if (!script) return
+  function videoMade(v: MadeVideo, sc: MyScript | null = script) {
+    // a guest's video waits here until they sign in to save it
+    guestMade.current = v
     setMade(true)
+    if (!sc) return
     const withCard = paid && hasCard(agent)
     video.current = (async () => {
-      const rec = await recordMyRealtorVideo({ data: { script_id: script.id, seconds: Math.min(180, v.seconds), ext: v.ext, audio: v.audio, facing: v.facing, style: v.style, shots: v.shots, card: withCard } }).catch(() => null)
+      const rec = await recordMyRealtorVideo({ data: { script_id: sc.id, seconds: Math.min(180, v.seconds), ext: v.ext, audio: v.audio, facing: v.facing, style: v.style, shots: v.shots, card: withCard } }).catch(() => null)
       if (!rec?.ok) { ev('rv_film_problem', { what: 'not_counted', detail: rec ? rec.reason : 'no_answer' }); return null }
       if (rec.usage) setUsage(rec.usage)
       void (async () => {
@@ -1158,6 +1248,15 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
             onMade={videoMade} onSaved={videoSaved}
             onDone={() => { if (made) { setGood('Your video is in My creations for 30 days. Post it while the listing is fresh.'); go('board') } else go('script') }} onBack={() => go('script')}
           />
+        ) : step === 'gfilm' && d.guest ? (
+          <RealtorFilm
+            clipKey={clipKey({ shots: d.guest.shots }, d.guest.camera)} title={videoTitle(d.facts.address, d.guest.shoot)} shots={d.guest.shots} camera={d.guest.camera} tone={d.guest.tone} shoot={d.guest.shoot}
+            end={end} quick marked={false}
+            // sign in to save (Candy, Dec 16 2026): the video is made and played first
+            saveGate={d.guest.claimed ? null : { label: 'Sign in free to save your video', onAsk: () => { ev('rv_save_gate'); setAskSign(true) } }}
+            onMade={(v) => videoMade(v, d.guest?.claimed ? script : null)} onSaved={videoSaved}
+            onDone={() => { if (d.guest?.claimed) { if (made) setGood('Your video is in My creations for 30 days. Post it while the listing is fresh.'); patch({ guest: null }); go('board') } else go('sheet') }} onBack={() => go(d.guest?.claimed ? 'board' : 'sheet')}
+          />
         ) : step === 'creations' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">My <b>creations</b></h1><p className="sb-sub">We keep each video for 30 days, then delete it. Download the ones you want to keep.</p></div>
@@ -1200,6 +1299,23 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
           <div className="sb-screen">
             <div className="sb-mid" style={{ alignItems: 'center' }}><p className="sb-note">Let’s pick that up again.</p></div>
             <div className="sb-foot"><button type="button" className="sb-btn" onClick={() => go(d.id ? 'video' : 'link')}>{d.id ? 'Pick your video' : 'Start with your listing'}</button></div>
+          </div>
+        )}
+        {step === 'gfilm' && askSign && !d.guest?.claimed && (
+          <div className="rv-gate" role="dialog" aria-modal="true" aria-label="Sign in to save your video">
+            <div className="rv-gate-sheet">
+              <p className="sb-eyebrow">FIRST 3 VIDEOS FREE</p>
+              <h1 className="sb-h1">Sign in free to <b>save your video</b></h1>
+              {userId ? <><LoadingDots label="Saving to your account" />{claimNote && <><p className="rv-warn" role="status">{claimNote}</p><button type="button" className="sb-btn" onClick={() => void claim()}>Try again</button></>}</> : (
+                <div className="sb-si-in"><SignInButtons where="realtors_video" onBefore={() => rememberReturnTo(RV_PATH)} onSignedIn={() => {}} /></div>
+              )}
+              <ul className="sb-si-trust">
+                <li>No card needed</li>
+                <li>Your shots stay on this phone</li>
+              </ul>
+              <SignInLegal />
+              <button type="button" className="sb-quiet" onClick={() => setAskSign(false)}>Not now</button>
+            </div>
           </div>
         )}
       </div>

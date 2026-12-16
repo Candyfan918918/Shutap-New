@@ -193,42 +193,47 @@ export const saveMyListing = createServerFn({ method: 'POST' })
     const admin = await adminDb()
     const { realtorsVideoOpenFor } = await import('./realtors/video/open')
     if (!(await realtorsVideoOpenFor(admin, userId))) return { ok: false, reason: 'off' }
-    const l = data.listing
-    // the sample listing keeps its own facts, whatever was typed over them:
-    // a try is a try of that home, never a free video of another
-    const sample = l.source === 'link' && isSampleUrl(l.url)
-    const facts = sample ? { ...SAMPLE_FACTS } : cleanFacts(l.facts)
-    if (facts.address.length < 3) return { ok: false, reason: 'no_address' }
-    const url = sample ? SAMPLE_LINK : l.source === 'link' ? safeListingUrl(l.url ?? '') : null
-    const now = new Date().toISOString()
-    const row = {
-      // where it was read from: the site's name for a link, else 'pasted' or 'typed'
-      user_id: userId, source: url ? new URL(url).hostname.replace(/^www\./, '') : l.source === 'pasted' ? 'pasted' : 'typed', url, facts,
-      details: sample ? [...SAMPLE_DETAILS] : cleanChips(l.details, DETAILS_MAX), must_say: cleanChips(l.must_say, SAY_MAX), never_say: cleanChips(l.never_say, SAY_MAX),
-      status: l.status ?? 'listed', updated_at: now,
-    }
-    let id = l.id ?? null
-    if (id) {
-      const { data: own, error } = await admin.from('realtor_listings').select('id').eq('id', id).eq('user_id', userId).maybeSingle()
-      if (error) return { ok: false, reason: missingTable(error) ? 'not_set_up' : 'failed' }
-      if (!own) id = null
-    }
-    if (!id && url) {
-      const { data: same, error } = await admin.from('realtor_listings').select('id').eq('user_id', userId).eq('url', url).order('created_at', { ascending: false }).limit(1).maybeSingle()
-      if (error) return { ok: false, reason: missingTable(error) ? 'not_set_up' : 'failed' }
-      id = (same as { id: string } | null)?.id ?? null
-    }
-    const q = id
-      ? admin.from('realtor_listings').update(row).eq('id', id).eq('user_id', userId).select('*').maybeSingle()
-      : admin.from('realtor_listings').insert({ ...row, read_at: l.source === 'typed' ? null : now }).select('*').maybeSingle()
-    const { data: saved, error } = await q
-    if (error || !saved) {
-      if (error) console.error('[realtors-video] listing save failed', error.message)
-      return { ok: false, reason: missingTable(error) ? 'not_set_up' : 'failed' }
-    }
-    await track(admin, { subject: 'user:' + userId, userId }, 'realtor_listing_saved', { source: row.source, sample, again: !!id, facts: filled(facts), details: row.details.length, must_say: row.must_say.length, never_say: row.never_say.length, status: row.status })
-    return { ok: true, listing: asSaved(saved) }
+    return saveListingFor(admin, userId, data.listing)
   })
+
+/** The save itself, for an account already checked (also used when a guest's
+ *  "Shoot now" video is claimed at sign-in). */
+async function saveListingFor(admin: any, userId: string, l: z.infer<typeof SheetIn>): Promise<SaveListingResult> {
+  // the sample listing keeps its own facts, whatever was typed over them:
+  // a try is a try of that home, never a free video of another
+  const sample = l.source === 'link' && isSampleUrl(l.url)
+  const facts = sample ? { ...SAMPLE_FACTS } : cleanFacts(l.facts)
+  if (facts.address.length < 3) return { ok: false, reason: 'no_address' }
+  const url = sample ? SAMPLE_LINK : l.source === 'link' ? safeListingUrl(l.url ?? '') : null
+  const now = new Date().toISOString()
+  const row = {
+    // where it was read from: the site's name for a link, else 'pasted' or 'typed'
+    user_id: userId, source: url ? new URL(url).hostname.replace(/^www\./, '') : l.source === 'pasted' ? 'pasted' : 'typed', url, facts,
+    details: sample ? [...SAMPLE_DETAILS] : cleanChips(l.details, DETAILS_MAX), must_say: cleanChips(l.must_say, SAY_MAX), never_say: cleanChips(l.never_say, SAY_MAX),
+    status: l.status ?? 'listed', updated_at: now,
+  }
+  let id = l.id ?? null
+  if (id) {
+    const { data: own, error } = await admin.from('realtor_listings').select('id').eq('id', id).eq('user_id', userId).maybeSingle()
+    if (error) return { ok: false, reason: missingTable(error) ? 'not_set_up' : 'failed' }
+    if (!own) id = null
+  }
+  if (!id && url) {
+    const { data: same, error } = await admin.from('realtor_listings').select('id').eq('user_id', userId).eq('url', url).order('created_at', { ascending: false }).limit(1).maybeSingle()
+    if (error) return { ok: false, reason: missingTable(error) ? 'not_set_up' : 'failed' }
+    id = (same as { id: string } | null)?.id ?? null
+  }
+  const q = id
+    ? admin.from('realtor_listings').update(row).eq('id', id).eq('user_id', userId).select('*').maybeSingle()
+    : admin.from('realtor_listings').insert({ ...row, read_at: l.source === 'typed' ? null : now }).select('*').maybeSingle()
+  const { data: saved, error } = await q
+  if (error || !saved) {
+    if (error) console.error('[realtors-video] listing save failed', error.message)
+    return { ok: false, reason: missingTable(error) ? 'not_set_up' : 'failed' }
+  }
+  await track(admin, { subject: 'user:' + userId, userId }, 'realtor_listing_saved', { source: row.source, sample, again: !!id, facts: filled(facts), details: row.details.length, must_say: row.must_say.length, never_say: row.never_say.length, status: row.status })
+  return { ok: true, listing: asSaved(saved) }
+}
 
 /** The agent's most recent listing, for coming back on another phone. */
 export const getMyListing = createServerFn({ method: 'POST' })
@@ -931,4 +936,117 @@ export const refreshMyListing = createServerFn({ method: 'POST' })
     // which facts changed, never what they are
     await track(a.admin, me(a), 'realtor_listing_refreshed', { host, found: true, changed: changed.length, fields: changed.map((c) => c.key).join(','), price: changed.some((c) => c.key === 'price'), filmable })
     return { ok: true, host, facts, details, status, filmable }
+  })
+
+/* ───────── "Shoot now" before sign-up (Dec 16 2026) ─────────
+   Candy: "after the shoot is done, sign in to download". A guest confirms
+   the listing, taps "Yes. Shoot now", gets a script on the defaults and films
+   it; signing in comes when they save the video. Nothing of a guest's is
+   stored: the script goes to their browser signed, and comes back at sign-in.
+   Each guest script is counted against the browser and its network, in the
+   same table and at the same numbers as listing reads, under its own name. */
+import { quickPick } from './realtors/video/quick'
+import { checkQuick, quickPayload, signQuick } from './realtors/video/quick-sign'
+
+const signKey = (): string => process.env.SUPABASE_SERVICE_ROLE_KEY ?? ''
+
+export type GuestQuickScript = { shoot: ScriptAsk['shoot']; tone: VideoTone; length: Length; camera: ScriptAsk['camera']; shots: ScriptShot[]; sig: string }
+export type WriteGuestQuickResult =
+  | { ok: true; script: GuestQuickScript }
+  | { ok: false; reason: 'off' | 'unavailable' | 'no_address' | 'slow_down' | 'crisis' | 'not_set_up' | 'failed' }
+  | { ok: false; reason: 'chips'; chips: { chip: string; word: string }[] }
+
+/** Write the "Shoot now" script for a visitor who has not signed up: the
+ *  first video of the listing's status, on the defaults, from the sheet they
+ *  confirmed. Capped per browser and per network. */
+export const writeGuestQuickScript = createServerFn({ method: 'POST' })
+  .inputValidator((d: unknown) => z.object({ listing: SheetIn, anon_session_id: z.string().max(64).optional() }).parse(d))
+  .handler(async ({ data }): Promise<WriteGuestQuickResult> => {
+    const admin = await adminDb()
+    const who = await reader(data.anon_session_id ?? null)
+    const { realtorsVideoOpenFor } = await import('./realtors/video/open')
+    if (!(await realtorsVideoOpenFor(admin, who?.userId ?? null))) return { ok: false, reason: 'off' }
+    if (!who || !signKey()) return { ok: false, reason: 'unavailable' }
+    const l = data.listing
+    const sample = l.source === 'link' && isSampleUrl(l.url)
+    const facts = sample ? { ...SAMPLE_FACTS } : cleanFacts(l.facts)
+    if (facts.address.length < 3) return { ok: false, reason: 'no_address' }
+    const sheet = { facts, details: sample ? [...SAMPLE_DETAILS] : cleanChips(l.details, DETAILS_MAX), must_say: cleanChips(l.must_say, SAY_MAX), never_say: cleanChips(l.never_say, SAY_MAX) }
+    const { guardStory, writeScriptLab } = await import('./realtors/video/script.server')
+    const { chipProblems } = await import('./realtors/video/script')
+    // the Guard overrides everything
+    const guard = await guardStory(facts.open_house)
+    if (guard.crisis) { await track(admin, who, 'realtor_guard_blocked', { category: guard.category, guest: true }); return { ok: false, reason: 'crisis' } }
+    const chips = chipProblems(sheet)
+    if (chips.length) return { ok: false, reason: 'chips', chips }
+    // counted before anything is written: a browser and its network each have a day's number
+    const { today } = await import('./bits/tier.server')
+    const { ipSubjectKey } = await import('./jokes/session.server')
+    const net = who.userId ? null : ipSubjectKey()
+    const may = await takeRead(admin, { subject: `${who.subject}#quick`, userId: who.userId }, 'quick', today().day, net ? `${net}#quick` : null)
+    if (may !== 'ok') {
+      if (may === 'limit') await track(admin, who, 'realtor_limit_reached', { at: 'guest_script', reason: 'slow_down' })
+      return { ok: false, reason: may === 'limit' ? 'slow_down' : may === 'not_set_up' ? 'not_set_up' : 'failed' }
+    }
+    const pick = quickPick(l.status ?? 'listed')
+    const ask: ScriptAsk = { shoot: pick.shoot, tone: pick.tone, length: pick.length, camera: pick.camera, rooms: [], story: '', open_house: '' }
+    const run = await writeScriptLab(sheet, ask, [])
+    const { SCRIPT_PROMPT_VERSION } = await import('./realtors/video/prompts.server')
+    const about = { shoot: ask.shoot, tone: ask.tone, length: ask.length, camera: ask.camera, rooms: null, has_story: false, again: false, locked: 0, ms: run.ms, standard: run.standard, judge: run.judge, tier: 'guest', sample, guest: true, quick: true, version: SCRIPT_PROMPT_VERSION, drafts: run.candidates.map((c) => `${c.model}:${c.checks.length ? 'broke ' + c.checks.length : 'clean'}`).join(', ').slice(0, 200), lost: run.lost.join('; ').slice(0, 200) }
+    if (run.winner < 0) { await track(admin, who, 'realtor_script_failed', about); return { ok: false, reason: 'failed' } }
+    const shots = run.candidates[run.winner]!.script.shots
+    const sig = await signQuick(quickPayload(facts.address, pick, shots), signKey())
+    await track(admin, who, 'realtor_script_written', { model: run.candidates[run.winner]!.model, ...about })
+    return { ok: true, script: { ...pick, shots, sig } }
+  })
+
+const ShotIn = z.object({ room: z.string().max(120), move: z.string().max(600), seconds: z.number().min(1).max(60), line: z.string().max(1200), text: z.string().max(400), how: z.string().max(300).optional() })
+
+export type ClaimQuickResult =
+  | { ok: true; listing: SavedListing; script: MyScript; usage: RealtorUsage }
+  | { ok: false; reason: 'limited'; usage: RealtorUsage }
+  | { ok: false; reason: 'off' | 'sign_in' | 'no_address' | 'not_ours' | 'not_set_up' | 'failed' }
+
+/** A guest who filmed a "Shoot now" video has signed in to save it: keep
+ *  their listing and that script under the account. Only a script this
+ *  server wrote and signed for this listing is taken. The plan is checked
+ *  here, as "Film it" checks it for a signed-in agent. */
+export const claimQuickScript = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    listing: SheetIn,
+    script: z.object({ shoot: z.enum(SHOOT_KEYS), tone: z.enum(TONE_KEYS), length: z.number().refine((n) => (LENGTHS as readonly number[]).includes(n)), camera: z.enum(CAMERA_KEYS), shots: z.array(ShotIn).min(1).max(ROOM_KEYS.length + 1), sig: z.string().max(80) }),
+  }).parse(d))
+  .handler(async ({ data, context }): Promise<ClaimQuickResult> => {
+    const a = await agentOf(context)
+    if (a === 'sign_in' || a === 'off') return { ok: false, reason: a }
+    const s = data.script
+    const sample = data.listing.source === 'link' && isSampleUrl(data.listing.url)
+    const address = sample ? SAMPLE_FACTS.address : cleanFacts(data.listing.facts).address
+    const pick = { shoot: s.shoot, tone: s.tone, length: s.length as Length, camera: s.camera }
+    if (!(await checkQuick(quickPayload(address, pick, s.shots), s.sig, signKey()))) return { ok: false, reason: 'not_ours' }
+    // the plan first: a listing is not saved for a video the plan cannot keep
+    let usage: RealtorUsage
+    try { usage = await usageFor(a) } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e)
+      return { ok: false, reason: missingTable({ message: msg }) ? 'not_set_up' : 'failed' }
+    }
+    if (!sample && !mayFilm(usage, false)) {
+      await track(a.admin, me(a), 'realtor_limit_reached', { at: 'claim', reason: 'limited', tier: usage.tier, videos_used: usage.videos.used })
+      return { ok: false, reason: 'limited', usage }
+    }
+    const saved = await saveListingFor(a.admin, a.userId, { ...data.listing, id: undefined })
+    if (!saved.ok) return { ok: false, reason: saved.reason === 'no_address' ? 'no_address' : saved.reason === 'not_set_up' ? 'not_set_up' : 'failed' }
+    const { today } = await import('./bits/tier.server')
+    const { SCRIPT_PROMPT_VERSION } = await import('./realtors/video/prompts.server')
+    const { data: row, error } = await a.admin.from('realtor_scripts').insert({
+      user_id: a.userId, listing_id: saved.listing.id, shoot: s.shoot, tone: s.tone, length: s.length, camera: s.camera, rooms: [], story: '',
+      shots: s.shots, lines: {}, locks: [], prompt_version: SCRIPT_PROMPT_VERSION, tier: usage.tier, day: today().day,
+    }).select(SCRIPT_COLS).single()
+    if (error || !row) {
+      console.error('[realtors-video] claimed script insert failed', error?.message)
+      return { ok: false, reason: missingTable(error) ? 'not_set_up' : 'failed' }
+    }
+    await track(a.admin, me(a), 'realtor_quick_claimed', { script_id: row.id, shoot: s.shoot, tone: s.tone, sample })
+    return { ok: true, listing: saved.listing, script: asScript(row), usage: { ...usage, scripts_today: usage.scripts_today + 1 } }
   })
