@@ -262,11 +262,32 @@ export const recordVisit = createServerFn({ method: 'POST' })
       if (place) {
         await supabaseAdmin.from('visits').update({ region: place.region, city: place.city } as never)
           .eq('session_id', data.session_id).is('region', null).gte('started_at', new Date(Date.now() - 60_000).toISOString())
+        // tells the browser it needn't look the place up itself
+        geo.region = place.region
+        geo.city = place.city
       }
     }
     return { ok: true, geo, isRevisit }
   })
 
+
+/** A US visitor's browser reports its approximate state and city when the
+ *  server couldn't tell (see recordVisit). Only fills a recent visit of that
+ *  same browser session that has no state yet. */
+export const setVisitPlace = createServerFn({ method: 'POST' })
+  .inputValidator((d: unknown) => z.object({
+    session_id: z.string().min(1).max(120),
+    region: z.string().regex(/^[A-Z]{2}$/),
+    city: z.string().trim().max(80).nullable().optional(),
+  }).parse(d))
+  .handler(async ({ data }) => {
+    const supabaseAdmin = await adminOrNull()
+    if (!supabaseAdmin) return { ok: false }
+    const { error } = await supabaseAdmin.from('visits').update({ region: data.region, city: data.city || null } as never)
+      .eq('session_id', data.session_id).eq('country', 'US').is('region', null)
+      .gte('started_at', new Date(Date.now() - 10 * 60_000).toISOString())
+    return { ok: !error }
+  })
 
 // ---------- events ----------
 

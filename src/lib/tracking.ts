@@ -1,7 +1,7 @@
 // Client-side tracking wrapper. Fires visit + events into the DB via the
 // server fns AND (when configured) into PostHog. Silent no-op when things
 // aren't ready — never throws, never blocks render.
-import { recordVisit, trackEventFn, upsertMyProfile } from './tracking.functions'
+import { recordVisit, setVisitPlace, trackEventFn, upsertMyProfile } from './tracking.functions'
 import { phCapture, posthogIdentify } from './posthog'
 import { isProdHost } from './env'
 import { pixelSignUp } from './openai-pixel'
@@ -95,7 +95,11 @@ export async function recordVisitOnce(path: string): Promise<void> {
     }
   } catch { /* noop */ }
   try {
-    await recordVisit({ data: { session_id, path, referrer, landing_path, ...utm } })
+    const res = (await recordVisit({ data: { session_id, path, referrer, landing_path, ...utm } })) as { ok?: boolean; geo?: { country?: string | null; region?: string | null } } | undefined
+    // The server could not tell a US visitor's state (hosting passes only the
+    // country, and its own lookup can be rate-limited): ask from this browser,
+    // keep only state and city (see the privacy page).
+    if (res?.ok && res.geo?.country === 'US' && !res.geo.region) void lookUpPlace(session_id)
   } catch { /* noop */ }
 }
 
@@ -154,5 +158,17 @@ export async function syncProfileFromSession(
       name: full,
       provider,
     })
+  } catch { /* noop */ }
+}
+
+async function lookUpPlace(session_id: string): Promise<void> {
+  try {
+    const ctl = new AbortController()
+    const timer = setTimeout(() => ctl.abort(), 2500)
+    const r = await fetch('https://ipapi.co/json/', { signal: ctl.signal }).finally(() => clearTimeout(timer))
+    if (!r.ok) return
+    const j = (await r.json()) as { country_code?: string; region_code?: string; city?: string }
+    if (j.country_code !== 'US' || !j.region_code || !/^[A-Z]{2}$/.test(j.region_code)) return
+    await setVisitPlace({ data: { session_id, region: j.region_code, city: typeof j.city === 'string' ? j.city.slice(0, 80) : null } })
   } catch { /* noop */ }
 }
