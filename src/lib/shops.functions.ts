@@ -223,34 +223,38 @@ export const saveMyShop = createServerFn({ method: 'POST' })
     if (isAnon(context)) return { ok: false, reason: 'sign_in' }
     if (!(await shopsOpen(context))) return { ok: false, reason: 'off' }
     const { userId } = context as { userId: string }
-    const admin = await adminDb()
-    const s = data.shop
-    const row = {
-      user_id: userId, place_id: s.place_id, name: s.name, city: s.city, country: s.country, address: s.address || null, kind: s.place_id ? s.kind || null : null, website: s.website || null,
-      business_type: s.business_type, known_for: uniqueChips(s.known_for), voice: s.voice, length: s.length, camera: s.camera,
-      offer: s.offer, offer_text: s.offer === 'none' ? '' : s.offer_text, updated_at: new Date().toISOString(),
-    }
-    const { data: had } = await admin.from('shops').select('id, website, logo, logo_from').eq('user_id', userId).maybeSingle()
-    // The logo: the owner's own photo always wins and stays. Otherwise the
-    // icon from their website, fetched when there is none yet or the website
-    // changed. A site with no icon leaves the end card without a logo.
-    const was = had as { website: string | null; logo: string | null; logo_from: string | null } | null
-    let logoWhy = 'kept'
-    const logo: { logo?: string | null; logo_from?: string | null } = {}
-    if (s.logo) { logo.logo = s.logo; logo.logo_from = 'upload'; logoWhy = 'upload' }
-    else if (s.logo_clear) { logo.logo = null; logo.logo_from = null; logoWhy = 'cleared' }
-    if (!s.logo && (s.logo_clear || was?.logo_from !== 'upload') && row.website && (s.logo_clear || !was?.logo || was.website !== row.website)) {
-      const { fetchSiteLogo } = await import('./shops/logo.server')
-      const got = await fetchSiteLogo(row.website)
-      logoWhy = got.why
-      if (got.logo) { logo.logo = got.logo; logo.logo_from = 'website' }
-      else if (was?.logo_from === 'website' && was.website !== row.website) { logo.logo = null; logo.logo_from = null }
-    } else if (!s.logo && !row.website && was?.logo_from === 'website') { logo.logo = null; logo.logo_from = null; logoWhy = 'no_site' }
-    const { data: saved, error } = await admin.from('shops').upsert({ ...row, ...logo }, { onConflict: 'user_id' }).select(SHOP_COLS).single()
-    if (error || !saved) { console.error('[shops] save failed', error?.message); return { ok: false, reason: 'failed' } }
-    await track(admin, userId, had ? 'shop_updated' : 'shop_saved', { business_type: s.business_type, country: s.country, from_google: !!s.place_id, has_website: !!s.website, chips: row.known_for.length, voice: s.voice, length: s.length, camera: s.camera, offer: s.offer, logo: logoWhy, has_logo: !!(saved as { logo?: string | null }).logo })
-    return { ok: true, shop: shopFromRow(saved) }
+    return saveShopFor(await adminDb(), userId, data.shop)
   })
+
+/** The save itself, for an account already checked (also used when a guest's
+ *  "Shoot now" video is claimed at sign-in). */
+async function saveShopFor(admin: any, userId: string, s: z.infer<typeof ShopIn>): Promise<SaveShopResult> {
+  const row = {
+    user_id: userId, place_id: s.place_id, name: s.name, city: s.city, country: s.country, address: s.address || null, kind: s.place_id ? s.kind || null : null, website: s.website || null,
+    business_type: s.business_type, known_for: uniqueChips(s.known_for), voice: s.voice, length: s.length, camera: s.camera,
+    offer: s.offer, offer_text: s.offer === 'none' ? '' : s.offer_text, updated_at: new Date().toISOString(),
+  }
+  const { data: had } = await admin.from('shops').select('id, website, logo, logo_from').eq('user_id', userId).maybeSingle()
+  // The logo: the owner's own photo always wins and stays. Otherwise the
+  // icon from their website, fetched when there is none yet or the website
+  // changed. A site with no icon leaves the end card without a logo.
+  const was = had as { website: string | null; logo: string | null; logo_from: string | null } | null
+  let logoWhy = 'kept'
+  const logo: { logo?: string | null; logo_from?: string | null } = {}
+  if (s.logo) { logo.logo = s.logo; logo.logo_from = 'upload'; logoWhy = 'upload' }
+  else if (s.logo_clear) { logo.logo = null; logo.logo_from = null; logoWhy = 'cleared' }
+  if (!s.logo && (s.logo_clear || was?.logo_from !== 'upload') && row.website && (s.logo_clear || !was?.logo || was.website !== row.website)) {
+    const { fetchSiteLogo } = await import('./shops/logo.server')
+    const got = await fetchSiteLogo(row.website)
+    logoWhy = got.why
+    if (got.logo) { logo.logo = got.logo; logo.logo_from = 'website' }
+    else if (was?.logo_from === 'website' && was.website !== row.website) { logo.logo = null; logo.logo_from = null }
+  } else if (!s.logo && !row.website && was?.logo_from === 'website') { logo.logo = null; logo.logo_from = null; logoWhy = 'no_site' }
+  const { data: saved, error } = await admin.from('shops').upsert({ ...row, ...logo }, { onConflict: 'user_id' }).select(SHOP_COLS).single()
+  if (error || !saved) { console.error('[shops] save failed', error?.message); return { ok: false, reason: 'failed' } }
+  await track(admin, userId, had ? 'shop_updated' : 'shop_saved', { business_type: s.business_type, country: s.country, from_google: !!s.place_id, has_website: !!s.website, chips: row.known_for.length, voice: s.voice, length: s.length, camera: s.camera, offer: s.offer, logo: logoWhy, has_logo: !!(saved as { logo?: string | null }).logo })
+  return { ok: true, shop: shopFromRow(saved) }
+}
 
 /** My shop, or null before setup. `open` is false while the product is dark
  *  for this person. */
@@ -775,4 +779,107 @@ export const countCodeWord = createServerFn({ method: 'POST' })
     if (error) return { ok: false, code_says: Number(shop.code_says ?? 0) }
     await track(admin, userId, 'shop_code_said', { by: data.by, total: next })
     return { ok: true, code_says: next }
+  })
+
+/* ───────── "Shoot now" before sign-up (Dec 16 2026) ─────────
+   Candy: "after the shoot is done, sign in to download". A visitor confirms
+   their business, taps "Yes. Shoot now", gets one skit on the defaults and
+   films it; signing in comes when they save the video. Nothing of a guest's
+   is stored: the skit goes to their browser signed, and comes back at
+   sign-in. Each guest skit is counted against the browser (in the lookups
+   table, under its own name) and its network, like a guest's lookups. */
+import { QUICK_SHOP, quickSkitPayload } from './shops/quick'
+import { checkQuick, signQuick } from './realtors/video/quick-sign'
+
+/** Guest "Shoot now" skits one browser may have in a Pacific day. */
+export const GUEST_QUICK_SKITS_A_DAY = 3
+const quickKey = (): string => process.env.SUPABASE_SERVICE_ROLE_KEY ?? ''
+
+const SkitIn = z.object({
+  source: z.string().max(20), title: z.string().max(200), pitch: z.string().max(400), hook: z.string().max(300),
+  shots: z.array(z.object({ text: z.string().max(400), action: z.string().max(400) })).length(3), word: z.string().max(80), caption: z.string().max(300),
+})
+
+export type GuestQuickSkit = { skit: Skit; sig: string }
+export type WriteGuestQuickSkitResult = { ok: true; quick: GuestQuickSkit } | { ok: false; reason: 'off' | 'unavailable' | 'slow_down' | 'failed' }
+
+/** Write the "Shoot now" skit for a visitor who has not signed up: one skit
+ *  for the business they confirmed, on the defaults, with no story. */
+export const writeGuestQuickSkit = createServerFn({ method: 'POST' })
+  .inputValidator((d: unknown) => z.object({ shop: ShopIn, anon_session_id: z.string().max(64).optional() }).parse(d))
+  .handler(async ({ data }): Promise<WriteGuestQuickSkitResult> => {
+    const admin = await adminDb()
+    const who = await looker(data.anon_session_id ?? null)
+    if (!(await shopsOpenFor(admin, who?.userId ?? null))) return { ok: false, reason: 'off' }
+    if (!who || !quickKey()) return { ok: false, reason: 'unavailable' }
+    // counted before anything is written: a paid writer is never called on a guess
+    const { today } = await import('./bits/tier.server')
+    const day = today().day
+    const subject = `${who.subject}#quick`
+    const { count, error } = await admin.from('shop_lookups').select('id', { count: 'exact', head: true }).eq('subject', subject).eq('day', day)
+    if (error) { console.error('[shops] guest skit count failed', error.message); return { ok: false, reason: 'failed' } }
+    if ((count ?? 0) >= GUEST_QUICK_SKITS_A_DAY) return { ok: false, reason: 'slow_down' }
+    if (!who.userId) {
+      const { chargeNetwork } = await import('./bits/usage.server')
+      if ((await chargeNetwork(admin, 'guest', day).catch(() => 'limited' as const)) === 'limited') return { ok: false, reason: 'slow_down' }
+    }
+    const { error: insErr } = await admin.from('shop_lookups').insert({ subject, user_id: who.userId, kind: 'search', day })
+    if (insErr) { console.error('[shops] guest skit count insert failed', insErr.message); return { ok: false, reason: 'failed' } }
+    const s = data.shop
+    const shop: SkitShop = { name: s.name, city: s.city, country: s.country, business_type: s.business_type, kind: s.place_id ? s.kind || null : null, known_for: uniqueChips(s.known_for), ...QUICK_SHOP }
+    const { writeSkits } = await import('./shops/skit.server')
+    const { todaysTopics } = await import('./shops/topics.server')
+    const topics = await todaysTopics(admin, day)
+    const result = await writeSkits(shop, { day: '', promote: '', idea: '', date: pacificDateLine(), avoid: [], topics })
+    const guestEvent = (name: string, properties: Record<string, unknown>) => admin.from('events').insert({ user_id: who.userId, session_id: who.userId ? null : who.subject.replace(/^anon:/, ''), name, product: 'smallbusiness', properties: { product: 'smallbusiness', guest: true, quick: true, ...properties } }).then(() => {}, () => {})
+    const skit = result?.skits[0]
+    if (!result || !skit) { await guestEvent('shop_skits_failed', { again: false }); return { ok: false, reason: 'failed' } }
+    const sig = await signQuick(quickSkitPayload(shop, skit), quickKey())
+    await guestEvent('shop_skits_written', { again: false, has_day: false, has_promote: false, idea: false, ms: result.ms, standard: result.standard, topics: topics.length, tier: 'guest', voice: shop.voice, length: shop.length, camera: shop.camera, business_type: shop.business_type, source: skit.source })
+    return { ok: true, quick: { skit, sig } }
+  })
+
+export type ClaimQuickSkitResult =
+  | { ok: true; shop: Shop; set: SkitSet; usage: ShopUsage }
+  | { ok: false; reason: 'limited'; usage: ShopUsage }
+  | { ok: false; reason: 'off' | 'sign_in' | 'not_ours' | 'failed' }
+
+/** A guest who filmed a "Shoot now" video has signed in to save it: keep
+ *  their business (on the defaults, unless the account already has one, which
+ *  is left as it is) and that skit under the account, already picked. Only a
+ *  skit this server wrote and signed for this business is taken. */
+export const claimQuickSkit = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ shop: ShopIn, skit: SkitIn, sig: z.string().max(80) }).parse(d))
+  .handler(async ({ data, context }): Promise<ClaimQuickSkitResult> => {
+    if (isAnon(context)) return { ok: false, reason: 'sign_in' }
+    if (!(await shopsOpen(context))) return { ok: false, reason: 'off' }
+    const { userId } = context as { userId: string }
+    const admin = await adminDb()
+    const skit = data.skit as unknown as Skit
+    if (!(await checkQuick(quickSkitPayload(data.shop, skit), data.sig, quickKey()))) return { ok: false, reason: 'not_ours' }
+    let usage: ShopUsage
+    try { usage = await usageOf(admin, userId) } catch (e) { console.error('[shops] usage read failed', e instanceof Error ? e.message : e); return { ok: false, reason: 'failed' } }
+    // the plan first: nothing is saved for a video the plan cannot keep
+    if (usage.videos.cap !== null && usage.videos.used >= usage.videos.cap) {
+      await track(admin, userId, 'shop_limit_reached', { reason: 'limited', at: 'claim', tier: usage.tier, videos_used: usage.videos.used })
+      return { ok: false, reason: 'limited', usage }
+    }
+    const { data: had } = await admin.from('shops').select(SHOP_COLS).eq('user_id', userId).maybeSingle()
+    let shop: Shop
+    if (had) shop = shopFromRow(had)
+    else {
+      const saved = await saveShopFor(admin, userId, { ...data.shop, ...QUICK_SHOP })
+      if (!saved.ok) return { ok: false, reason: 'failed' }
+      shop = saved.shop
+    }
+    const { today } = await import('./bits/tier.server')
+    const { SKIT_PROMPT_VERSION } = await import('./shops/prompts.server')
+    const { data: row, error } = await admin.from('shop_skit_sets').insert({
+      user_id: userId, shop_id: shop.id, day: today().day, day_text: '', promote: '', idea: '', skits: [skit], picked: 0, prompt_version: SKIT_PROMPT_VERSION, tier: usage.tier,
+    }).select(SET_COLS).single()
+    if (error || !row) { console.error('[shops] claimed skit insert failed', error?.message); return { ok: false, reason: 'failed' } }
+    await track(admin, userId, 'shop_quick_claimed', { set_id: row.id, had_shop: !!had, source: skit.source })
+    await track(admin, userId, 'shop_skit_picked', { set_id: row.id, index: 0, source: skit.source, quick: true })
+    return { ok: true, shop, set: setFromRow(row), usage: { ...usage, sets_today: usage.sets_today + 1 } }
   })
