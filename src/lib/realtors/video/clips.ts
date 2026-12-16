@@ -10,7 +10,7 @@ const DB = 'shutap_rv_clips'
 const STORE = 'clips'
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000
 
-type Row = { id: string; key: string; i: number; type: string; bytes: ArrayBuffer; at: number }
+type Row = { id: string; key: string; i: number; type: string; bytes: ArrayBuffer; at: number; meta?: Record<string, unknown> }
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -80,4 +80,34 @@ export async function dropClips(key: string, from = 0): Promise<void> {
       if (gone.length) await run(db, 'readwrite', (s) => { for (const id of gone) s.delete(id) })
     } finally { db.close() }
   } catch { /* nothing to forget */ }
+}
+
+/* The finished video of a "Shoot now" made before signing in (Dec 16 2026,
+   Candy: "after sign in come back to same download final video page"). A
+   Google or Apple sign-in leaves the page and comes back; the finished video
+   is kept here so the agent or owner lands back on "Your video is ready"
+   with it, never on "Make my video" again. Kept under the same name as the
+   shots, in a place no shot uses, so forgetting the shots forgets it too. */
+const FINAL = 1000
+
+/** Keep the finished video (and what was recorded about it). False when the phone would not. */
+export async function keepFinal(key: string, blob: Blob, meta: Record<string, unknown>): Promise<boolean> {
+  try {
+    const bytes = await blob.arrayBuffer()
+    const db = await open()
+    try { await run(db, 'readwrite', (s) => s.put({ id: `${key}:final`, key, i: FINAL, type: blob.type, bytes, at: Date.now(), meta } satisfies Row)) } finally { db.close() }
+    return true
+  } catch { return false }
+}
+
+/** The finished video kept under `key`, or null. */
+export async function keptFinal(key: string): Promise<{ blob: Blob; meta: Record<string, unknown> } | null> {
+  try {
+    const db = await open()
+    try {
+      const r = (await run(db, 'readonly', (s) => s.get(`${key}:final`) as IDBRequest<Row | undefined>)) as Row | undefined
+      if (!r?.bytes?.byteLength || Date.now() - r.at > KEEP_MS) return null
+      return { blob: new Blob([r.bytes], { type: r.type }), meta: r.meta ?? {} }
+    } finally { db.close() }
+  } catch { return null }
 }

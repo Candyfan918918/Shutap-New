@@ -19,7 +19,7 @@ import { trackEvent } from '@/lib/tracking'
 import { anonSessionId } from '@/pages/home/joke/jokeClient'
 import { LoadingDots, SignInButtons, SignInLegal } from '@/components/signin/SignIn'
 import { countCodeWord, deleteMyVideo, findMyShop, getMyWeek, setShopReminder, getMyCreations, getMyShop, getMySkits, keepSkitLine, pickMyShop, pickMySkit, saveMyShop, touchMySkitLine, writeMySkits, claimQuickSkit, writeGuestQuickSkit, type GuestQuickSkit, type Creation, type MyWeek, type Shop, type SkitSet } from '@/lib/shops.functions'
-import { WEEK_GOAL, BUSINESS_TYPES, CAMERAS, COUNTRIES, DEFAULT_LENGTH, LENGTHS, OFFERS, VOICES, type BusinessType, type Camera, type Country, type Length, type Offer, type Voice, placeOf, countryOfLocale } from '@/lib/shops/shop'
+import { WEEK_GOAL, BUSINESS_TYPES, CAMERAS, COUNTRIES, DEFAULT_LENGTH, LENGTHS, OFFERS, VOICES, type BusinessType, type Camera, type Country, type Length, type Offer, type Voice, placeOf, countryOfLocale, typeFromKind } from '@/lib/shops/shop'
 import { SOURCE_LABEL, skitLines, type LineKey, DO_KEYS, skitActions } from '@/lib/shops/skit'
 import type { ShopMatch } from '@/lib/shops/places.server'
 import type { ShopUsage } from '@/lib/shops/allowance'
@@ -199,6 +199,10 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     return () => { gone = true }
   }, [])
   const quick = quickShootSeen({ quickshoot: flagOn }, isAdmin) || preview
+  const quickRef = useRef(quick)
+  quickRef.current = quick
+  // typed in with no Google listing on the quick path: "What kind of business?" is asked, then back to the business
+  const typeThen = useRef(false)
   // sign in to save: the sheet over the finished video
   const [askSign, setAskSign] = useState(false)
   const [claimNote, setClaimNote] = useState<string | null>(null)
@@ -212,8 +216,8 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
   // a start button lower on the page: open the first question, never back to the top (Dec 9 2026)
   useEffect(() => {
     if (!startRequest) return
-    setD((x) => (x.step === 'welcome' ? { ...x, step: 'type' } : x))
-    ev('sb_step', { step: 'type' })
+    setD((x) => (x.step === 'welcome' ? { ...x, step: quickRef.current ? 'where' : 'type' } : x))
+    ev('sb_step', { step: quickRef.current ? 'where' : 'type' })
     try { window.scrollTo({ top: 0 }) } catch { /* noop */ }
   }, [startRequest])
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }))
@@ -312,6 +316,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     patch({ place_id: null, address: null, kind: null, country: d.country ?? countryOfLocale(typeof navigator !== 'undefined' ? navigator.language : null) })
     setNote(null)
     ev('sb_typed_in')
+    if (quick && !d.business_type) { typeThen.current = true; go('type'); return }
     go('confirm')
   }
 
@@ -324,7 +329,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     // what the listing and its reviews mention goes in as a start; the owner removes what is wrong
     const known = [...d.known_for, ...(r?.ok ? r.suggested : [])].filter((k, i, a) => a.findIndex((x) => x.toLowerCase() === k.toLowerCase()) === i).slice(0, 12)
     const at = placeOf(s.address)
-    patch({ place_id: s.place_id, name: s.name, address: s.address, kind: s.kind, city: at.city || d.city, country: at.country, website: d.website || s.website || '', known_for: known })
+    patch({ place_id: s.place_id, name: s.name, address: s.address, kind: s.kind, city: at.city || d.city, country: at.country, website: d.website || s.website || '', known_for: known, ...(quick && !d.business_type ? { business_type: typeFromKind(s.kind) ?? 'other' } : {}) })
     go('confirm')
   }
 
@@ -626,7 +631,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     setLi(li + 1)
   }
 
-  const back = BACK[step]
+  const back = quick && step === 'where' ? 'welcome' : BACK[step]
   const lit = PROGRESS[step]
   const free = !usage || usage.tier === 'free'
 
@@ -654,13 +659,13 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             <h1 className="sb-h1">The <b>creative team</b> your small business doesn’t have.</h1>
             <p className="sb-real">Your story, your face, your phone. <b>No AI actors:</b> you or your team film it.</p>
             <DemoWalk />
-            <button type="button" className="sb-btn" style={{ alignSelf: 'stretch' }} onClick={() => { ev('sb_start', { where: 'top', cta_words: ctaWords('smallbusiness', 'top') }); go('type') }}>{ctaWords('smallbusiness', 'top')}</button>
+            <button type="button" className="sb-btn" style={{ alignSelf: 'stretch' }} onClick={() => { ev('sb_start', { where: 'top', cta_words: ctaWords('smallbusiness', 'top') }); go(quick ? 'where' : 'type') }}>{ctaWords('smallbusiness', 'top')}</button>
             <p className="sb-note" style={{ marginTop: 12 }}>First 3 videos free · no card · <a href="#how" className="sb-link" onClick={() => ev('sb_how_link')}>how it works</a></p>
           </div>
         ) : step === 'type' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">What kind of <b>business?</b></h1></div>
-            <div className="sb-mid"><div className="sb-grid2">{BUSINESS_TYPES.map((t) => <button key={t.key} type="button" className="sb-tile" aria-pressed={d.business_type === t.key} onClick={() => { patch({ business_type: t.key }); go('where') }}>{t.name}</button>)}</div></div>
+            <div className="sb-mid"><div className="sb-grid2">{BUSINESS_TYPES.map((t) => <button key={t.key} type="button" className="sb-tile" aria-pressed={d.business_type === t.key} onClick={() => { patch({ business_type: t.key }); if (typeThen.current || (quick && d.name.trim() && (d.place_id || manual))) { typeThen.current = false; go('confirm') } else go('where') }}>{t.name}</button>)}</div></div>
           </div>
         ) : step === 'where' ? (
           <div className="sb-screen">
@@ -706,6 +711,15 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             <div className="sb-head"><h1 className="sb-h1">Is this <b>your business?</b></h1>{note && <p className="sb-sub">{note}</p>}</div>
             <div className="sb-mid">
               <div className="sb-card" style={{ cursor: 'default' }}><b style={{ fontSize: 19 }}>{d.name}</b><span>{[d.kind, d.address ?? d.city].filter(Boolean).join(' · ')}</span></div>
+              {/* the kind of business comes from the Google listing (Dec 16 2026): shown here to change, never asked first */}
+              {quick && !shop && (
+                <label className="sb-label" style={{ gap: 6 }}>Kind of business
+                  <select className="sb-input" style={{ fontSize: 16, padding: '12px 16px' }} value={d.business_type ?? ''} onChange={(e) => { patch({ business_type: e.target.value as BusinessType }); ev('sb_type_changed', { to: e.target.value }) }}>
+                    {!d.business_type && <option value="" disabled>Pick one</option>}
+                    {BUSINESS_TYPES.map((bt) => <option key={bt.key} value={bt.key}>{bt.name}</option>)}
+                  </select>
+                </label>
+              )}
               <p className="sb-small">Your videos can mention</p>
               {d.place_id && d.known_for.length > 0 && <p className="sb-note" style={{ textAlign: 'left', margin: 0 }}>From your Google listing. Tap any that are wrong to remove them.</p>}
               <div className="sb-pills">
@@ -730,9 +744,9 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
               {quick && !shop ? (
                 <>
                   {/* the shorter first video (Dec 16 2026): one choice after the business is confirmed */}
-                  <button type="button" className="sb-btn" onClick={() => confirmQuick('shoot')}>Yes. Shoot now</button>
+                  <button type="button" className="sb-btn" disabled={!d.business_type} onClick={() => confirmQuick('shoot')}>Yes. Shoot now</button>
                   <p className="sb-note">The camera opens with your lines and directions on screen.</p>
-                  <button type="button" className="sb-skip" onClick={() => confirmQuick('customize')}>Yes. Customize first</button>
+                  <button type="button" className="sb-skip" disabled={!d.business_type} onClick={() => confirmQuick('customize')}>Yes. Customize first</button>
                 </>
               ) : (
                 <button type="button" className="sb-btn" onClick={() => go(userId ? 'funny' : 'signin')}>Yes, that’s us</button>
@@ -912,7 +926,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             quick
             clipsKey={`sb-quick-${d.guest.sig.slice(0, 24)}`}
             // sign in to save (Candy, Dec 16 2026): the video is made and played first
-            saveGate={d.guest.claimed ? null : { label: 'Sign in free to save your video', onAsk: () => { ev('sb_save_gate'); setAskSign(true) } }}
+            saveGate={d.guest.claimed ? null : userId ? { label: claimNote ? 'Try again' : 'Saving to your account…', onAsk: () => void claim() } : { label: 'Sign in free to save your video', onAsk: () => { ev('sb_save_gate'); setAskSign(true) } }}
             onDone={(v) => { if (d.guest?.claimed) { if (v) setMade(true); patch({ guest: null }); go('done') } else go('confirm') }}
             onBack={() => { if (d.guest?.claimed) { patch({ guest: null }); go('lines') } else go('confirm') }}
           />

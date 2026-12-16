@@ -40,7 +40,7 @@ import { WordsEditor } from '@/components/shotedit/WordsEditor'
 import { ReadyExtras } from '@/components/shotedit/ReadyExtras'
 import { useShotEdit } from '@/components/shotedit/useShotEdit'
 import { fileName, give } from '@/pages/smallbusiness/Film'
-import { dropClip, dropClips, keepClip, keptClips } from '@/lib/realtors/video/clips'
+import { dropClip, dropClips, keepClip, keepFinal, keptClips, keptFinal } from '@/lib/realtors/video/clips'
 import { facingFor, prompterFor, type Facing } from '@/lib/realtors/video/film'
 import { PROMPTER_SPEEDS, filmPlan, needsPrompter, prompterSeconds, shotGuide } from '@/lib/realtors/video/guide'
 import type { ScriptShot } from '@/lib/realtors/video/script'
@@ -84,9 +84,11 @@ export type RealtorFilmProps = {
   quick?: boolean
   /** sign in to save (a guest's "Shoot now" video): the save button asks for it instead of saving */
   saveGate?: { label: string; onAsk: () => void } | null
+  /** a guest's "Shoot now" video: the finished video is kept on the phone, and comes back after a sign-in that left the page */
+  guest?: boolean
 }
 
-export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, marked, readyNote, onMade, onSaved, onDone, onBack, quick = false, saveGate = null }: RealtorFilmProps) {
+export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, marked, readyNote, onMade, onSaved, onDone, onBack, quick = false, saveGate = null, guest = false }: RealtorFilmProps) {
   const total = shots.length
   const [phase, setPhase] = useState<Phase>('ask')
   const [facing, setFacing] = useState<Facing>(facingFor(shots[0]?.move ?? '', camera))
@@ -147,9 +149,22 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
     void keptClips(clipKey, total).then((kept) => {
       // every kept shot comes back in its own place, gaps and all
       const had = kept.filter(Boolean).length
-      // "Shoot now" with nothing filmed before: no "Before you film" screen, the camera opens (the phone asks for it here)
-      if (!gone && !had && quick && !autoOn.current) { autoOn.current = true; void turnOn() }
-      if (gone || !had) return
+      if (gone) return
+      // back from signing in (Google and Apple leave the page): the finished video, on "Your video is ready"
+      if (guest) {
+        void keptFinal(clipKey).then((f) => {
+          if (gone || !f) { if (!gone && !had && !autoOn.current) { autoOn.current = true; void turnOn() } return }
+          const m = f.meta as { ext?: 'mp4' | 'webm'; seconds?: number; audio?: boolean; style?: TextStyleKey; facing?: Facing; notes?: ComposeResult['notes'] }
+          const ext = m.ext === 'webm' ? 'webm' : 'mp4'
+          setClips(Array.from({ length: total }, (_, i) => kept[i] ?? null))
+          setResult({ blob: f.blob, ext, url: URL.createObjectURL(f.blob) })
+          setPhase('ready')
+          ev('rv_final_back', { shots: total })
+          onMade?.({ blob: f.blob, ext, seconds: m.seconds ?? 0, audio: !!m.audio, notes: m.notes ?? ({} as ComposeResult['notes']), style: m.style ?? style, facing: m.facing ?? facing, shots: total } as MadeVideo)
+        })
+        if (!had) return
+      } else if (!had && quick && !autoOn.current) { autoOn.current = true; void turnOn() }
+      if (!had) return
       setClips((c) => (c.some(Boolean) ? c : Array.from({ length: total }, (_, i) => kept[i] ?? null)))
       setBack(had)
       ev('rv_shots_back', { n: had, of: total })
@@ -315,6 +330,8 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
       setPhase('ready')
       ev('rv_video_ready', { style: look, words_off: edit.words.off, cuts: edit.cuts.filter((c) => c.start || c.end).length, shots: total, seconds: out.seconds, ext: out.ext, audio: out.audio, ...out.notes, errors: out.notes.errors.join('; ').slice(0, 160) })
       onMade?.({ ...out, style: look, facing, shots: total })
+      // a guest's "Shoot now" video: kept on the phone, so signing in with Google or Apple comes back to this screen
+      if (guest) void keepFinal(clipKey, out.blob, { ext: out.ext, seconds: out.seconds, audio: out.audio, style: look, facing, notes: out.notes })
     } catch (e) {
       problem('compose_failed', e instanceof Error ? e.message : String(e))
       setPhase('clips')

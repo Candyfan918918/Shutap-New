@@ -23,6 +23,24 @@ export const BUSINESS_TYPES = [
 export type BusinessType = (typeof BUSINESS_TYPES)[number]['key']
 export const BUSINESS_TYPE_KEYS = BUSINESS_TYPES.map((t) => t.key) as [BusinessType, ...BusinessType[]]
 
+/** The kind of business from what its Google listing calls it (Dec 16 2026,
+ *  Candy: "why is what kind of business still asked?"): "Coffee shop" is a
+ *  café, "Nail salon" a beauty salon. A listing that names none of these is
+ *  "Something else", which the owner can change on "Is this your business?".
+ *  Null with no listing: then the question is asked. */
+export function typeFromKind(kind: string | null | undefined): BusinessType | null {
+  const k = (kind ?? '').toLowerCase()
+  if (!k.trim()) return null
+  if (/barber/.test(k)) return 'barber'
+  if (/caf[eé]|coffee|espresso|tea house|tea shop|bubble tea|boba|bakery|donut|dessert|ice cream|juice/.test(k)) return 'cafe'
+  if (/salon|beauty|nail|spa|lash|brow|wax|cosmetic|hair|makeup|skin care|esthetic/.test(k)) return 'salon'
+  if (/auto|car |car$|tire|mechanic|garage|body shop|oil change|car wash|detailing|vehicle/.test(k)) return 'auto'
+  if (/restaurant|diner|grill|pizz|taco|sushi|ramen|burger|bar$|bar &|pub|bistro|eatery|kitchen|food|bbq|barbecue|steak|noodle|deli|sandwich|brunch|breakfast/.test(k)) return 'restaurant'
+  if (/gym|fitness|yoga|pilates|studio|crossfit|martial|boxing|dance|climb|cycle|training/.test(k)) return 'gym'
+  if (/store|shop|boutique|clothing|apparel|gift|florist|flower|book|jewel|furniture|pet supply|market|retail|thrift|shoe/.test(k)) return 'store'
+  return 'other'
+}
+
 /** Country (required). 'other' is "Another country". */
 export const COUNTRIES = [
   { key: 'us', name: 'United States' },

@@ -28,7 +28,7 @@ import { ShotEditor } from '@/components/shotedit/ShotEditor'
 import { WordsEditor } from '@/components/shotedit/WordsEditor'
 import { ReadyExtras } from '@/components/shotedit/ReadyExtras'
 import { useShotEdit } from '@/components/shotedit/useShotEdit'
-import { dropClip, dropClips, keepClip, keptClips } from '@/lib/realtors/video/clips'
+import { dropClip, dropClips, keepClip, keepFinal, keptClips, keptFinal } from '@/lib/realtors/video/clips'
 
 type Phase = 'ask' | 'help' | 'film' | 'edit' | 'words' | 'make' | 'ready' | 'clips'
 const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEvent(name, { product: 'smallbusiness', ...props }) }
@@ -131,9 +131,22 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
     started.current = true
     if (!clipsKey) { if (quick) void turnOn(); return }
     let gone = false
-    void keptClips(clipsKey, 3).then((kept) => {
+    const key = clipsKey
+    void Promise.all([keptClips(key, 3), keptFinal(key)]).then(([kept, fin]) => {
       if (gone) return
       const had = kept.filter(Boolean).length
+      // back from signing in (Google and Apple leave the page): the finished video, on "Your video is ready"
+      if (fin) {
+        const m = fin.meta as { ext?: 'mp4' | 'webm'; seconds?: number; audio?: boolean }
+        const ext = m.ext === 'webm' ? 'webm' : 'mp4'
+        setClips([kept[0] ?? null, kept[1] ?? null, kept[2] ?? null])
+        setResult({ blob: fin.blob, ext, url: URL.createObjectURL(fin.blob) })
+        lastOut.current = { blob: fin.blob, ext, seconds: m.seconds ?? 0, audio: !!m.audio }
+        setPhase('ready')
+        ev('sb_final_back')
+        if (setIdRef.current) void keepVideo(setIdRef.current, lastOut.current)
+        return
+      }
       if (!had) { if (quick) void turnOn(); return }
       setClips((c) => (c.some(Boolean) ? c : [kept[0] ?? null, kept[1] ?? null, kept[2] ?? null]))
       ev('sb_shots_back', { n: had })
@@ -145,8 +158,14 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
   }, [])
 
   // the video made before signing in is counted and kept once the skit is saved under the account
+  const setIdRef = useRef(setId)
+  setIdRef.current = setId
   const lastOut = useRef<{ blob: Blob; ext: 'mp4' | 'webm'; seconds: number; audio: boolean } | null>(null)
+  // the same finished video is counted once, whichever of sign-in and coming back from the phone finishes first
+  const recordedOut = useRef<object | null>(null)
   async function keepVideo(id: string, out: { blob: Blob; ext: 'mp4' | 'webm'; seconds: number; audio: boolean }) {
+    if (recordedOut.current === out) return
+    recordedOut.current = out
     const rec = await recordMyVideo({ data: { set_id: id, seconds: Math.min(120, out.seconds), ext: out.ext, audio: out.audio, facing } }).catch(() => null)
     if (!rec?.ok) return
     setVideo(rec.video)
@@ -291,6 +310,8 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
       setPhase('ready')
       ev('sb_video_ready', { style: look, words_off: edit.words.off, cuts: edit.cuts.filter((c) => c.start || c.end).length, seconds: out.seconds, ext: out.ext, audio: out.audio, ...out.notes, errors: out.notes.errors.join('; ').slice(0, 160) })
       lastOut.current = { blob: out.blob, ext: out.ext, seconds: out.seconds, audio: out.audio }
+      // a guest's "Shoot now" video: kept on the phone, so signing in with Google or Apple comes back to this screen
+      if (clipsKey && !setId) void keepFinal(clipsKey, out.blob, { ext: out.ext, seconds: out.seconds, audio: out.audio })
       // a guest's video waits until they sign in to save it (the effect above keeps it then)
       if (setId) await keepVideo(setId, lastOut.current)
     } catch (e) {
