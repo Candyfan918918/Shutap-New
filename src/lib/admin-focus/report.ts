@@ -213,7 +213,8 @@ export function buildFocusReport(inp: FocusInput): FocusReport {
     const isNew = !!(signedUp && Date.parse(signedUp) >= since)
     return {
       who: a.who,
-      label: prof?.email || prof?.full_name || (uid ? `Account · ${uid.slice(0, 4)}` : `Guest · ${a.who.slice(2, 6)}`),
+      // a guest can hold a temporary (anonymous) account: no profile, still a guest
+      label: prof?.email || prof?.full_name || `Guest · ${a.who.slice(2, 6)}`,
       email: prof?.email ?? null,
       signed_up_at: signedUp,
       products: FOCUS_PRODUCTS.filter((p) => a.products.has(p)),

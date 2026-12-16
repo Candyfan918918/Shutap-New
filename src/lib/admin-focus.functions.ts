@@ -36,6 +36,7 @@ async function fetchSoft<T>(build: (from: number, to: number) => PromiseLike<{ d
 export const FOCUS_RANGES = ['today', '7', '14', '30', '90'] as const
 export type FocusRange = (typeof FOCUS_RANGES)[number]
 const HISTORY_DAYS = 90
+const COUNT_AGAIN = 'count'
 
 export const adminFocusReport = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
@@ -65,6 +66,10 @@ export const adminFocusReport = createServerFn({ method: 'POST' })
       fetchSoft<{ user_id: string; city: string | null; state: string | null }>((f, t) => db.from('realtor_listings').select('user_id, city:facts->>city, state:facts->>state').order('created_at').range(f, t)),
       fetchSoft<{ who: string; why: string | null }>((f, t) => db.from('admin_hidden_people').select('who, why').order('who').range(f, t)),
     ])
+    // Anyone who opened the admin pages or the labs is the founder or a test
+    // browser (non-admins get a 404 there): hidden unless she counts them again.
+    const adminPages = await fetchSoft<{ user_id: string | null; session_id: string | null }>((f, t) => db.from('events').select('user_id, session_id').gte('ts', from).eq('name', 'page_view')
+      .or('properties->>path.like./admin*,properties->>path.like.*-lab*').order('ts').range(f, t))
 
     const admins = new Set(roles.map((r) => r.user_id))
     // a browser an admin was ever signed in on is the founder's, signed in or not
@@ -76,6 +81,17 @@ export const adminFocusReport = createServerFn({ method: 'POST' })
         fetchAll<{ session_id: string | null }>((f, t) => db.from('visits').select('session_id').in('user_id', ids).not('session_id', 'is', null).order('started_at', { ascending: false }).range(f, t), 20_000),
       ])
       for (const s of [...seenEv, ...seenVisit]) if (s.session_id) adminBrowsers.add(s.session_id)
+    }
+
+    // why = 'count' means she asked to count this person again
+    const counted = new Set(hiddenRows.filter((h) => h.why === COUNT_AGAIN).map((h) => h.who))
+    const hidden = new Map<string, string>(hiddenRows.filter((h) => h.why !== COUNT_AGAIN).map((h) => [h.who, h.why ?? 'hidden']))
+    const owner = new Map<string, string>()
+    for (const r of [...named, ...pvSb, ...pvRe, ...visits]) if (r.user_id && r.session_id) owner.set(r.session_id, r.user_id)
+    for (const r of adminPages) {
+      const uid = r.user_id ?? (r.session_id ? owner.get(r.session_id) : undefined)
+      const who = uid ? `u:${uid}` : r.session_id ? `s:${r.session_id}` : null
+      if (who && !counted.has(who) && !hidden.has(who)) hidden.set(who, 'opened admin pages (you or a test browser)')
     }
 
     const regionById = new Map(regions.map((r) => [r.id, r.region]))
@@ -103,7 +119,7 @@ export const adminFocusReport = createServerFn({ method: 'POST' })
       profiles,
       videos: videos.filter((v) => v.product === 'smallbusiness' || v.product === 'realtors' || v.product == null),
       admins, adminBrowsers,
-      hidden: new Map(hiddenRows.map((h) => [h.who, h.why ?? 'hidden'])),
+      hidden,
       places,
     })
     return { ...report, range }
@@ -120,9 +136,9 @@ export const adminFocusHide = createServerFn({ method: 'POST' })
     await assertAdmin(context)
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const db = supabaseAdmin as any
-    const { error } = data.hide
-      ? await db.from('admin_hidden_people').upsert({ who: data.who, why: data.why || 'hidden' }, { onConflict: 'who' })
-      : await db.from('admin_hidden_people').delete().eq('who', data.who)
+    // "count again" is kept as a row too, so a rule that hides automatically
+    // (opened the admin pages) can't hide this person again
+    const { error } = await db.from('admin_hidden_people').upsert({ who: data.who, why: data.hide ? (data.why || 'hidden') : COUNT_AGAIN }, { onConflict: 'who' })
     if (error) throw new Error(error.message)
     return { ok: true }
   })
