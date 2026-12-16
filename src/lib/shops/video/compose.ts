@@ -392,9 +392,14 @@ async function composeOnce(opts: ComposeOpts): Promise<ComposeResult> {
       for (const v of players) if (v!.readyState < 2) await once(v!, 'loadeddata', 8000)
       lengths = players.map((v) => (Number.isFinite(v!.duration) && v!.duration > 0 ? v!.duration : 0))
     }
-    // each shot runs from its cut start to its cut end (a shot whose length
-    // the phone will not tell cannot be cut at its end, only at its start)
-    const cuts = clips.map((_, i) => safeCut(opts.cuts?.[i], lengths[i] || 0))
+    // Dec 16 2026: a fresh clip whose length the phone won't tell here may
+    // still have told the shot editor; that length is used, so the owner's
+    // trims are kept
+    const { knownSeconds } = await import('./clipinfo')
+    for (let i = 0; i < clips.length; i++) if (!(lengths[i]! > 0)) lengths[i] = (await knownSeconds(clips[i]!)) ?? 0
+    // each shot runs from its cut start to its cut end; with no length at all
+    // the trims are still kept, and the end is found while the clip plays
+    const cuts = clips.map((_, i) => (lengths[i]! > 0 ? safeCut(opts.cuts?.[i], lengths[i]!) : { start: Math.max(0, opts.cuts?.[i]?.start || 0), end: Math.max(0, opts.cuts?.[i]?.end || 0) }))
     const kept = lengths.map((x, i) => Math.max(0, x - cuts[i]!.start - cuts[i]!.end))
     // Jump a clip to where its shot starts. False when the phone did not land
     // there (some will not jump inside a clip they have just filmed): that
@@ -434,7 +439,8 @@ async function composeOnce(opts: ComposeOpts): Promise<ComposeResult> {
       // the next clip starts loading, and goes to its start, while this one plays
       if (lazy && i + 1 < clips.length) void prepare(i + 1)
       const from = cuts[i]!.start
-      const stopAt = cuts[i]!.end > 0 && lengths[i] ? lengths[i]! - cuts[i]!.end : Infinity
+      let stopAt = cuts[i]!.end > 0 && lengths[i] ? lengths[i]! - cuts[i]!.end : Infinity
+      if (cuts[i]!.end > 0 && !lengths[i]) errors.push(`clip ${i + 1} length found while playing`)
       // the phone would not jump to the start: nothing is recorded until the clip gets there
       let skipping = !landed && from > 0
       if (skipping) { try { recorder.pause() } catch { skipping = false } }
@@ -462,6 +468,8 @@ async function composeOnce(opts: ComposeOpts): Promise<ComposeResult> {
             nudge()
             opts.onProgress?.(Math.min(0.99, (done + Math.max(0, v.currentTime - from)) / (total || 1)))
           }
+          // the length shows up once the clip plays: the end trim applies from then
+          if (stopAt === Infinity && cuts[i]!.end > 0 && Number.isFinite(v.duration) && v.duration > 0) stopAt = Math.max(from + 0.5, v.duration - cuts[i]!.end)
           if (v.ended || v.currentTime >= stopAt) { v.removeEventListener('error', fail); try { v.pause() } catch { /* noop */ } if (skipping) { try { recorder.resume() } catch { /* noop */ } } resolve(); return }
           // a clip that stops moving: push it once, then give up on it so the
           // owner is never left watching a frozen screen
