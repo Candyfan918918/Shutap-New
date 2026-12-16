@@ -1,10 +1,12 @@
-// Admin analytics page. Growth + acquisition are prioritized above KPI cards.
+// Admin home. Small business + realtors first (AdminFocus); the old products
+// (bits, toasts) and traffic details fold away below.
 import { useEffect, useState } from 'react'
 import { useServerFn } from '@tanstack/react-start'
 import { adminAnalytics, adminGrowth, adminAcquisition, adminDownloads, type GrowthPayload, type GrowthBlock, type AcquisitionPayload, type DownloadsPayload } from '@/lib/admin.functions'
 import { AdminShell } from '@/components/AdminShell'
 import { AdminProductSection, moreBox, moreSummary } from '@/pages/AdminProduct'
 import { DailyReportSection } from '@/pages/AdminDaily'
+import { AdminFocusSection } from '@/pages/AdminFocus'
 
 type Analytics = Awaited<ReturnType<typeof adminAnalytics>>
 
@@ -82,8 +84,13 @@ export function AdminAnalyticsPage() {
       title="dashboard"
       subtitle={data ? `as of ${fmt(data.generated_at)}` : undefined}
     >
+      <AdminFocusSection />
+      <details style={moreBox}>
+      <summary style={moreSummary}>old products · bits and toasts, daily report, sign-ins</summary>
+      <div style={{ height: 14 }} />
       <DailyReportSection />
       <AdminProductSection />
+      </details>
       <details style={moreBox}>
       <summary style={moreSummary}>traffic details · growth, sources, countries, events</summary>
       <div style={{ height: 14 }} />

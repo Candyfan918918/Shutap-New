@@ -110,7 +110,6 @@ export function DailyReportSection() {
                       <th style={th}>#</th>
                       <th style={th}>who</th>
                       <th style={{ ...th, textAlign: 'right' }}>bits</th>
-                      <th style={{ ...th, textAlign: 'right' }}>realtor kits</th>
                       <th style={{ ...th, textAlign: 'right' }}>toasts</th>
                     </tr>
                   </thead>
@@ -123,7 +122,6 @@ export function DailyReportSection() {
                           {m.name && <div style={{ color: DIM, fontSize: 12 }}>{m.email}</div>}
                         </td>
                         <DayAll day={m.bits_day} all={m.bits_total} />
-                        <DayAll day={m.kits_day} all={m.kits_total} />
                         <DayAll day={m.toasts_day} all={m.toasts_total} />
                       </tr>
                     ))}
@@ -132,21 +130,11 @@ export function DailyReportSection() {
                       <td style={{ ...td, color: MID }}>guests (not signed in, all together)</td>
                       <DayAll day={r.guests.bits_day} all={r.guests.bits_total} />
                       <td style={{ ...num, color: DIM }}>—</td>
-                      <td style={{ ...num, color: DIM }}>—</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             )}
-          </div>
-
-          <h3 style={sectionH3}>realtor kits</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12 }}>
-            <Stat label="visited /realtors" value={r.realtors.visited} sub="people" />
-            <Stat label="pasted a listing" value={r.realtors.pasted} sub={`${r.realtors.read_ok} read · ${r.realtors.read_failed} failed`} />
-            <Stat label="kits made" value={r.realtors.kits} sub={`by ${r.realtors.makers} ${r.realtors.makers === 1 ? 'person' : 'people'} · ${r.realtors.total_kits} all time (${r.realtors.total_makers} ${r.realtors.total_makers === 1 ? 'person' : 'people'})`} />
-            <Stat label="bought one kit" value={r.realtors.paid} sub="$12.99 one-time" />
-            <Stat label="kit downloads & copies" value={r.realtors.downloads} />
           </div>
 
           <h3 style={sectionH3}>toasts</h3>
@@ -190,7 +178,7 @@ export function DailyReportSection() {
           </div>
 
           <p style={{ fontSize: 11, color: DIM, marginTop: 10, lineHeight: 1.6 }}>
-            Realtor kit and toast visits, pasted listings and form opens are unique people that day; kits, toasts and downloads are counts. Everyone who makes a kit or toast is signed in.{' '}
+            Toast visits and form opens are unique people that day; toasts and downloads are counts. Everyone who makes a toast is signed in. Small business and realtor numbers are at the top of the page.{' '}
             Paywall numbers are unique people that day (an account, or a guest's browser session). The sign-in prompt counts guests asked to sign in for a second bit or to rewrite, save or keep a bit; "other" is stand-up, sketch, skit or post. "Opened checkout" counts checkouts reached from the paywall. "Paid" is a new plan (live payments only), not a renewal; its rate is the share of people who opened checkout and paid that day.{' '}
             Days are {r.timezone} calendar days. Visits are human sessions (bots removed); people = distinct visitors. Sign-in rate = signed-in users active that day ÷ distinct visitors.
             Returning users = signed-in users active that day who joined on an earlier day. Totals are as of the end of the day.

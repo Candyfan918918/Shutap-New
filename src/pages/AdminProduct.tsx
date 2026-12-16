@@ -194,7 +194,6 @@ function UserTable({ rows }: { rows: ProductUserRow[] }) {
                 <Th k="runs_today" label="runs · today" />
                 <Th k="runs_total" label="runs · total" />
                 <Th k="bits" label="bits" />
-                <Th k="kits" label="realtor kits" />
                 <Th k="toasts" label="toasts" />
                 <Th k="rewrites" label="rewrites" />
                 <Th k="last_bit_at" label="last bit" />
@@ -216,7 +215,6 @@ function UserTable({ rows }: { rows: ProductUserRow[] }) {
                   <td style={{ ...num, fontWeight: r.runs_today > 0 ? 700 : 400 }}>{r.runs_today}</td>
                   <td style={num}>{r.runs_total}</td>
                   <td style={num}>{r.bits}</td>
-                  <td style={num}>{r.kits}</td>
                   <td style={num}>{r.toasts}</td>
                   <td style={num}>{r.rewrites}</td>
                   <td style={td}>{fmtDate(r.last_bit_at)}</td>
