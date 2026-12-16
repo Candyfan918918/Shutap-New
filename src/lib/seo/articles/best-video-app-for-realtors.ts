@@ -17,7 +17,7 @@ const guide: Guide = {
     },
     {
       heading: "How this list was put together",
-      body: "Shutap wrote this page, so read it knowing that. Every fact about another tool comes from that tool's own website, read on the date shown in the sources below, and prices are quoted as those pages show them. The tools were judged on what an agent with a phone and a new listing needs: does it know the listing, does it tell you what to say and film, who ends up on screen, and what it costs. Shutap's own limits are listed further down. Prices and plans change, so check each page before you pay.",
+      body: "Written by the Shutap team, so read it knowing that. Facts and prices were last checked on December 14 and 15, 2026, except where a source below is marked as an older copy. Every fact about another tool comes from that tool's own website, read on the date shown in the sources below, and prices are quoted as those pages show them. The tools were judged on what an agent with a phone and a new listing needs: does it know the listing, does it tell you what to say and film, who ends up on screen, and what it costs. Shutap's own limits are listed further down. Prices and plans change, so check each page before you pay.",
     },
     {
       heading: "1. Shutap for Realtors: the listing in, a guided shoot out",

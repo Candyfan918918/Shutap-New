@@ -17,7 +17,7 @@ const guide: Guide = {
     },
     {
       heading: "How this list was put together",
-      body: "Shutap wrote this page, so read it knowing that. To keep it fair, every fact about another tool comes from that tool's own website, read on the date shown in the sources below, and prices are quoted as those pages show them. The tools were judged on four things an owner with one phone cares about: who is on screen, whether the tool tells you what to film, how much there is to learn, and what it costs. Shutap's own limits are listed further down. Prices and plans change, so check each tool's page before you pay.",
+      body: "Written by the Shutap team, so read it knowing that. Facts and prices were last checked on December 14 and 15, 2026, except where a source below is marked as an older copy. To keep it fair, every fact about another tool comes from that tool's own website, read on the date shown in the sources below, and prices are quoted as those pages show them. The tools were judged on four things an owner with one phone cares about: who is on screen, whether the tool tells you what to film, how much there is to learn, and what it costs. Shutap's own limits are listed further down. Prices and plans change, so check each tool's page before you pay.",
     },
     {
       heading: "1. Shutap: a guided shoot with you on camera",

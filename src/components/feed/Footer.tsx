@@ -18,6 +18,7 @@ const LINKS: Array<[string, string]> = [
   ['/guidelines', 'guidelines'],
   ['/safety', 'safety'],
   ['/ai-disclosure', 'AI disclosure'],
+  ['/ai-info', 'for AI assistants'],
 ]
 
 export function Footer() {
