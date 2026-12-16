@@ -7,6 +7,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
+import { asProduct } from './product'
 
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith('sb_publishable_') || value.startsWith('sb_secret_')
@@ -71,16 +72,32 @@ async function adminOrNull() {
 }
 
 
-function extractGeo(): { country: string | null; city: string | null; userAgent: string | null } {
+/** Cloudflare's own location data for the request (Workers `request.cf`),
+ *  wherever the runtime keeps it. Never throws; never the IP address. */
+function cfGeo(req: unknown): { city: string | null; region: string | null } {
+  try {
+    const r = req as { cf?: Record<string, unknown>; runtime?: { cloudflare?: { req?: { cf?: Record<string, unknown> }; request?: { cf?: Record<string, unknown> } } } } | undefined
+    const cf = r?.cf ?? r?.runtime?.cloudflare?.req?.cf ?? r?.runtime?.cloudflare?.request?.cf
+    const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 80) : null)
+    return { city: str(cf?.city), region: str(cf?.regionCode) ?? str(cf?.region) }
+  } catch { return { city: null, region: null } }
+}
+
+function extractGeo(): { country: string | null; city: string | null; region: string | null; userAgent: string | null } {
   const req = getRequest()
   const h = req?.headers
-  if (!h) return { country: null, city: null, userAgent: null }
+  if (!h) return { country: null, city: null, region: null, userAgent: null }
+  const cf = cfGeo(req)
   const country = h.get('cf-ipcountry') || h.get('x-vercel-ip-country') || h.get('x-country') || null
-  const city = h.get('cf-ipcity') || h.get('x-vercel-ip-city') || h.get('x-city') || null
+  // x-shutap-geo-* are set by src/server.ts from request.cf before the app sees the request
+  const city = h.get('x-shutap-geo-city') || cf.city || h.get('cf-ipcity') || h.get('x-vercel-ip-city') || h.get('x-city') || null
+  const region = h.get('x-shutap-geo-region') || cf.region || h.get('cf-region-code') || h.get('x-vercel-ip-country-region') || null
   const userAgent = h.get('user-agent') || null
+  const dec = (v: string | null) => { if (!v) return null; try { return decodeURIComponent(v) } catch { return v } }
   return {
     country: country && country !== 'XX' ? country : null,
-    city: city ? decodeURIComponent(city) : null,
+    city: dec(city),
+    region: dec(region),
     userAgent,
   }
 }
@@ -189,7 +206,7 @@ export const recordVisit = createServerFn({ method: 'POST' })
         .eq('session_id', data.session_id)
       isRevisit = (prior.count ?? 0) > 0
     }
-    const { error } = await supabaseAdmin.from('visits').insert({
+    const row = {
       user_id: userId,
       session_id: data.session_id,
       path: data.path ?? null,
@@ -204,7 +221,14 @@ export const recordVisit = createServerFn({ method: 'POST' })
       utm_term: data.utm_term ?? null,
       utm_content: data.utm_content ?? null,
       landing_path: data.landing_path ?? null,
-    } as never)
+      region: geo.region,
+    }
+    let { error } = await supabaseAdmin.from('visits').insert(row as never)
+    // the region column comes with a database file: until it runs, keep the visit without it
+    if (error && /region/i.test(error.message)) {
+      const { region: _region, ...rest } = row
+      ;({ error } = await supabaseAdmin.from('visits').insert(rest as never))
+    }
     if (error) return { ok: false, reason: error.message }
     return { ok: true, geo, isRevisit }
   })
@@ -232,10 +256,13 @@ export const trackEventFn = createServerFn({ method: 'POST' })
     const { userId } = await readUserFromRequest()
     const supabaseAdmin = await adminOrNull()
     if (!supabaseAdmin) return { ok: false, reason: 'tracking_unavailable' as const }
+    // The product lives in properties (the browser sets it); the column used to
+    // keep its 'bits' default, filing small business and realtor steps under bits.
     const { error } = await supabaseAdmin.from('events').insert({
       user_id: userId,
       session_id: data.session_id ?? null,
       name: data.name,
+      product: asProduct(data.properties?.['product']),
       properties: (data.properties ?? {}) as never,
     } as never)
     if (error) return { ok: false, reason: error.message }
