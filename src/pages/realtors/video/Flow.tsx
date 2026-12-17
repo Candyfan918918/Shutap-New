@@ -45,7 +45,7 @@ import { ctaWords } from '@/lib/ads/ctaTest'
 import { getFlags } from '@/lib/flags.functions'
 import { QUICK_EVENTS, quickShootSeen } from '@/lib/quickshoot'
 import { quickPick } from '@/lib/realtors/video/quick'
-import { CustomRow } from '@/components/quick/CustomRow'
+import { RealtorCustomMenu } from '@/components/quick/RealtorCustomMenu'
 import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
 
@@ -426,7 +426,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     ev('rv_chip_remove', { group, offered: group === 'details' && d.offered.includes(v) })
   }
 
-  async function save(wantQuick: boolean = !!d.quick) {
+  async function save(wantQuick: boolean = !!d.quick, wantCustom: boolean = !!d.custom) {
     if (saving.current) return
     saving.current = true
     setBusy('Saving your listing')
@@ -437,7 +437,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
       const l = r.listing
       // a listing just saved for the first time picks its status next; one whose facts were changed goes back to its board
       // "Customize first" opens the one-screen menu on the video picked for it
-      const custom = !d.id && !wantQuick && !!d.custom
+      const custom = !d.id && !wantQuick && wantCustom
       const next: Step = d.id ? 'board' : custom ? 'custom' : 'status'
       if (custom) { const q = quickPick(l.status); setD((x) => ({ ...x, shoot: q.shoot, length: q.length, tone: q.tone, camera: q.camera, rooms: [...ROOM_KEYS], story: '' })) }
       // the facts changed: a script written from the old ones is not shown again
@@ -463,7 +463,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     if (choice) ev(QUICK_EVENTS.realtors.choice, { choice, signed_in: !!userId })
     const wantQuick = choice === 'shoot'
     patch({ quick: wantQuick, custom: choice === 'customize' })
-    if (userId) void save(wantQuick)
+    if (userId) void save(wantQuick, choice === 'customize')
     // "Shoot now" before sign-up: straight to the script and the camera; signing in comes when the video is saved
     else if (wantQuick) void shootNowGuest()
     else go('signin')
@@ -1111,58 +1111,15 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
               <p className="rv-foot-links"><button type="button" className="sb-link" onClick={() => void openCreations()}>My creations</button> · <button type="button" className="sb-link" onClick={startOver}>{sample ? 'I have my own listing now' : 'Add another listing'}</button>{paid && <> · <button type="button" className="sb-link" onClick={() => openCard('board')}>My end card</button></>}</p>
             </div>
           </div>
-        ) : step === 'custom' && shoot ? (
-          <div className="sb-screen">
-            <div className="sb-head"><h1 className="sb-h1">Customize <b>your video</b></h1><p className="sb-sub">Tap only what you want to change. The rest stays as it is.</p></div>
-            <div className="sb-mid top">
-              {note && <p className="rv-warn" role="status">{note}</p>}
-              {!d.filmable && <p className="rv-warn" role="status">The listing’s page says this home is pending or sold. Videos are for homes still for sale.</p>}
-              <div className="qc-list">
-                <CustomRow label="Listing status" value={STATUSES.find((s) => s.key === d.status)!.name} open={row === 'status'} onToggle={() => openRow('status')}>
-                  <div className="sb-pills" role="group" aria-label="Listing status">{STATUSES.map((s) => <button key={s.key} type="button" className="sb-pill" aria-pressed={s.key === d.status} onClick={() => customStatus(s.key)}>{s.name}</button>)}</div>
-                </CustomRow>
-                <CustomRow label="Video" value={shoot.name} open={row === 'video'} onToggle={() => openRow('video')}>
-                  {shootsFor(d.status).map((s) => <button key={s.key} type="button" className="sb-card" aria-pressed={s.key === d.shoot} onClick={() => customShoot(s.key)}><b>{s.name}</b><span>{s.key === 'tour' && kind !== 'house' ? (kind === 'land' ? 'Walk the land, stop by stop.' : 'Walk through the home, room by room.') : SHOOT_LINES[s.key]}</span></button>)}
-                </CustomRow>
-                <CustomRow label="Tone" value={TONES.find((x) => x.key === d.tone)!.name} open={row === 'tone'} onToggle={() => openRow('tone')}>
-                  <div className="sb-pills" role="group" aria-label="Tone">{TONES.map((x) => <button key={x.key} type="button" className="sb-pill" aria-pressed={x.key === d.tone} onClick={() => { patch({ tone: x.key }); changed('tone', x.key) }}>{x.name}</button>)}</div>
-                  <p className="rv-hint">{TONE_LINES[d.tone]}</p>
-                </CustomRow>
-                {shoot.lengths.length > 1 && (
-                  <CustomRow label="Length" value={lengthLabel(shoot.key, d.length, ticked)} open={row === 'length'} onToggle={() => openRow('length')}>
-                    <div className="sb-pills" role="group" aria-label="Length">{[...shoot.lengths].sort((a, b) => a - b).map((n) => <button key={n} type="button" className="sb-pill" aria-pressed={n === d.length} onClick={() => { patch({ length: n }); changed('length', n) }}>{lengthLabel(shoot.key, n, ticked)}</button>)}</div>
-                  </CustomRow>
-                )}
-                <CustomRow label="Who’s on camera" value={CAMERAS.find((c) => c.key === d.camera)!.name} open={row === 'camera'} onToggle={() => openRow('camera')}>
-                  {CAMERAS.filter((c) => cameraAllowed(shoot.key, c.key)).map((c) => (
-                    <button key={c.key} type="button" className="sb-card" aria-pressed={c.key === d.camera} onClick={() => { patch({ camera: c.key }); changed('camera', c.key) }}>
-                      <b>{c.name}</b><span>{c.key !== 'me' && kind !== 'house' ? CAMERA_LINES[c.key].replace('the house', kind === 'land' ? 'the land' : 'the home') : CAMERA_LINES[c.key]}</span>
-                    </button>
-                  ))}
-                </CustomRow>
-                {shoot.key === 'tour' && (
-                  <CustomRow label="Rooms to film" value={`${ticked.length} rooms`} open={row === 'rooms'} onToggle={() => openRow('rooms')}>
-                    <div className="sb-pills" role="group" aria-label="Rooms to film">{rooms.map((r) => <button key={r} type="button" className="sb-pill" aria-pressed={d.rooms.includes(r)} onClick={() => tick(r)}>{roomName(r, kind)}</button>)}</div>
-                    {d.length === 30 && ticked.length > 4 && <p className="rv-hint">A 30-second tour films the first four rooms you ticked.</p>}
-                  </CustomRow>
-                )}
-                {SAYS_WHEN.includes(shoot.key) && (
-                  <CustomRow label="Open house day and time" value={openTime.trim() ? openTime.trim().slice(0, 24) : 'Not added'} open={row === 'open'} onToggle={() => openRow('open')}>
-                    <input className="sb-input" type="text" value={openTime} maxLength={160} placeholder="Saturday 1 to 4pm" aria-label="Open house day and time" onChange={(e) => setOpenTime(e.target.value)} />
-                    <span className="rv-hint">Your video says it exactly as you type it, and never any other day or time.</span>
-                  </CustomRow>
-                )}
-                <CustomRow label="What you tell buyers" value={d.story.trim() ? 'Added' : 'Not added'} open={row === 'story'} onToggle={() => openRow('story')}>
-                  <textarea className="sb-input" rows={3} maxLength={600} value={d.story} aria-label="What do you tell buyers about this house?" placeholder="The kitchen gets the morning sun, and the oak out back is 80 years old." onChange={(e) => patch({ story: e.target.value })} />
-                  <button type="button" className="sb-white" style={{ alignSelf: 'flex-start', minHeight: 44 }} onClick={mic.toggle}>{mic.listening ? (mic.loud ? 'Listening. Tap to stop.' : 'Turning on your mic…') : 'Talk instead'}</button>
-                  {mic.listening && mic.live && <p className="sb-heard" aria-live="polite">{mic.live}</p>}
-                  <span className="rv-hint">Optional. Your words go into the script.</span>
-                </CustomRow>
-              </div>
-              {left && <p className="rv-left">{left}</p>}
-            </div>
-            <div className="sb-foot"><button type="button" className="sb-btn" disabled={mic.listening} onClick={() => void customWrite()}>Write my script</button></div>
-          </div>
+        ) : step === 'custom' && shoot && d.shoot ? (
+          <RealtorCustomMenu
+            pick={{ status: d.status, shoot: d.shoot, tone: d.tone, length: d.length, camera: d.camera, rooms: d.rooms }} rooms={rooms} ticked={ticked} kind={kind} openTime={openTime} story={d.story}
+            row={row} onRow={openRow} onStatus={customStatus} onShoot={customShoot}
+            onTone={(x) => { patch({ tone: x }); changed('tone', x) }} onLength={(n) => { patch({ length: n }); changed('length', n) }} onCamera={(c) => { patch({ camera: c }); changed('camera', c) }}
+            onTick={tick} onOpenTime={setOpenTime} onStory={(v) => patch({ story: v })}
+            mic={{ listening: mic.listening, loud: mic.loud, live: mic.live, toggle: mic.toggle }} onWrite={() => void customWrite()}
+            note={note} filmable={d.filmable} left={left}
+          />
         ) : step === 'status' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">What’s <b>the listing’s status?</b></h1><p className="sb-sub">Each status has its own videos.</p></div>

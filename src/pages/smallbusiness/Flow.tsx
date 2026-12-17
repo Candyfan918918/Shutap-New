@@ -33,7 +33,7 @@ import { ctaWords } from '@/lib/ads/ctaTest'
 import { getFlags } from '@/lib/flags.functions'
 import { QUICK_EVENTS, quickShootSeen } from '@/lib/quickshoot'
 import { QUICK_SHOP } from '@/lib/shops/quick'
-import { CustomRow } from '@/components/quick/CustomRow'
+import { ShopCustomMenu } from '@/components/quick/ShopCustomMenu'
 import './smallbusiness.css'
 
 type Step = 'welcome' | 'type' | 'where' | 'which' | 'confirm' | 'signin' | 'gfilm' | 'custom' | 'funny' | 'look' | 'code' | 'day' | 'promote' | 'pick' | 'lines' | 'film' | 'done' | 'creations' | 'week' | 'limit' | 'crisis'
@@ -447,7 +447,8 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
   const changed = (key: string, to: unknown) => ev(QUICK_EVENTS.smallbusiness.change, { row: key, to })
   /** "Write my skits": the business saved with the menu's choices, then the skits from the owner's day */
   async function customWrite() {
-    if (!d.business_type || !d.country) return
+    // never a button that does nothing: the kind of business is asked if it is missing (the country is filled in by shopNow)
+    if (!d.business_type) { typeThen.current = true; go('type'); return }
     setBusy('Saving your business…')
     const r = await saveMyShop({ data: { shop: shopNow() } }).catch(() => null)
     setBusy(null)
@@ -685,7 +686,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
         ) : step === 'type' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">What kind of <b>business?</b></h1></div>
-            <div className="sb-mid"><div className="sb-grid2">{BUSINESS_TYPES.map((t) => <button key={t.key} type="button" className="sb-tile" aria-pressed={d.business_type === t.key} onClick={() => { patch({ business_type: t.key }); if (typeThen.current || (quick && d.name.trim() && (d.place_id || manual))) { typeThen.current = false; go('confirm') } else go('where') }}>{t.name}</button>)}</div></div>
+            <div className="sb-mid"><div className="sb-grid2">{BUSINESS_TYPES.map((t) => <button key={t.key} type="button" className="sb-tile" aria-pressed={d.business_type === t.key} onClick={() => { patch({ business_type: t.key }); if (typeThen.current || (quick && d.name.trim() && (d.place_id || manual))) { typeThen.current = false; go(d.custom && userId ? 'custom' : 'confirm') } else go('where') }}>{t.name}</button>)}</div></div>
           </div>
         ) : step === 'where' ? (
           <div className="sb-screen">
@@ -795,42 +796,14 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             </div>
           </div>
         ) : step === 'custom' ? (
-          <div className="sb-screen">
-            <div className="sb-head"><h1 className="sb-h1">Customize <b>your video</b></h1><p className="sb-sub">Tap only what you want to change. The rest stays as it is.</p></div>
-            <div className="sb-mid top">
-              <div className="qc-list">
-                <CustomRow label="Anything fun happen today?" value={day.trim() ? 'Added' : 'Not added'} open={row === 'day'} onToggle={() => openRow('day')}>
-                  <textarea className="sb-input" rows={3} maxLength={600} aria-label="What happened today" placeholder="A customer…" value={dayMode === 'listening' ? live : day} readOnly={dayMode === 'listening'} onChange={(e) => { setDay(e.target.value); if (dayMode !== 'listening') setDayMode(e.target.value.trim() ? 'type' : 'idle') }} />
-                  {dayMode === 'micoff'
-                    ? <p className="sb-note" style={{ textAlign: 'left', margin: 0 }}>Your mic is off for this page. Type it instead.</p>
-                    : <button type="button" className="sb-white" style={{ alignSelf: 'flex-start', minHeight: 44 }} onClick={mic}>{dayMode === 'listening' ? (loud ? 'I hear you. Tap when you’re done' : micOn ? 'Mic is on. Go ahead.' : 'Turning on your mic…') : 'Talk instead'}</button>}
-                  <span className="sb-note" style={{ textAlign: 'left', margin: 0 }}>Crazy customer? Weird order? Leave it empty and we’ll surprise you.</span>
-                </CustomRow>
-                <CustomRow label="Anything to promote today?" value={promote.trim() ? promote.trim().slice(0, 22) : 'Nothing'} open={row === 'promote'} onToggle={() => openRow('promote')}>
-                  <input className="sb-input" value={promote} maxLength={120} aria-label="What to promote today" placeholder="Something new, a special, an event" onChange={(e) => setPromote(e.target.value)} />
-                </CustomRow>
-                <CustomRow label="Kind of funny" value={VOICES.find((v) => v.key === d.voice)!.name} open={row === 'voice'} onToggle={() => openRow('voice')}>
-                  <div className="sb-pills" role="group" aria-label="Kind of funny">{VOICES.map((v) => <button key={v.key} type="button" className="sb-pill" aria-pressed={d.voice === v.key} onClick={() => { patch({ voice: v.key }); changed('voice', v.key) }}>{v.name}</button>)}</div>
-                </CustomRow>
-                <CustomRow label="Length" value={`${d.length} sec`} open={row === 'length'} onToggle={() => openRow('length')}>
-                  <div className="sb-pills" role="group" aria-label="Length">{LENGTHS.map((l) => <button key={l} type="button" className="sb-pill" aria-pressed={d.length === l} onClick={() => { patch({ length: l }); changed('length', l) }}>{l} sec</button>)}</div>
-                </CustomRow>
-                <CustomRow label="Who’s on camera" value={CAMERAS.find((c) => c.key === d.camera)!.name} open={row === 'camera'} onToggle={() => openRow('camera')}>
-                  <div className="sb-pills" role="group" aria-label="Who’s on camera">{CAMERAS.map((c) => <button key={c.key} type="button" className="sb-pill" aria-pressed={d.camera === c.key} onClick={() => { patch({ camera: c.key }); changed('camera', c.key) }}>{c.name}</button>)}</div>
-                </CustomRow>
-                <CustomRow label="Code word" value={OFFERS.find((o) => o.key === d.offer)!.name} open={row === 'code'} onToggle={() => openRow('code')}>
-                  <p className="sb-note" style={{ textAlign: 'left', margin: 0 }}>Customers say it when they come in, so you see who the video brought in.</p>
-                  <div className="sb-pills" role="group" aria-label="Code word">{OFFERS.map((o) => <button key={o.key} type="button" className="sb-pill" aria-pressed={d.offer === o.key} onClick={() => { patch({ offer: o.key }); changed('code', o.key) }}>{o.name}</button>)}</div>
-                  {d.offer !== 'none' && <input className="sb-input" value={d.offer_text} maxLength={80} aria-label={d.offer === 'promotion' ? 'What’s the promotion?' : 'What do they get for free?'} placeholder={d.offer === 'promotion' ? 'What’s the promotion? 10% off…' : 'What do they get? a free…'} onChange={(e) => patch({ offer_text: e.target.value })} />}
-                </CustomRow>
-              </div>
-              {note && <p className="sb-err">{note}</p>}
-            </div>
-            <div className="sb-foot">
-              <button type="button" className="sb-btn" disabled={dayMode === 'listening' || (d.offer !== 'none' && !d.offer_text.trim())} onClick={() => void customWrite()}>Write my skits</button>
-              {d.offer !== 'none' && !d.offer_text.trim() && <p className="sb-note">Say what the code word gets them, or pick “No code word”.</p>}
-            </div>
-          </div>
+          <ShopCustomMenu
+            s={{ voice: d.voice, length: d.length, camera: d.camera, offer: d.offer, offer_text: d.offer_text }} day={day} promote={promote}
+            row={row} onRow={openRow}
+            onDay={(v) => { setDay(v); if (dayMode !== 'listening') setDayMode(v.trim() ? 'type' : 'idle') }} onPromote={setPromote}
+            onVoice={(v) => { patch({ voice: v }); changed('voice', v) }} onLength={(l) => { patch({ length: l }); changed('length', l) }} onCamera={(c) => { patch({ camera: c }); changed('camera', c) }}
+            onOffer={(o) => { patch({ offer: o }); changed('code', o) }} onOfferText={(v) => patch({ offer_text: v })}
+            mic={{ mode: dayMode, loud, on: micOn, live, toggle: mic }} onWrite={() => void customWrite()} note={note}
+          />
         ) : step === 'funny' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">Pick your <b>kind of funny</b></h1></div>
