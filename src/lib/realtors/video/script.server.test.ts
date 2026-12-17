@@ -239,7 +239,9 @@ test('a line the agent typed stands (their own number, their own day), but not p
   assert.ok(checkShot({ ...shot, line: 'Perfect for a growing family.' }, 1, PLAIN, TRUST, 'agent').some((c) => c.rule.startsWith('fair housing')))
   assert.ok(checkShot({ ...shot, line: 'It is a cozy room.' }, 1, SHEET, TRUST, 'agent').some((c) => c.rule.startsWith('never say')))
   const cap = shotPlan(TRUST, PLAIN.facts.type)[1]!.line_words
-  assert.ok(checkShot({ ...shot, line: Array.from({ length: cap + 1 }, () => 'floor').join(' ') }, 1, PLAIN, TRUST, 'agent').some((c) => c.rule.includes('spoken words')))
+  // two words over the target still pass (Dec 16 2026); three over do not
+  assert.deepEqual(checkShot({ ...shot, line: Array.from({ length: cap + 2 }, () => 'floor').join(' ') }, 1, PLAIN, TRUST, 'agent').filter((c) => c.rule.includes('spoken words')), [])
+  assert.ok(checkShot({ ...shot, line: Array.from({ length: cap + 3 }, () => 'floor').join(' ') }, 1, PLAIN, TRUST, 'agent').some((c) => c.rule.includes('spoken words')))
 })
 
 /* Dec 16 2026: a third round, a script mended from clean shots, and the broken rules named without listing details */
@@ -294,4 +296,38 @@ test('the broken rules are named for the failure event without any quoted line, 
   assert.ok(s.includes('shot line: the price is exactly as the sheet has it'))
   assert.ok(s.includes('shot line: a 5-second shot fits at most 13 spoken words'))
   assert.ok(!s.includes('2,150,000') && !s.includes('cozy') && !s.includes('6,700'))
+})
+
+test('a draft that is only too long has its long lines shortened, checked and read again', async () => {
+  const plan = shotPlan(TRUST, PLAIN.facts.type)
+  const long = Array.from({ length: plan[1]!.line_words + 6 }, () => 'hardwood').join(' ')
+  const d = shots3(OPEN, long, CLOSE)
+  const calls: string[] = []
+  const call = (async (o: { model: string; messages: { content: string }[] }) => {
+    const prompt = o.messages[0]!.content
+    calls.push(o.model)
+    if (prompt.startsWith('Shorten this')) return answer(JSON.stringify({ text: 'The floors are the original hardwood.' }))
+    if (o.model === 'w1' || o.model === 'w2') return answer(d)
+    return answer(JSON.stringify({ drafts: [{ n: 1, unsupported: [] }], best: 1, why: 'ok' }))
+  }) as unknown as Caller
+  const r = await writeScriptLab(PLAIN, TRUST, [], { call, writers: ['w1', 'w2'], judges: ['j1'] })
+  assert.ok(r.winner >= 0)
+  const shown = r.candidates[r.winner]!
+  assert.equal(shown.script.shots[1]!.line, 'The floors are the original hardwood.')
+  assert.ok(shown.model.endsWith('(shortened)'))
+  assert.deepEqual(shown.checks, [])
+})
+
+test('a shortened line that adds a fact or breaks a rule is not used', async () => {
+  const plan = shotPlan(TRUST, PLAIN.facts.type)
+  const long = Array.from({ length: plan[1]!.line_words + 6 }, () => 'hardwood').join(' ')
+  const d = shots3(OPEN, long, CLOSE)
+  const call = (async (o: { model: string; messages: { content: string }[] }) => {
+    const prompt = o.messages[0]!.content
+    if (prompt.startsWith('Shorten this')) return answer(JSON.stringify({ text: 'Perfect for a growing family.' }))
+    if (o.model === 'w1' || o.model === 'w2') return answer(d)
+    return answer('{}')
+  }) as unknown as Caller
+  const r = await writeScriptLab(PLAIN, TRUST, [], { call, writers: ['w1', 'w2'], judges: ['j1'] })
+  assert.equal(r.winner, -1)
 })
