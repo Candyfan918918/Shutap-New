@@ -45,15 +45,16 @@ import { ctaWords } from '@/lib/ads/ctaTest'
 import { getFlags } from '@/lib/flags.functions'
 import { QUICK_EVENTS, quickShootSeen } from '@/lib/quickshoot'
 import { quickPick } from '@/lib/realtors/video/quick'
+import { RealtorCustomMenu } from '@/components/quick/RealtorCustomMenu'
 import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
 
 export const RV_PATH = '/realtors'
 
-type Step = 'welcome' | 'link' | 'paste' | 'sheet' | 'signin' | 'gfilm' | 'board' | 'status' | 'video' | 'how' | 'story' | 'script' | 'agent' | 'film' | 'creations' | 'limit' | 'crisis'
-const BACK: Partial<Record<Step, Step>> = { link: 'welcome', paste: 'link', sheet: 'link', signin: 'sheet', status: 'board', video: 'board', how: 'video', story: 'how', script: 'story', agent: 'script', creations: 'board', limit: 'board' }
+type Step = 'welcome' | 'link' | 'paste' | 'sheet' | 'signin' | 'gfilm' | 'custom' | 'board' | 'status' | 'video' | 'how' | 'story' | 'script' | 'agent' | 'film' | 'creations' | 'limit' | 'crisis'
+const BACK: Partial<Record<Step, Step>> = { custom: 'board', link: 'welcome', paste: 'link', sheet: 'link', signin: 'sheet', status: 'board', video: 'board', how: 'video', story: 'how', script: 'story', agent: 'script', creations: 'board', limit: 'board' }
 /** The screens that need an account and a saved listing. */
-const AFTER_SIGNIN: Step[] = ['board', 'status', 'video', 'how', 'story', 'script', 'agent', 'film', 'creations', 'limit', 'crisis']
+const AFTER_SIGNIN: Step[] = ['custom', 'board', 'status', 'video', 'how', 'story', 'script', 'agent', 'film', 'creations', 'limit', 'crisis']
 /** The screens that need a script. */
 const NEEDS_SCRIPT: Step[] = ['script', 'agent', 'film']
 
@@ -100,6 +101,8 @@ type Draft = {
   guest?: (GuestQuickScript & { claimed?: boolean }) | null
   /** the address that script was written for: the same home asked again gets the same script, and the shots filmed for it */
   guest_for?: string
+  /** "Yes. Customize first" (Dec 16 2026): once the listing is saved, the one-screen menu instead of status, video, "make it yours" and the buyers question; cleared once the video is filmed */
+  custom?: boolean
 }
 const EMPTY: Draft = { step: 'welcome', link: '', source: 'typed', url: null, host: null, facts: EMPTY_FACTS, details: [], offered: [], must_say: [], never_say: [], status: 'listed', filmable: true, open_read: false, id: null, shoot: null, length: 15, tone: 'funny', camera: 'me', rooms: [...ROOM_KEYS], story: '', script_id: null, card_asked: false }
 const DRAFT_KEY = 'shutap_rv_draft'
@@ -423,7 +426,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     ev('rv_chip_remove', { group, offered: group === 'details' && d.offered.includes(v) })
   }
 
-  async function save(wantQuick: boolean = !!d.quick) {
+  async function save(wantQuick: boolean = !!d.quick, wantCustom: boolean = !!d.custom) {
     if (saving.current) return
     saving.current = true
     setBusy('Saving your listing')
@@ -433,7 +436,10 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     if (r?.ok) {
       const l = r.listing
       // a listing just saved for the first time picks its status next; one whose facts were changed goes back to its board
-      const next: Step = d.id ? 'board' : 'status'
+      // "Customize first" opens the one-screen menu on the video picked for it
+      const custom = !d.id && !wantQuick && wantCustom
+      const next: Step = d.id ? 'board' : custom ? 'custom' : 'status'
+      if (custom) { const q = quickPick(l.status); setD((x) => ({ ...x, shoot: q.shoot, length: q.length, tone: q.tone, camera: q.camera, rooms: [...ROOM_KEYS], story: '' })) }
       // the facts changed: a script written from the old ones is not shown again
       setScript(null)
       setD((x) => ({ ...x, step: next, id: l.id, facts: l.facts, details: l.details, must_say: l.must_say, never_say: l.never_say, script_id: null }))
@@ -456,8 +462,8 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     ev('rv_confirm', { source: d.source, host: d.host, facts: FACT_FIELDS.filter((f) => d.facts[f.key].trim()).length, edited: edited.current.size, details: d.details.length, must_say: d.must_say.length, never_say: d.never_say.length, signed_in: !!userId })
     if (choice) ev(QUICK_EVENTS.realtors.choice, { choice, signed_in: !!userId })
     const wantQuick = choice === 'shoot'
-    patch({ quick: wantQuick })
-    if (userId) void save(wantQuick)
+    patch({ quick: wantQuick, custom: choice === 'customize' })
+    if (userId) void save(wantQuick, choice === 'customize')
     // "Shoot now" before sign-up: straight to the script and the camera; signing in comes when the video is saved
     else if (wantQuick) void shootNowGuest()
     else go('signin')
@@ -682,6 +688,31 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     go('story')
   }
 
+  /* ───────── "Customize first": one menu (Dec 16 2026) ───────── */
+  const [row, setRow] = useState<string | null>(null)
+  const openRow = (key: string) => { setRow((r) => (r === key ? null : key)); if (row !== key) ev(QUICK_EVENTS.realtors.row, { row: key }) }
+  const changed = (key: string, to: unknown) => ev(QUICK_EVENTS.realtors.change, { row: key, to })
+  /** the status changes the videos it has: the first one is picked, at its own length */
+  function customStatus(status: SaleStatus) {
+    const first = shootsFor(status)[0]!.key
+    patch({ status, shoot: first, length: defaultLength(first), camera: cameraAllowed(first, d.camera) ? d.camera : 'me' })
+    changed('status', status)
+  }
+  function customShoot(key: ShootKey) {
+    patch({ shoot: key, length: defaultLength(key), camera: cameraAllowed(key, d.camera) ? d.camera : 'me' })
+    changed('video', key)
+  }
+  /** "Write my script": the status and the open-house time are kept on the listing, then the script is written */
+  async function customWrite() {
+    if (!d.id || !d.shoot) return
+    ev('rv_how', { shoot: d.shoot, tone: d.tone, length: d.length, camera: d.camera, rooms: d.shoot === 'tour' ? ticked.length : null, open_house: SAYS_WHEN.includes(d.shoot) ? !!openTime.trim() : null, custom: true })
+    const keepTime = SAYS_WHEN.includes(d.shoot) && openTime.trim() !== d.facts.open_house.trim()
+    const r = await setMyListingStatus({ data: { listing_id: d.id, status: d.status, ...(keepTime ? { open_house: openTime.trim() } : {}) } }).catch(() => null)
+    if (r?.ok) setD((x) => ({ ...x, facts: r.listing.facts }))
+    else ev('rv_status_failed', { reason: r ? r.reason : 'failed', custom: true })
+    await write()
+  }
+
   // the type box on "What do you tell buyers" is one line until it is tapped or holds words
   const [typing, setTyping] = useState(false)
   const mic = useDictation((how, text) => {
@@ -883,7 +914,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     setBusyId(null)
   }
 
-  const back = step === 'sheet' && d.id ? 'board' : step === 'creations' && !d.id ? 'link' : BACK[step]
+  const back = step === 'script' && d.custom ? 'custom' : step === 'sheet' && d.id ? 'board' : step === 'creations' && !d.id ? 'link' : BACK[step]
   const testScript = step === 'film' && test ? cameraTestScript(d.facts, { ...test, rooms: [], tone: 'trust', camera: 'me' }) : null
   const hasAddress = d.facts.address.trim().length >= 3
   const summary = [d.facts.price, d.facts.beds && `${d.facts.beds} bd`, d.facts.baths && `${d.facts.baths} ba`].filter(Boolean).join(' · ')
@@ -1080,6 +1111,15 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
               <p className="rv-foot-links"><button type="button" className="sb-link" onClick={() => void openCreations()}>My creations</button> · <button type="button" className="sb-link" onClick={startOver}>{sample ? 'I have my own listing now' : 'Add another listing'}</button>{paid && <> · <button type="button" className="sb-link" onClick={() => openCard('board')}>My end card</button></>}</p>
             </div>
           </div>
+        ) : step === 'custom' && shoot && d.shoot ? (
+          <RealtorCustomMenu
+            pick={{ status: d.status, shoot: d.shoot, tone: d.tone, length: d.length, camera: d.camera, rooms: d.rooms }} rooms={rooms} ticked={ticked} kind={kind} openTime={openTime} story={d.story}
+            row={row} onRow={openRow} onStatus={customStatus} onShoot={customShoot}
+            onTone={(x) => { patch({ tone: x }); changed('tone', x) }} onLength={(n) => { patch({ length: n }); changed('length', n) }} onCamera={(c) => { patch({ camera: c }); changed('camera', c) }}
+            onTick={tick} onOpenTime={setOpenTime} onStory={(v) => patch({ story: v })}
+            mic={{ listening: mic.listening, loud: mic.loud, live: mic.live, toggle: mic.toggle }} onWrite={() => void customWrite()}
+            note={note} filmable={d.filmable} left={left}
+          />
         ) : step === 'status' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">What’s <b>the listing’s status?</b></h1><p className="sb-sub">Each status has its own videos.</p></div>
@@ -1206,7 +1246,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
               <button type="button" className="sb-btn" disabled={!!editing || !!options || working !== null} onClick={() => void filmIt()}>Film it</button>
               <div className="sb-grid2">
                 <button type="button" className="sb-quiet" disabled={working !== null} onClick={() => void write({ again: script.id })}>Write it again</button>
-                <button type="button" className="sb-quiet" disabled={working !== null} onClick={() => { ev('rv_change_tone'); go('how') }}>Change tone or length</button>
+                <button type="button" className="sb-quiet" disabled={working !== null} onClick={() => { ev('rv_change_tone'); go(d.custom ? 'custom' : 'how') }}>{d.custom ? 'Change the video' : 'Change tone or length'}</button>
               </div>
             </div>
           </div>
@@ -1249,7 +1289,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
               </div>
             )}
             onMade={videoMade} onSaved={videoSaved}
-            onDone={() => { if (made) { setGood('Your video is in My creations for 30 days. Post it while the listing is fresh.'); go('board') } else go('script') }} onBack={() => go('script')}
+            onDone={() => { if (made) { setGood('Your video is in My creations for 30 days. Post it while the listing is fresh.'); patch({ custom: false }); go('board') } else go('script') }} onBack={() => go('script')}
           />
         ) : step === 'gfilm' && d.guest ? (
           <RealtorFilm
