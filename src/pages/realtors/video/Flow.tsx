@@ -256,6 +256,8 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
   const [claimNote, setClaimNote] = useState<string | null>(null)
   const claiming = useRef(false)
   const guestMade = useRef<MadeVideo | null>(null)
+  /** the guest's script once it is kept under the account: read by the camera's callbacks, which may come from before it was */
+  const claimedScript = useRef<MyScript | null>(null)
   const stepNow = useRef<Step>('welcome')
 
   const step = d.step
@@ -514,7 +516,8 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     setScript(r.script); setUsage(r.usage); setAskSign(false)
     setOpenTime(l.facts.open_house)
     setD((x) => ({ ...x, id: l.id, facts: l.facts, details: l.details, must_say: l.must_say, never_say: l.never_say, script_id: r.script.id, guest: x.guest ? { ...x.guest, claimed: true } : x.guest }))
-    // the video made before signing in is counted and kept now
+    // the video made before signing in is counted and kept now (or as soon as it comes back from the phone)
+    claimedScript.current = r.script
     if (guestMade.current) videoMade(guestMade.current, r.script)
   }
   // signed in (in place, or back from Google or Apple) on a guest's video: claim it
@@ -1251,10 +1254,10 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
         ) : step === 'gfilm' && d.guest ? (
           <RealtorFilm
             clipKey={clipKey({ shots: d.guest.shots }, d.guest.camera)} title={videoTitle(d.facts.address, d.guest.shoot)} shots={d.guest.shots} camera={d.guest.camera} tone={d.guest.tone} shoot={d.guest.shoot}
-            end={end} quick marked={false}
-            // sign in to save (Candy, Dec 16 2026): the video is made and played first
-            saveGate={d.guest.claimed ? null : { label: 'Sign in free to save your video', onAsk: () => { ev('rv_save_gate'); setAskSign(true) } }}
-            onMade={(v) => videoMade(v, d.guest?.claimed ? script : null)} onSaved={videoSaved}
+            end={end} quick guest marked={false}
+            // sign in to save (Candy, Dec 16 2026): the video is made and played first; once signed in it is kept under the account, then saved
+            saveGate={d.guest.claimed ? null : userId ? { label: claimNote ? 'Try again' : 'Saving to your account…', onAsk: () => void claim() } : { label: 'Sign in free to save your video', onAsk: () => { ev('rv_save_gate'); setAskSign(true) } }}
+            onMade={(v) => { guestMade.current = v; setMade(true); if (claimedScript.current) videoMade(v, claimedScript.current) }} onSaved={videoSaved}
             onDone={() => { if (d.guest?.claimed) { if (made) setGood('Your video is in My creations for 30 days. Post it while the listing is fresh.'); patch({ guest: null }); go('board') } else go('sheet') }} onBack={() => go(d.guest?.claimed ? 'board' : 'sheet')}
           />
         ) : step === 'creations' ? (

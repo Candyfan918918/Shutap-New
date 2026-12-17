@@ -462,3 +462,8 @@ textarea.sb-input { font-size: 20px; line-height: 1.4; border-radius: 24px; padd
 @media (max-height: 580px) {
   .sb-fit .sb-mid { padding-top: 8px; padding-bottom: 8px; }
 }
+
+/* sign in to save a "Shoot now" video (Dec 16 2026): a sheet over the finished video, which stays behind it */
+.sb .sb-gate { position: fixed; inset: 0; z-index: 80; background: rgba(29, 26, 34, .55); display: flex; align-items: flex-end; justify-content: center; }
+.sb .sb-gate-sheet { width: 100%; max-width: 480px; max-height: 92dvh; overflow-y: auto; background: #fff; border-radius: 32px 32px 0 0; padding: 28px 24px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.sb .sb-gate-sheet .sb-h1 { font-size: 26px; margin-bottom: 18px; }

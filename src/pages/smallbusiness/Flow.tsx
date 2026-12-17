@@ -18,8 +18,8 @@ import { rememberReturnTo } from '@/lib/auth'
 import { trackEvent } from '@/lib/tracking'
 import { anonSessionId } from '@/pages/home/joke/jokeClient'
 import { LoadingDots, SignInButtons, SignInLegal } from '@/components/signin/SignIn'
-import { countCodeWord, deleteMyVideo, findMyShop, getMyWeek, setShopReminder, getMyCreations, getMyShop, getMySkits, keepSkitLine, pickMyShop, pickMySkit, saveMyShop, touchMySkitLine, writeMySkits, type Creation, type MyWeek, type Shop, type SkitSet } from '@/lib/shops.functions'
-import { WEEK_GOAL, BUSINESS_TYPES, CAMERAS, COUNTRIES, DEFAULT_LENGTH, LENGTHS, OFFERS, VOICES, type BusinessType, type Camera, type Country, type Length, type Offer, type Voice, placeOf, countryOfLocale } from '@/lib/shops/shop'
+import { countCodeWord, deleteMyVideo, findMyShop, getMyWeek, setShopReminder, getMyCreations, getMyShop, getMySkits, keepSkitLine, pickMyShop, pickMySkit, saveMyShop, touchMySkitLine, writeMySkits, claimQuickSkit, writeGuestQuickSkit, type GuestQuickSkit, type Creation, type MyWeek, type Shop, type SkitSet } from '@/lib/shops.functions'
+import { WEEK_GOAL, BUSINESS_TYPES, CAMERAS, COUNTRIES, DEFAULT_LENGTH, LENGTHS, OFFERS, VOICES, type BusinessType, type Camera, type Country, type Length, type Offer, type Voice, placeOf, countryOfLocale, typeFromKind } from '@/lib/shops/shop'
 import { SOURCE_LABEL, skitLines, type LineKey, DO_KEYS, skitActions } from '@/lib/shops/skit'
 import type { ShopMatch } from '@/lib/shops/places.server'
 import type { ShopUsage } from '@/lib/shops/allowance'
@@ -30,13 +30,16 @@ import { DeskGate, isDesk } from './Desk'
 import { amIAdmin } from '@/lib/admin.functions'
 import { DemoWalk } from './DemoWalk'
 import { ctaWords } from '@/lib/ads/ctaTest'
+import { getFlags } from '@/lib/flags.functions'
+import { QUICK_EVENTS, quickShootSeen } from '@/lib/quickshoot'
+import { QUICK_SHOP } from '@/lib/shops/quick'
 import './smallbusiness.css'
 
-type Step = 'welcome' | 'type' | 'where' | 'which' | 'confirm' | 'signin' | 'funny' | 'look' | 'code' | 'day' | 'promote' | 'pick' | 'lines' | 'film' | 'done' | 'creations' | 'week' | 'limit' | 'crisis'
+type Step = 'welcome' | 'type' | 'where' | 'which' | 'confirm' | 'signin' | 'gfilm' | 'funny' | 'look' | 'code' | 'day' | 'promote' | 'pick' | 'lines' | 'film' | 'done' | 'creations' | 'week' | 'limit' | 'crisis'
 
 /** The order the top-corner icons fill in (15 icons across the whole product;
  *  filming and after take the rest). */
-const PROGRESS: Record<Step, number> = { welcome: 0, type: 1, where: 2, which: 3, confirm: 3, signin: 4, funny: 5, look: 6, code: 7, day: 8, promote: 9, pick: 10, lines: 11, film: 12, done: 13, creations: 13, week: 13, limit: 10, crisis: 8 }
+const PROGRESS: Record<Step, number> = { welcome: 0, type: 1, where: 2, which: 3, confirm: 3, signin: 4, gfilm: 12, funny: 5, look: 6, code: 7, day: 8, promote: 9, pick: 10, lines: 11, film: 12, done: 13, creations: 13, week: 13, limit: 10, crisis: 8 }
 const BACK: Partial<Record<Step, Step>> = { type: 'welcome', where: 'type', which: 'where', confirm: 'where', signin: 'confirm', funny: 'confirm', look: 'funny', code: 'look', promote: 'day', pick: 'day', lines: 'pick', film: 'lines', creations: 'day', week: 'day', limit: 'day', crisis: 'day' }
 
 type Draft = {
@@ -57,6 +60,14 @@ type Draft = {
   offer_text: string
   /** a logo photo the owner just picked on this phone (small data: image) */
   logo: string | null
+  /** "Yes. Shoot now" was tapped before signing in on the old path: once the business is saved, go straight to the camera */
+  quick?: boolean
+  /** the skit on screen came from "Shoot now": the camera opens itself */
+  quick_film?: boolean
+  /** "Shoot now" before sign-up (Candy, Dec 16 2026: "after the shoot is done, sign in to download"): the skit written for this visitor, signed by the server. `claimed` once they signed in and it was kept under their account. */
+  guest?: (GuestQuickSkit & { claimed?: boolean }) | null
+  /** the business that skit was written for */
+  guest_for?: string
 }
 const EMPTY: Draft = { step: 'welcome', business_type: null, name: '', city: '', country: null, website: '', place_id: null, address: null, kind: null, known_for: [], voice: 'warm', length: DEFAULT_LENGTH, camera: 'me', offer: 'freebie', offer_text: '', logo: null }
 
@@ -140,6 +151,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     if (isDesk()) void amIAdmin().then((a) => setAdmin(Boolean(a))).catch(() => {})
   }, [])
   const { userId, ready } = useCurrentAlias()
+  useEffect(() => { if (userId) void amIAdmin().then((a) => setIsAdmin(Boolean(a))).catch(() => {}) }, [userId])
   const [d, setD] = useState<Draft>(EMPTY)
   const [loaded, setLoaded] = useState(false)
   const [shop, setShop] = useState<Shop | null>(null)
@@ -172,15 +184,40 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
   const [tried, setTried] = useState<string[]>([])
   const [made, setMade] = useState(false)
   const rec = useRef<Recognizer | null>(null)
+  // the shorter first video (Dec 16 2026): dark behind the quickshoot flag; admins see it, and ?quick=1 shows it in one browser tab
+  const [flagOn, setFlagOn] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [preview, setPreview] = useState(false)
+  useEffect(() => {
+    let gone = false
+    void getFlags().then((f) => { if (!gone) setFlagOn(!!f?.quickshoot) }).catch(() => {})
+    try {
+      const q = new URLSearchParams(window.location.search)
+      if ((q.get('quick') ?? '').replace(/^"|"$/g, '') === '1') sessionStorage.setItem('shutap_quick', '1')
+      setPreview(sessionStorage.getItem('shutap_quick') === '1')
+    } catch { /* a preview is a convenience */ }
+    return () => { gone = true }
+  }, [])
+  const quick = quickShootSeen({ quickshoot: flagOn }, isAdmin) || preview
+  const quickRef = useRef(quick)
+  quickRef.current = quick
+  // typed in with no Google listing on the quick path: "What kind of business?" is asked, then back to the business
+  const typeThen = useRef(false)
+  // sign in to save: the sheet over the finished video
+  const [askSign, setAskSign] = useState(false)
+  const [claimNote, setClaimNote] = useState<string | null>(null)
+  const claiming = useRef(false)
+  const stepNow = useRef<Step>('welcome')
 
   const step = d.step
+  stepNow.current = step
   useEffect(() => { onStep?.(desk === 'desk' ? 'desk' : desk === 'unknown' ? 'welcome' : step) }, [desk, step, onStep])
   const go = (s: Step) => { setNote(null); setD((x) => ({ ...x, step: s })); ev('sb_step', { step: s }) }
   // a start button lower on the page: open the first question, never back to the top (Dec 9 2026)
   useEffect(() => {
     if (!startRequest) return
-    setD((x) => (x.step === 'welcome' ? { ...x, step: 'type' } : x))
-    ev('sb_step', { step: 'type' })
+    setD((x) => (x.step === 'welcome' ? { ...x, step: quickRef.current ? 'where' : 'type' } : x))
+    ev('sb_step', { step: quickRef.current ? 'where' : 'type' })
     try { window.scrollTo({ top: 0 }) } catch { /* noop */ }
   }, [startRequest])
   const patch = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }))
@@ -204,6 +241,8 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
         window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash)
       }
     } catch { /* a prefilled name is a convenience */ }
+    // a guest's video already kept under the account is an ordinary skit from here on; one with no skit goes back to the business
+    if (draft.step === 'gfilm' && (draft.guest?.claimed || !draft.guest)) draft = { ...draft, step: draft.guest?.claimed ? 'day' : draft.name ? 'confirm' : 'welcome', guest: null }
     setD(draft); setLoaded(true)
     // Dec 6 2026: a name and city that came in (a guide, the embed, the QR
     // code) or were typed before are already in the 'where' search box, so the
@@ -220,6 +259,8 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
       const [mine, skits] = await Promise.all([getMyShop({ data: {} }).catch(() => null), getMySkits({ data: {} }).catch(() => null)])
       if (off) return
       if (skits?.usage) setUsage(skits.usage)
+      // a guest who just signed in over their finished video: the claim sets the business and the skit
+      if (stepNow.current === 'gfilm') return
       if (mine?.shop) {
         setShop(mine.shop)
         void loadWeek()
@@ -239,7 +280,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
   // out, an old draft): back to the last screen a guest can use
   useEffect(() => {
     if (!ready || !loaded || userId) return
-    setD((x) => (AFTER_SIGNIN.includes(x.step) ? { ...x, step: x.name ? 'confirm' : 'welcome' } : x))
+    setD((x) => (AFTER_SIGNIN.includes(x.step) && x.step !== 'crisis' ? { ...x, step: x.name ? 'confirm' : 'welcome' } : x))
   }, [ready, loaded, userId])
 
   const skit = set && set.picked !== null ? set.skits[set.picked] ?? null : null
@@ -275,6 +316,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     patch({ place_id: null, address: null, kind: null, country: d.country ?? countryOfLocale(typeof navigator !== 'undefined' ? navigator.language : null) })
     setNote(null)
     ev('sb_typed_in')
+    if (quick && !d.business_type) { typeThen.current = true; go('type'); return }
     go('confirm')
   }
 
@@ -287,7 +329,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     // what the listing and its reviews mention goes in as a start; the owner removes what is wrong
     const known = [...d.known_for, ...(r?.ok ? r.suggested : [])].filter((k, i, a) => a.findIndex((x) => x.toLowerCase() === k.toLowerCase()) === i).slice(0, 12)
     const at = placeOf(s.address)
-    patch({ place_id: s.place_id, name: s.name, address: s.address, kind: s.kind, city: at.city || d.city, country: at.country, website: d.website || s.website || '', known_for: known })
+    patch({ place_id: s.place_id, name: s.name, address: s.address, kind: s.kind, city: at.city || d.city, country: at.country, website: d.website || s.website || '', known_for: known, ...(quick && !d.business_type ? { business_type: typeFromKind(s.kind) ?? 'other' } : {}) })
     go('confirm')
   }
 
@@ -298,6 +340,103 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     setChip('')
     ev('sb_chip_added')
   }
+
+  /** The business as the setup screens have it, for saving or for a guest's skit. */
+  const shopNow = (over: Partial<Pick<Draft, 'voice' | 'length' | 'camera' | 'offer' | 'offer_text'>> = {}) => ({ place_id: d.place_id, name: d.name.trim(), city: d.city.trim(), country: d.country ?? countryOfLocale(typeof navigator !== 'undefined' ? navigator.language : null), address: d.address, kind: d.kind, website: d.website.trim() || null, business_type: d.business_type!, known_for: d.known_for, voice: d.voice, length: d.length, camera: d.camera, offer: d.offer, offer_text: d.offer_text.trim(), logo: d.logo, ...over })
+
+  /** The two buttons of the shorter first video, on "Is this your business?". */
+  function confirmQuick(choice: 'shoot' | 'customize') {
+    ev(QUICK_EVENTS.smallbusiness.choice, { choice, signed_in: !!userId })
+    if (choice === 'customize') { go(userId ? 'funny' : 'signin'); return }
+    if (userId) void shootNow()
+    else void shootNowGuest()
+  }
+
+  /** "Yes. Shoot now", signed in: the business saved on the defaults, one
+   *  round of skits with no story, the first one picked, then the camera.
+   *  Whatever stops it lands on a screen of the flow as it was. */
+  async function shootNow() {
+    if (!d.business_type) { go('type'); return }
+    setBusy(WRITING)
+    // an account that already has a business keeps it exactly as it is: "Shoot now" on defaults is for a first video only
+    const mine = await getMyShop({ data: {} }).catch(() => null)
+    if (mine?.shop) { setBusy(null); setShop(mine.shop); patch({ quick: false }); go('day'); return }
+    const saved = await saveMyShop({ data: { shop: shopNow(QUICK_SHOP) } }).catch(() => null)
+    if (!saved?.ok) { setBusy(null); if (saved?.reason === 'sign_in') { patch({ quick: true }); go('signin') } else setNote('That didn’t save. Try again.'); return }
+    setShop(saved.shop)
+    patch({ logo: null, quick: false, ...QUICK_SHOP })
+    const r = await writeMySkits({ data: { day: '', promote: '', idea: '' } }).catch(() => null)
+    if (!r?.ok) {
+      setBusy(null)
+      if (r?.reason === 'crisis') { go('crisis'); return }
+      if (r?.reason === 'limited') { setUsage(r.usage); go('limit'); return }
+      go('day'); setNote('We couldn’t write your skit just now. Tell us about your day to try again.')
+      return
+    }
+    setUsage(r.usage)
+    const p = await pickMySkit({ data: { set_id: r.set.id, index: 0 } }).catch(() => null)
+    setBusy(null)
+    setLi(0); setEditing(null); setOptions(null); setTried([]); setMade(false)
+    if (!p?.ok || !p.set) { setSet(r.set); go('pick'); return }
+    setSet(p.set)
+    patch({ quick_film: true })
+    go('film')
+  }
+
+  /** "Yes. Shoot now" before sign-up (Candy, Dec 16 2026: "after the shoot
+   *  is done, sign in to download"). What cannot be written for a guest goes
+   *  to the sign-in screen, the path as it was. */
+  async function shootNowGuest() {
+    if (!d.business_type) { go('type'); return }
+    const forWhom = `${d.name.trim()}|${d.city.trim()}`
+    // the same business again (they came back from the camera): the skit they have, and the shots kept on this phone
+    if (d.guest && !d.guest.claimed && d.guest_for === forWhom) { setAskSign(false); go('gfilm'); return }
+    setBusy(WRITING)
+    const r = await writeGuestQuickSkit({ data: { shop: shopNow(QUICK_SHOP), anon_session_id: anonSessionId() } }).catch(() => null)
+    setBusy(null)
+    ev('sb_quick_skit', r ? (r.ok ? { ok: true, guest: true } : { ok: false, reason: r.reason, guest: true }) : { ok: false, reason: 'no_answer', guest: true })
+    if (r?.ok) {
+      setMade(false); setAskSign(false); setClaimNote(null)
+      setD((x) => ({ ...x, step: 'gfilm', quick: false, guest: r.quick, guest_for: forWhom }))
+      ev('sb_step', { step: 'gfilm' })
+      return
+    }
+    if (!r || r.reason === 'failed') { setNote('We couldn’t write your skit just now. Try again.'); return }
+    // too many for one day, or not available to a guest: sign in first, then it carries on to the camera
+    patch({ quick: true })
+    go('signin')
+  }
+
+  /** The guest signed in over their finished video: keep the business and
+   *  the skit under the account, so the video is counted and can be saved. */
+  async function claim() {
+    const g = d.guest
+    if (!g || g.claimed || claiming.current || !d.business_type) return
+    claiming.current = true
+    setClaimNote(null)
+    const r = await claimQuickSkit({ data: { shop: shopNow(QUICK_SHOP), skit: g.skit, sig: g.sig } }).catch(() => null)
+    claiming.current = false
+    ev('sb_quick_claim', r ? (r.ok ? { ok: true } : { ok: false, reason: r.reason }) : { ok: false, reason: 'no_answer' })
+    if (!r) { setClaimNote('That didn’t go through. Check your connection and try again.'); return }
+    if (!r.ok) {
+      if (r.reason === 'limited') { setUsage(r.usage); setAskSign(false); go('limit'); return }
+      setClaimNote('We couldn’t save that to your account. Try again.')
+      return
+    }
+    setShop(r.shop); setSet(r.set); setUsage(r.usage); setAskSign(false)
+    setD((x) => ({ ...x, logo: null, guest: x.guest ? { ...x.guest, claimed: true } : x.guest }))
+    void loadWeek()
+  }
+  // signed in (in place, or back from Google or Apple) on a guest's video: claim it
+  useEffect(() => {
+    if (loaded && ready && userId && step === 'gfilm' && d.guest && !d.guest.claimed) void claim()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, ready, userId, step, d.guest?.claimed])
+  // signed in on the sign-in screen after "Shoot now" could not be written for a guest: carry on to the camera
+  useEffect(() => {
+    if (loaded && ready && userId && d.quick && (step === 'funny' || step === 'signin') && !shop) void shootNow()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, ready, userId, step, d.quick])
 
   async function save() {
     if (!d.business_type || !d.country) return
@@ -492,7 +631,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     setLi(li + 1)
   }
 
-  const back = BACK[step]
+  const back = quick && step === 'where' ? 'welcome' : BACK[step]
   const lit = PROGRESS[step]
   const free = !usage || usage.tier === 'free'
 
@@ -520,13 +659,13 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             <h1 className="sb-h1">The <b>creative team</b> your small business doesn’t have.</h1>
             <p className="sb-real">Your story, your face, your phone. <b>No AI actors:</b> you or your team film it.</p>
             <DemoWalk />
-            <button type="button" className="sb-btn" style={{ alignSelf: 'stretch' }} onClick={() => { ev('sb_start', { where: 'top', cta_words: ctaWords('smallbusiness', 'top') }); go('type') }}>{ctaWords('smallbusiness', 'top')}</button>
+            <button type="button" className="sb-btn" style={{ alignSelf: 'stretch' }} onClick={() => { ev('sb_start', { where: 'top', cta_words: ctaWords('smallbusiness', 'top') }); go(quick ? 'where' : 'type') }}>{ctaWords('smallbusiness', 'top')}</button>
             <p className="sb-note" style={{ marginTop: 12 }}>First 3 videos free · no card · <a href="#how" className="sb-link" onClick={() => ev('sb_how_link')}>how it works</a></p>
           </div>
         ) : step === 'type' ? (
           <div className="sb-screen">
             <div className="sb-head"><h1 className="sb-h1">What kind of <b>business?</b></h1></div>
-            <div className="sb-mid"><div className="sb-grid2">{BUSINESS_TYPES.map((t) => <button key={t.key} type="button" className="sb-tile" aria-pressed={d.business_type === t.key} onClick={() => { patch({ business_type: t.key }); go('where') }}>{t.name}</button>)}</div></div>
+            <div className="sb-mid"><div className="sb-grid2">{BUSINESS_TYPES.map((t) => <button key={t.key} type="button" className="sb-tile" aria-pressed={d.business_type === t.key} onClick={() => { patch({ business_type: t.key }); if (typeThen.current || (quick && d.name.trim() && (d.place_id || manual))) { typeThen.current = false; go('confirm') } else go('where') }}>{t.name}</button>)}</div></div>
           </div>
         ) : step === 'where' ? (
           <div className="sb-screen">
@@ -572,6 +711,15 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             <div className="sb-head"><h1 className="sb-h1">Is this <b>your business?</b></h1>{note && <p className="sb-sub">{note}</p>}</div>
             <div className="sb-mid">
               <div className="sb-card" style={{ cursor: 'default' }}><b style={{ fontSize: 19 }}>{d.name}</b><span>{[d.kind, d.address ?? d.city].filter(Boolean).join(' · ')}</span></div>
+              {/* the kind of business comes from the Google listing (Dec 16 2026): shown here to change, never asked first */}
+              {quick && !shop && (
+                <label className="sb-label" style={{ gap: 6 }}>Kind of business
+                  <select className="sb-input" style={{ fontSize: 16, padding: '12px 16px' }} value={d.business_type ?? ''} onChange={(e) => { patch({ business_type: e.target.value as BusinessType }); ev('sb_type_changed', { to: e.target.value }) }}>
+                    {!d.business_type && <option value="" disabled>Pick one</option>}
+                    {BUSINESS_TYPES.map((bt) => <option key={bt.key} value={bt.key}>{bt.name}</option>)}
+                  </select>
+                </label>
+              )}
               <p className="sb-small">Your videos can mention</p>
               {d.place_id && d.known_for.length > 0 && <p className="sb-note" style={{ textAlign: 'left', margin: 0 }}>From your Google listing. Tap any that are wrong to remove them.</p>}
               <div className="sb-pills">
@@ -592,7 +740,19 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
                 <label className="sb-white sb-file">{d.logo || shop?.logo_from === 'upload' ? 'Pick a different photo' : 'Or use a photo from this phone'}<input type="file" accept="image/*" onChange={(e) => { void pickLogo(e.target.files?.[0]); e.target.value = '' }} /></label>
               </div>
             </div>
-            <div className="sb-foot"><button type="button" className="sb-btn" onClick={() => go(userId ? 'funny' : 'signin')}>Yes, that’s us</button>{!d.place_id && note && <button type="button" className="sb-quiet" onClick={() => { setNote(null); go('where') }}>Try another name</button>}</div>
+            <div className="sb-foot">
+              {quick && !shop ? (
+                <>
+                  {/* the shorter first video (Dec 16 2026): one choice after the business is confirmed */}
+                  <button type="button" className="sb-btn" disabled={!d.business_type} onClick={() => confirmQuick('shoot')}>Yes. Shoot now</button>
+                  <p className="sb-note">The camera opens with your lines and directions on screen.</p>
+                  <button type="button" className="sb-skip" disabled={!d.business_type} onClick={() => confirmQuick('customize')}>Yes. Customize first</button>
+                </>
+              ) : (
+                <button type="button" className="sb-btn" onClick={() => go(userId ? 'funny' : 'signin')}>Yes, that’s us</button>
+              )}
+              {!d.place_id && note && <button type="button" className="sb-quiet" onClick={() => { setNote(null); go('where') }}>Try another name</button>}
+            </div>
           </div>
         ) : step === 'signin' ? (
           <div className="sb-screen">
@@ -743,8 +903,32 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             }}
             camera={shop?.camera ?? d.camera}
             length={shop?.length ?? d.length}
-            onDone={(v) => { if (v) setMade(true); go('done') }}
-            onBack={() => go('lines')}
+            quick={!!d.quick_film}
+            onDone={(v) => { if (v) setMade(true); patch({ quick_film: false }); go('done') }}
+            onBack={() => { patch({ quick_film: false }); go('lines') }}
+          />
+        ) : step === 'gfilm' && d.guest ? (
+          <Film
+            setId={d.guest.claimed ? set?.id ?? null : null}
+            title={d.guest.skit.title}
+            actions={skitActions(d.guest.skit, undefined)}
+            texts={(() => { const ls = skitLines(d.guest.skit, QUICK_SHOP.offer, ''); return {
+              hook: ls.find((l) => l.key === 'hook')?.text ?? d.guest.skit.hook,
+              shots: [1, 2, 3].map((n) => ls.find((l) => l.key === `shot${n}`)?.text ?? d.guest!.skit.shots[n - 1]?.text ?? ''),
+              name: shop?.name ?? d.name,
+              place: shop?.address ?? d.address ?? d.city,
+              code: ls.find((l) => l.key === 'code')?.text ?? '',
+              logo: shop?.logo ?? d.logo ?? null,
+              marked: false,
+            } })()}
+            camera={QUICK_SHOP.camera}
+            length={QUICK_SHOP.length}
+            quick
+            clipsKey={`sb-quick-${d.guest.sig.slice(0, 24)}`}
+            // sign in to save (Candy, Dec 16 2026): the video is made and played first
+            saveGate={d.guest.claimed ? null : userId ? { label: claimNote ? 'Try again' : 'Saving to your account…', onAsk: () => void claim() } : { label: 'Sign in free to save your video', onAsk: () => { ev('sb_save_gate'); setAskSign(true) } }}
+            onDone={(v) => { if (d.guest?.claimed) { if (v) setMade(true); patch({ guest: null }); go('done') } else go('confirm') }}
+            onBack={() => { if (d.guest?.claimed) { patch({ guest: null }); go('lines') } else go('confirm') }}
           />
         ) : step === 'done' ? (
           <div className="sb-screen">
@@ -812,6 +996,23 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
           </div>
         ) : (
           <div className="sb-screen"><div className="sb-mid" style={{ alignItems: 'center' }}><LoadingDots label="Loading" /></div></div>
+        )}
+        {step === 'gfilm' && askSign && !d.guest?.claimed && !busy && (
+          <div className="sb-gate" role="dialog" aria-modal="true" aria-label="Sign in to save your video">
+            <div className="sb-gate-sheet">
+              <p className="sb-eyebrow">FIRST 3 VIDEOS FREE</p>
+              <h1 className="sb-h1">Sign in free to <b>save your video</b></h1>
+              {userId ? <><LoadingDots label="Saving to your account" />{claimNote && <><p className="sb-err" role="status">{claimNote}</p><button type="button" className="sb-btn" onClick={() => void claim()}>Try again</button></>}</> : (
+                <div className="sb-si-in"><SignInButtons where="smallbusiness" onBefore={() => rememberReturnTo('/smallbusiness')} onSignedIn={() => {}} /></div>
+              )}
+              <ul className="sb-si-trust">
+                <li>No card needed</li>
+                <li>Your shots stay on this phone</li>
+              </ul>
+              <SignInLegal />
+              <button type="button" className="sb-quiet" onClick={() => setAskSign(false)}>Not now</button>
+            </div>
+          </div>
         )}
       </div>
     </div>

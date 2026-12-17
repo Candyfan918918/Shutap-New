@@ -28,12 +28,14 @@ import { ShotEditor } from '@/components/shotedit/ShotEditor'
 import { WordsEditor } from '@/components/shotedit/WordsEditor'
 import { ReadyExtras } from '@/components/shotedit/ReadyExtras'
 import { useShotEdit } from '@/components/shotedit/useShotEdit'
+import { dropClip, dropClips, keepClip, keepFinal, keptClips, keptFinal } from '@/lib/realtors/video/clips'
 
 type Phase = 'ask' | 'help' | 'film' | 'edit' | 'words' | 'make' | 'ready' | 'clips'
 const ev = (name: string, props: Record<string, unknown> = {}) => { void trackEvent(name, { product: 'smallbusiness', ...props }) }
 
 export type FilmProps = {
-  setId: string
+  /** the saved skit this video is made from; null for a guest's "Shoot now" skit, until they sign in and it is kept */
+  setId: string | null
   title: string
   /** what to film, one per shot */
   actions: string[]
@@ -44,6 +46,12 @@ export type FilmProps = {
   onDone: (video: ShopVideo | null) => void
   /** leave the camera and go back to the lines */
   onBack: () => void
+  /** "Shoot now" (Dec 16 2026): the camera opens itself, with no "Turn on camera and mic" screen first */
+  quick?: boolean
+  /** sign in to save (a guest's "Shoot now" video): the save button asks for it instead of saving */
+  saveGate?: { label: string; onAsk: () => void } | null
+  /** keep each shot on this phone under this name as it is filmed, so a sign-in that leaves the page (Google, Apple) does not lose them */
+  clipsKey?: string | null
 }
 
 /** Where each shot sits in the skit, so an owner knows what the shot is for. */
@@ -73,7 +81,7 @@ export async function give(blob: Blob, name: string): Promise<'shared' | 'saved'
   return 'saved'
 }
 
-export function Film({ setId, title, actions, texts, camera, length, onDone, onBack }: FilmProps) {
+export function Film({ setId, title, actions, texts, camera, length, onDone, onBack, quick = false, saveGate = null, clipsKey = null }: FilmProps) {
   const [phase, setPhase] = useState<Phase>('ask')
   const [facing, setFacing] = useState<Facing>(defaultFacing(camera))
   // one place per shot: a deleted shot leaves a gap to film again
@@ -115,6 +123,68 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
   useEffect(() => () => { stopCamera(); if (result) URL.revokeObjectURL(result.url) }, [stopCamera]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const problem = (what: 'camera_blocked' | 'no_camera' | 'cannot_record' | 'cannot_compose' | 'compose_failed' | 'clips_saved' | 'not_stored', detail?: string) => { void noteFilmProblem({ data: { what, ...(detail ? { detail: detail.slice(0, 200) } : {}) } }).catch(() => {}) }
+
+  // "Shoot now": shots kept on this phone come back (after a sign-in that left the page); with none, the camera opens itself
+  const started = useRef(false)
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    if (!clipsKey) { if (quick) void turnOn(); return }
+    let gone = false
+    const key = clipsKey
+    void Promise.all([keptClips(key, 3), keptFinal(key)]).then(([kept, fin]) => {
+      if (gone) return
+      const had = kept.filter(Boolean).length
+      // back from signing in (Google and Apple leave the page): the finished video, on "Your video is ready"
+      if (fin) {
+        const m = fin.meta as { ext?: 'mp4' | 'webm'; seconds?: number; audio?: boolean }
+        const ext = m.ext === 'webm' ? 'webm' : 'mp4'
+        setClips([kept[0] ?? null, kept[1] ?? null, kept[2] ?? null])
+        setResult({ blob: fin.blob, ext, url: URL.createObjectURL(fin.blob) })
+        lastOut.current = { blob: fin.blob, ext, seconds: m.seconds ?? 0, audio: !!m.audio }
+        setPhase('ready')
+        ev('sb_final_back')
+        if (setIdRef.current) void keepVideo(setIdRef.current, lastOut.current)
+        return
+      }
+      if (!had) { if (quick) void turnOn(); return }
+      setClips((c) => (c.some(Boolean) ? c : [kept[0] ?? null, kept[1] ?? null, kept[2] ?? null]))
+      ev('sb_shots_back', { n: had })
+      // every shot is here: straight to the editor, where "Make my video" is
+      if (had === 3) { setSel(0); setFresh(false); setAllShots(true); setPhase('edit') }
+    })
+    return () => { gone = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // the video made before signing in is counted and kept once the skit is saved under the account
+  const setIdRef = useRef(setId)
+  setIdRef.current = setId
+  const lastOut = useRef<{ blob: Blob; ext: 'mp4' | 'webm'; seconds: number; audio: boolean } | null>(null)
+  // the same finished video is counted once, whichever of sign-in and coming back from the phone finishes first
+  const recordedOut = useRef<object | null>(null)
+  async function keepVideo(id: string, out: { blob: Blob; ext: 'mp4' | 'webm'; seconds: number; audio: boolean }) {
+    if (recordedOut.current === out) return
+    recordedOut.current = out
+    const rec = await recordMyVideo({ data: { set_id: id, seconds: Math.min(120, out.seconds), ext: out.ext, audio: out.audio, facing } }).catch(() => null)
+    if (!rec?.ok) return
+    setVideo(rec.video)
+    // keep it in My creations for 30 days: straight from this phone to
+    // private storage, in the background; saving to the phone never waits
+    void (async () => {
+      try {
+        const link = await videoUploadLink({ data: { video_id: rec.video.id, ext: out.ext } })
+        if (!link.ok) throw new Error('no link')
+        const up = await supabase.storage.from('shop-videos').uploadToSignedUrl(link.path, link.token, out.blob, { contentType: out.blob.type || `video/${out.ext}`, upsert: true })
+        if (up.error) throw new Error(up.error.message)
+        await videoStored({ data: { video_id: rec.video.id, ext: out.ext, bytes: out.blob.size } })
+      } catch (e) { problem('not_stored', e instanceof Error ? e.message : String(e)) }
+    })()
+  }
+  useEffect(() => {
+    if (setId && lastOut.current && !video) void keepVideo(setId, lastOut.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setId])
 
   async function openCamera(want: Facing): Promise<boolean> {
     if (!canFilm()) { setNote('This browser can’t film. Open Shutap in Safari or Chrome on your phone.'); problem('cannot_record'); return false }
@@ -170,6 +240,7 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
   }
 
   function deleteShot(i: number) {
+    if (clipsKey) void dropClip(clipsKey, i)
     setClips((c) => c.map((b, k) => (k === i ? null : b)))
     edit.uncut(i)
     setFresh(false)
@@ -177,6 +248,7 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
   }
 
   function reshoot(i: number) {
+    if (clipsKey) void dropClip(clipsKey, i)
     setClips((c) => c.map((b, k) => (k === i ? null : b)))
     edit.uncut(i)
     ev('sb_shot_reshoot', { n: i + 1 })
@@ -200,6 +272,7 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
       const blob = new Blob(chunks, { type: format.mime.split(';')[0] })
       if (!blob.size) { setNote('That shot didn’t record. Try it again.'); return }
       setClips((c) => c.map((b, k) => (k === n ? blob : b)))
+      if (clipsKey) void keepClip(clipsKey, n, blob)
       edit.uncut(n)
       setTarget(null)
       ev('sb_shot', { n: n + 1, bytes: blob.size })
@@ -236,21 +309,11 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
       setResult({ blob: out.blob, ext: out.ext, url })
       setPhase('ready')
       ev('sb_video_ready', { style: look, words_off: edit.words.off, cuts: edit.cuts.filter((c) => c.start || c.end).length, seconds: out.seconds, ext: out.ext, audio: out.audio, ...out.notes, errors: out.notes.errors.join('; ').slice(0, 160) })
-      const rec = await recordMyVideo({ data: { set_id: setId, seconds: Math.min(120, out.seconds), ext: out.ext, audio: out.audio, facing } }).catch(() => null)
-      if (rec?.ok) {
-        setVideo(rec.video)
-        // keep it in My creations for 30 days: straight from this phone to
-        // private storage, in the background; saving to the phone never waits
-        void (async () => {
-          try {
-            const link = await videoUploadLink({ data: { video_id: rec.video.id, ext: out.ext } })
-            if (!link.ok) throw new Error('no link')
-            const up = await supabase.storage.from('shop-videos').uploadToSignedUrl(link.path, link.token, out.blob, { contentType: out.blob.type || `video/${out.ext}`, upsert: true })
-            if (up.error) throw new Error(up.error.message)
-            await videoStored({ data: { video_id: rec.video.id, ext: out.ext, bytes: out.blob.size } })
-          } catch (e) { problem('not_stored', e instanceof Error ? e.message : String(e)) }
-        })()
-      }
+      lastOut.current = { blob: out.blob, ext: out.ext, seconds: out.seconds, audio: out.audio }
+      // a guest's "Shoot now" video: kept on the phone, so signing in with Google or Apple comes back to this screen
+      if (clipsKey && !setId) void keepFinal(clipsKey, out.blob, { ext: out.ext, seconds: out.seconds, audio: out.audio })
+      // a guest's video waits until they sign in to save it (the effect above keeps it then)
+      if (setId) await keepVideo(setId, lastOut.current)
     } catch (e) {
       problem('compose_failed', e instanceof Error ? e.message : String(e))
       setPhase('clips')
@@ -389,9 +452,11 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
         <div className="sb-head"><h1 className="sb-h1">Your video <b>is ready</b></h1></div>
         <div className="sb-mid top"><div className="sb-cam"><video src={result.url} controls playsInline loop preload="auto" onLoadedMetadata={(e) => { try { e.currentTarget.currentTime = 0.05 } catch { /* the first frame is only a preview */ } }} /></div></div>
         <div className="sb-foot">
-          <button type="button" className="sb-btn" onClick={() => void save()}>{saved ? 'Saved ✓ · save again' : 'Save to your phone'}</button>
+          {saveGate
+            ? <button type="button" className="sb-btn" onClick={saveGate.onAsk}>{saveGate.label}</button>
+            : <button type="button" className="sb-btn" onClick={() => void save()}>{saved ? 'Saved ✓ · save again' : 'Save to your phone'}</button>}
           <ReadyExtras unit="shot" onEdit={() => { const i = Math.min(sel, 2); openEditor(i, 'ready') }} onWords={() => { setAllShots(true); setFresh(false); setPhase('words'); ev('sb_words_open', { n: sel + 1, from: 'ready' }) }} />
-          <button type="button" className="sb-quiet" onClick={() => onDone(video)}>{saved ? 'Done' : 'Not now'}</button>
+          <button type="button" className="sb-quiet" onClick={() => { if (saved && clipsKey) void dropClips(clipsKey); onDone(video) }}>{saved ? 'Done' : 'Not now'}</button>
         </div>
       </div>
     )
