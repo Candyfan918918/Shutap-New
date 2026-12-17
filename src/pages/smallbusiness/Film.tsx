@@ -125,11 +125,11 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
   const problem = (what: 'camera_blocked' | 'no_camera' | 'cannot_record' | 'cannot_compose' | 'compose_failed' | 'clips_saved' | 'not_stored', detail?: string) => { void noteFilmProblem({ data: { what, ...(detail ? { detail: detail.slice(0, 200) } : {}) } }).catch(() => {}) }
 
   // "Shoot now": shots kept on this phone come back (after a sign-in that left the page); with none, the camera opens itself
-  const started = useRef(false)
+  // the camera opens once, even when React runs this twice (it does while developing: the first run is thrown away)
+  const autoOn = useRef(false)
+  const openOnce = () => { if (quick && !autoOn.current) { autoOn.current = true; void turnOn() } }
   useEffect(() => {
-    if (started.current) return
-    started.current = true
-    if (!clipsKey) { if (quick) void turnOn(); return }
+    if (!clipsKey) { openOnce(); return }
     let gone = false
     const key = clipsKey
     void Promise.all([keptClips(key, 3), keptFinal(key)]).then(([kept, fin]) => {
@@ -147,7 +147,7 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
         if (setIdRef.current) void keepVideo(setIdRef.current, lastOut.current)
         return
       }
-      if (!had) { if (quick) void turnOn(); return }
+      if (!had) { openOnce(); return }
       setClips((c) => (c.some(Boolean) ? c : [kept[0] ?? null, kept[1] ?? null, kept[2] ?? null]))
       ev('sb_shots_back', { n: had })
       // every shot is here: straight to the editor, where "Make my video" is
