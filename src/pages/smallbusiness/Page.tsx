@@ -31,7 +31,7 @@ export function SmallBusinessPage() {
             <div className="sb-top" />
             {/* the same first screen the flow shows, so nothing changes when it takes over */}
             <div className="sb-screen sb-w">
-              <h1 className="sb-h1">The <b>creative team</b> your small business doesn’t have.</h1>
+              <h1 className="sb-h1">The <b>growth team</b> your small business doesn’t have.</h1>
               <p className="sb-real">Your story, your face, your phone. <b>No AI actors:</b> you or your team film it.</p>
               <DemoWalk />
               <a className="sb-btn" style={{ alignSelf: 'stretch' }} href="/smallbusiness">Make my first video</a>

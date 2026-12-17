@@ -29,7 +29,7 @@ export const SB_HEADS = {
   real: 'Stay authentic: you film it yourself',
   get: 'One finished video for your business, ready to post',
   views: 'How to get more views on your business videos',
-  about: 'The creative team your small business or shop doesn’t have',
+  about: 'The growth team your small business or shop doesn’t have',
   faq: 'Questions about funny videos for your business',
   // a computer's own sections
   screens: 'How to make funny videos for your business, in six screens',
