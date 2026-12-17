@@ -17,7 +17,7 @@ import { standardBlock, standardLines, type TasteLine } from '@/lib/bits/taste-b
 import { skitWriterModels } from '@/lib/shops/skit.server'
 import { FACT_FIELDS } from './facts'
 import { AGENT_TOPICS, OPEN_HOUSE_TOPICS, SCRIPT_CAMERAS, SCRIPT_JUDGE_PROMPT, SCRIPT_PROMPT, SCRIPT_SHOOTS, SCRIPT_TONES, SCRIPT_TOUCH_PROMPT } from './prompts.server'
-import { OVERLAP_MAX, checkScript, checkShot, chipProblems, parseScript, placesFor, shotPlan, toneOverlap, wordCount, type PlannedShot, type Script, type ScriptAsk, type ScriptCheck, type ScriptShot, type Sheet } from './script'
+import { OVERLAP_MAX, WORD_SLACK, checkScript, checkShot, chipProblems, parseScript, placesFor, shotPlan, toneOverlap, wordCount, type PlannedShot, type Script, type ScriptAsk, type ScriptCheck, type ScriptShot, type Sheet } from './script'
 import { TONES, type VideoTone } from './shoots'
 
 export type GuardVerdict = { crisis: boolean; category: string }
@@ -196,6 +196,40 @@ async function readAndPickWith(call: Caller, sheet: Sheet, ask: ScriptAsk, candi
  *  winner -1 when none passed. The lab shows it all. */
 const ROUNDS = 3
 
+const TOO_LONG = /spoken words in this tone|the words on screen are at most/
+/** The draft that broke only length rules (the fewest), with each line that
+ *  is too long written again shorter: the same facts, no new ones, at most
+ *  the planned words. Null when there is none, or a line could not be fixed. */
+export async function shortenDraft(call: Caller, model: string, candidates: ScriptDraft[], sheet: Sheet, ask: ScriptAsk, plan: PlannedShot[]): Promise<ScriptDraft | null> {
+  const only = candidates.filter((c) => c.checks.length && c.checks.every((k) => TOO_LONG.test(k.rule)) && c.script.shots.length === plan.length)
+  if (!only.length) return null
+  const base = [...only].sort((a, b) => a.checks.length - b.checks.length)[0]!
+  const shots = base.script.shots.map((s) => ({ ...s }))
+  for (const k of base.checks) {
+    const m = /^shot (\d+) (line|text)$/.exec(k.where)
+    if (!m) return null
+    const i = Number(m[1]) - 1
+    const field = m[2] as 'line' | 'text'
+    const cap = field === 'line' ? plan[i]!.line_words : plan[i]!.text_words
+    const now = shots[i]![field]
+    const res = await call({
+      model, temperature: 0.4, maxTokens: /^openai\/(gpt-5|o[1-9])/i.test(model) ? 1500 : 400, timeoutMs: BIT_BUDGET.write(), reasoningEffort: /^openai\/(gpt-5|o[1-9])/i.test(model) ? 'minimal' : undefined,
+      messages: [{ role: 'user', content: `Shorten this ${field === 'line' ? 'line a real estate agent says in a listing video' : 'text shown on screen in a listing video'} to at most ${cap} words. Keep every fact, number and name exactly as written, keep the joke or the point, add nothing new. No emojis, no hashtags. Reply with JSON only: {"text": "..."}\n\nTHE LINE: "${now}"` }],
+    })
+    if (res.error) return null
+    const v = tryParseJson(res.text) as { text?: unknown } | null
+    const text = typeof v?.text === 'string' ? v.text.replace(/\s+/g, ' ').replace(/^["“”]+|["“”]+$/g, '').trim() : ''
+    if (!text || wordCount(text) > cap + (field === 'line' ? WORD_SLACK.line : WORD_SLACK.text)) return null
+    const next = { ...shots[i]!, [field]: text }
+    if (checkShot(next, i, sheet, ask, 'writer').length) return null
+    shots[i] = next
+  }
+  const script: Script = { shots }
+  const checks = checkScript(script, sheet, ask)
+  if (checks.length) return null
+  return { script, model: `${base.model} (shortened)`, ms: 0, checks }
+}
+
 /** A script of clean shots from several drafts, or null when some shot has
  *  no clean version or the result still breaks a rule. */
 export function mendFromShots(candidates: ScriptDraft[], sheet: Sheet, ask: ScriptAsk, shots: number): ScriptDraft | null {
@@ -244,6 +278,17 @@ export async function writeScriptLab(sheet: Sheet, ask: ScriptAsk, others: Other
   let why: string | null = null
   let judged: string | null = null
   // Dec 16 2026: three rounds (two were not enough for the first real runs: every draft still broke one rule)
+  /** The rules only a whole script can break, beyond checkScript: not the same script as before, and not another tone's script again. */
+  const wholeChecks = (script: Script): ScriptCheck[] => {
+    const out: ScriptCheck[] = []
+    // "another one" that comes back as the one they had is not another one
+    if (again?.last && script.shots.every((x, k) => again.keep[k] || (x.line || x.text) === (again.last!.shots[k]?.line || again.last!.shots[k]?.text))) out.push({ rule: 'the same script as before: write a different one', where: 'script', line: '' })
+    for (const o of others) {
+      const share = toneOverlap(script, o.script, sheet)
+      if (share > OVERLAP_MAX) out.push({ rule: `too close to the ${TONES.find((t) => t.key === o.tone)?.name ?? o.tone} script (${Math.round(share * 100)}% the same words): write this tone its own way`, where: 'script', line: '' })
+    }
+    return out
+  }
   for (let round = 0; round < ROUNDS && winner < 0; round++) {
     const from = candidates.length
     const results = await Promise.all(models.map((m) => writeOnce(call, m, prompt + feedback, BIT_BUDGET.write())))
@@ -252,13 +297,7 @@ export async function writeScriptLab(sheet: Sheet, ask: ScriptAsk, others: Other
       const parsed = parseScript(r.raw, plan, ask.camera)
       const script = parsed && again ? withKept(parsed, again.keep) : parsed
       if (!script) { lost.push(`${models[i]}: unreadable (${r.raw === null ? 'not JSON' : `not the ${plan.length} planned shots`}, ${r.chars} chars, ${Math.round(r.ms / 1000)}s)`); return }
-      const checks = checkScript(script, sheet, ask)
-      // "another one" that comes back as the one they had is not another one
-      if (again?.last && script.shots.every((x, k) => again.keep[k] || (x.line || x.text) === (again.last!.shots[k]?.line || again.last!.shots[k]?.text))) checks.push({ rule: 'the same script as before: write a different one', where: 'script', line: '' })
-      for (const o of others) {
-        const share = toneOverlap(script, o.script, sheet)
-        if (share > OVERLAP_MAX) checks.push({ rule: `too close to the ${TONES.find((t) => t.key === o.tone)?.name ?? o.tone} script (${Math.round(share * 100)}% the same words): write this tone its own way`, where: 'script', line: '' })
-      }
+      const checks = [...checkScript(script, sheet, ask), ...wholeChecks(script)]
       candidates.push({ script, model: models[i]!, ms: r.ms, checks })
     })
     const fresh = candidates.slice(from)
@@ -277,9 +316,20 @@ export async function writeScriptLab(sheet: Sheet, ask: ScriptAsk, others: Other
   // fewest rules, with each shot that broke one taken from another draft
   // whose same shot breaks none. The whole script is then checked again and
   // read for facts like any draft; nothing that breaks a rule is ever shown.
+  // Dec 16 2026: a draft whose only problem is length gets those lines
+  // shortened, one line at a time, then is checked and read like any draft.
+  if (winner < 0) {
+    const short = await shortenDraft(call, models[0]!, candidates, sheet, ask, plan)
+    if (short && !wholeChecks(short.script).length) {
+      candidates.push(short)
+      const r = await readAndPick(call, sheet, ask, [short], judges)
+      judged = r.judged ?? judged
+      if (r.winner >= 0) { winner = candidates.length - 1; why = r.why }
+    }
+  }
   if (winner < 0 && candidates.length > 1) {
-    const mended = mendFromShots(candidates, sheet, ask, plan.length)
-    if (mended) {
+    const mended = mendFromShots(candidates.filter((c) => c.checks.every((k) => k.where !== 'script')), sheet, ask, plan.length)
+    if (mended && !wholeChecks(mended.script).length) {
       candidates.push(mended)
       const r = await readAndPick(call, sheet, ask, [mended], judges)
       judged = r.judged ?? judged

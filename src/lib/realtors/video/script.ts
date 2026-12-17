@@ -91,6 +91,12 @@ const PACE: Record<VideoTone, number> = { funny: 1, trust: 0.9, luxury: 0.7 }
 export function lineWordCap(seconds: number, tone: VideoTone): number {
   return Math.max(8, Math.round(seconds * 2.6 * PACE[tone]))
 }
+/** Dec 16 2026: the writer is asked for the planned number of words, and a
+ *  line a couple of words over still passes. Every draft of the first real
+ *  runs failed on one or two words too many, so nothing was ever shown. Two
+ *  more spoken words is about 3 words a second, still sayable in the shot;
+ *  two more on screen is still a label. */
+export const WORD_SLACK = { line: 2, text: 2 } as const
 export function textWordCap(seconds: number, camera: VideoCamera, tone: VideoTone): number {
   return camera === 'text' ? Math.max(5, Math.min(16, Math.round(seconds * 2 * (tone === 'luxury' ? 0.7 : 1)))) : 6
 }
@@ -237,8 +243,8 @@ function shotChecks(s: ScriptShot, i: number, sheet: Sheet, ask: ScriptAsk, b: C
   const { nums, own, ownNums, never, price, schoolsGiven } = b
   const p = b.plan[i]
   const n = i + 1
-  if (p && wordCount(s.line) > p.line_words) fail(`a ${p.seconds}-second shot fits at most ${p.line_words} spoken words in this tone`, `shot ${n} line`, s.line)
-  if (p && wordCount(s.text) > p.text_words) fail(`the words on screen are at most ${p.text_words} for this shot`, `shot ${n} text`, s.text)
+  if (p && wordCount(s.line) > p.line_words + WORD_SLACK.line) fail(`a ${p.seconds}-second shot fits at most ${p.line_words} spoken words in this tone`, `shot ${n} line`, s.line)
+  if (p && wordCount(s.text) > p.text_words + WORD_SLACK.text) fail(`the words on screen are at most ${p.text_words} for this shot`, `shot ${n} text`, s.text)
   const said: [string, string][] = [[`shot ${n} line`, s.line], [`shot ${n} text`, s.text]]
   for (const [where, line] of said) {
     if (!line) continue
