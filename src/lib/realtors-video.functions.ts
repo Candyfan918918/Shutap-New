@@ -558,7 +558,7 @@ export const writeMyScript = createServerFn({ method: 'POST' })
     const run = await writeScriptLab(sheet, ask, others.slice(0, 2), undefined, again)
     const { SCRIPT_PROMPT_VERSION } = await import('./realtors/video/prompts.server')
     const about = { shoot: ask.shoot, tone: ask.tone, length: ask.length, camera: ask.camera, rooms: ask.shoot === 'tour' ? ask.rooms.length : null, has_story: !!ask.story, again: !!again, locked: locks.length, ms: run.ms, standard: run.standard, judge: run.judge, tier: usage.tier, sample, version: SCRIPT_PROMPT_VERSION, drafts: run.candidates.map((c) => `${c.model}:${c.checks.length ? 'broke ' + c.checks.length : 'clean'}`).join(', ').slice(0, 200), lost: run.lost.join('; ').slice(0, 200) }
-    if (run.winner < 0) { await track(a.admin, me(a), 'realtor_script_failed', about); return { ok: false, reason: 'failed' } }
+    if (run.winner < 0) { const { brokenRules } = await import('./realtors/video/script.server'); await track(a.admin, me(a), 'realtor_script_failed', { ...about, broke: brokenRules(run) }); return { ok: false, reason: 'failed' } }
     const { today } = await import('./bits/tier.server')
     const { data: row, error } = await a.admin.from('realtor_scripts').insert({
       user_id: a.userId, listing_id: listing.id, shoot: ask.shoot, tone: ask.tone, length: ask.length, camera: ask.camera, rooms: ask.rooms, story: ask.story,
@@ -993,7 +993,7 @@ export const writeGuestQuickScript = createServerFn({ method: 'POST' })
     const run = await writeScriptLab(sheet, ask, [])
     const { SCRIPT_PROMPT_VERSION } = await import('./realtors/video/prompts.server')
     const about = { shoot: ask.shoot, tone: ask.tone, length: ask.length, camera: ask.camera, rooms: null, has_story: false, again: false, locked: 0, ms: run.ms, standard: run.standard, judge: run.judge, tier: 'guest', sample, guest: true, quick: true, version: SCRIPT_PROMPT_VERSION, drafts: run.candidates.map((c) => `${c.model}:${c.checks.length ? 'broke ' + c.checks.length : 'clean'}`).join(', ').slice(0, 200), lost: run.lost.join('; ').slice(0, 200) }
-    if (run.winner < 0) { await track(admin, who, 'realtor_script_failed', about); return { ok: false, reason: 'failed' } }
+    if (run.winner < 0) { const { brokenRules } = await import('./realtors/video/script.server'); await track(admin, who, 'realtor_script_failed', { ...about, broke: brokenRules(run) }); return { ok: false, reason: 'failed' } }
     const shots = run.candidates[run.winner]!.script.shots
     const sig = await signQuick(quickPayload(facts.address, pick, shots), signKey())
     await track(admin, who, 'realtor_script_written', { model: run.candidates[run.winner]!.model, ...about })

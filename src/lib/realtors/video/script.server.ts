@@ -194,6 +194,41 @@ async function readAndPickWith(call: Caller, sheet: Sheet, ask: ScriptAsk, candi
 
 /** The whole run with nothing hidden: every draft and what was flagged, and
  *  winner -1 when none passed. The lab shows it all. */
+const ROUNDS = 3
+
+/** A script of clean shots from several drafts, or null when some shot has
+ *  no clean version or the result still breaks a rule. */
+export function mendFromShots(candidates: ScriptDraft[], sheet: Sheet, ask: ScriptAsk, shots: number): ScriptDraft | null {
+  const usable = candidates.filter((c) => c.script.shots.length === shots && c.checks.every((k) => k.where !== 'the fact reading'))
+  if (usable.length < 2) return null
+  const base = [...usable].sort((a, b) => a.checks.length - b.checks.length)[0]!
+  const out: ScriptShot[] = []
+  const from = new Set<string>()
+  for (let i = 0; i < shots; i++) {
+    const own = base.script.shots[i]!
+    if (!checkShot(own, i, sheet, ask, 'writer').length) { out.push(own); continue }
+    const other = usable.find((c) => c !== base && !checkShot(c.script.shots[i]!, i, sheet, ask, 'writer').length)
+    if (!other) return null
+    out.push(other.script.shots[i]!)
+    from.add(other.model)
+  }
+  const script: Script = { shots: out }
+  const checks = checkScript(script, sheet, ask)
+  if (checks.length) return null
+  return { script, model: [base.model, ...from].join(' + '), ms: 0, checks }
+}
+
+/** The rules the drafts broke, for the failure event: the rule's own words,
+ *  with any quoted line, number or fact taken out, so no listing detail is
+ *  kept in an event. */
+export function brokenRules(run: ScriptRun): string {
+  const rules = run.candidates.flatMap((c) => c.checks.map((k) => `${k.where.replace(/shot \d+/, 'shot')}: ${k.rule}`))
+  const clean = rules.map((r) => r.replace(/\([^)]*\)/g, '').replace(/"[^"]*"|“[^”]*”/g, '…').replace(/\$?\d[\d,.]{2,}/g, '#').replace(/\s+/g, ' ').trim())
+  const counts = new Map<string, number>()
+  for (const r of clean) counts.set(r, (counts.get(r) ?? 0) + 1)
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n}× ${r}`).join(' | ').slice(0, 900)
+}
+
 export async function writeScriptLab(sheet: Sheet, ask: ScriptAsk, others: OtherScript[] = [], io?: { call: Caller; writers: string[]; judges: string[] }, again: Again | null = null): Promise<ScriptRun> {
   const t0 = Date.now()
   const call = io?.call ?? callAgent
@@ -208,7 +243,8 @@ export async function writeScriptLab(sheet: Sheet, ask: ScriptAsk, others: Other
   let winner = -1
   let why: string | null = null
   let judged: string | null = null
-  for (let round = 0; round < 2 && winner < 0; round++) {
+  // Dec 16 2026: three rounds (two were not enough for the first real runs: every draft still broke one rule)
+  for (let round = 0; round < ROUNDS && winner < 0; round++) {
     const from = candidates.length
     const results = await Promise.all(models.map((m) => writeOnce(call, m, prompt + feedback, BIT_BUDGET.write())))
     results.forEach((r, i) => {
@@ -235,6 +271,20 @@ export async function writeScriptLab(sheet: Sheet, ask: ScriptAsk, others: Other
     const fails = fresh.flatMap((c) => c.checks.map((k) => `- ${k.where}: ${k.rule}${k.line ? ` — "${k.line.slice(0, 140)}"` : ''}`))
     if (!fails.length) break
     feedback = `\n\nYOUR LAST ATTEMPT BROKE THESE RULES. Fix every one; everything else may stay:\n${[...new Set(fails)].slice(0, 14).join('\n')}`
+  }
+  // Last resort (Dec 16 2026): each shot has a fixed job, so a script can be
+  // put together from the drafts' clean shots: the draft that broke the
+  // fewest rules, with each shot that broke one taken from another draft
+  // whose same shot breaks none. The whole script is then checked again and
+  // read for facts like any draft; nothing that breaks a rule is ever shown.
+  if (winner < 0 && candidates.length > 1) {
+    const mended = mendFromShots(candidates, sheet, ask, plan.length)
+    if (mended) {
+      candidates.push(mended)
+      const r = await readAndPick(call, sheet, ask, [mended], judges)
+      judged = r.judged ?? judged
+      if (r.winner >= 0) { winner = candidates.length - 1; why = r.why }
+    }
   }
   const shown = winner >= 0 ? candidates[winner]!.script : null
   return {

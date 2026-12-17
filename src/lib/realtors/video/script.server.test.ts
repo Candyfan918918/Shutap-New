@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EMPTY_FACTS } from './facts'
 import { AGENT_TOPICS, OPEN_HOUSE_TOPICS, SCRIPT_CAMERAS, SCRIPT_PROMPT_VERSION, SCRIPT_SHOOTS, SCRIPT_TONES } from './prompts.server'
-import { judgeModels, keepStory, promptFor, sheetBlock, touchLine, withKept, writeScriptLab, type Caller } from './script.server'
+import { brokenRules, judgeModels, keepStory, mendFromShots, promptFor, sheetBlock, touchLine, withKept, writeScriptLab, type Caller } from './script.server'
 import { checkShot, parseScript, shotPlan, type Script, type ScriptAsk, type Sheet } from './script'
 import { CAMERA_KEYS, SHOOTS, SHOOT_KEYS, TONE_KEYS } from './shoots'
 
@@ -240,4 +240,58 @@ test('a line the agent typed stands (their own number, their own day), but not p
   assert.ok(checkShot({ ...shot, line: 'It is a cozy room.' }, 1, SHEET, TRUST, 'agent').some((c) => c.rule.startsWith('never say')))
   const cap = shotPlan(TRUST, PLAIN.facts.type)[1]!.line_words
   assert.ok(checkShot({ ...shot, line: Array.from({ length: cap + 1 }, () => 'floor').join(' ') }, 1, PLAIN, TRUST, 'agent').some((c) => c.rule.includes('spoken words')))
+})
+
+/* Dec 16 2026: a third round, a script mended from clean shots, and the broken rules named without listing details */
+const shots3 = (a: string, b: string, c: string) => JSON.stringify({ shots: [
+  { room: 'Front door', move: 'Front camera. Stand by the door.', line: a, text: 'Just listed' },
+  { room: 'Living room', move: 'Pan slowly across the floor.', line: b, text: 'The floors' },
+  { room: 'The street', move: 'Hold on the front of the home.', line: c, text: '$2,150,000' },
+] })
+const OPEN = 'Just listed in Menlo Park: 412 Alder Lane.'
+const CLOSE = 'Three bedrooms, two baths, $2,150,000. Open house Saturday, 1 to 4.'
+
+test('a third round is tried when two are not enough', async () => {
+  const f = fake({ w1: [BROKEN, BROKEN, GOOD_A], w2: [BROKEN, BROKEN, GOOD_B] }, () => JSON.stringify({ drafts: [{ n: 1, unsupported: [] }, { n: 2, unsupported: [] }], best: 1, why: 'ok' }))
+  const r = await writeScriptLab(PLAIN, TRUST, [], io(f))
+  assert.equal(r.candidates.length, 6)
+  assert.equal(r.winner, 4)
+})
+
+test('when no draft is clean, a script is mended from the clean shots of several drafts, checked and read again', async () => {
+  // w1 breaks shot 2 every time; w2 breaks shot 3 every time; each has the other's shot clean
+  const a = shots3(OPEN, 'Perfect for a growing family.', CLOSE)
+  const b = shots3(OPEN, 'The floors are the original hardwood.', 'Ideal for young families, $2,150,000.')
+  const f = fake({ w1: [a, a, a], w2: [b, b, b] }, () => JSON.stringify({ drafts: [{ n: 1, unsupported: [] }], best: 1, why: 'ok' }))
+  const r = await writeScriptLab(PLAIN, TRUST, [], io(f))
+  assert.equal(r.winner, r.candidates.length - 1)
+  const shown = r.candidates[r.winner]!
+  assert.equal(shown.script.shots[1]!.line, 'The floors are the original hardwood.')
+  assert.equal(shown.script.shots[2]!.line, CLOSE)
+  assert.deepEqual(shown.checks, [])
+  assert.equal(shown.model, 'w1 + w2')
+})
+
+test('a mended script is still read for facts: one the reader rejects is never shown', async () => {
+  const a = shots3(OPEN, 'Perfect for a growing family.', CLOSE)
+  const b = shots3(OPEN, 'The floors are the original hardwood.', 'Ideal for young families, $2,150,000.')
+  const f = fake({ w1: [a, a, a], w2: [b, b, b] }, () => JSON.stringify({ drafts: [{ n: 1, unsupported: ['original hardwood'] }], best: 1, why: 'x' }))
+  const r = await writeScriptLab(PLAIN, TRUST, [], io(f))
+  assert.equal(r.winner, -1)
+})
+
+test('no clean version of a shot anywhere: nothing is mended', async () => {
+  const a = shots3(OPEN, 'Perfect for a growing family.', CLOSE)
+  assert.equal(mendFromShots([{ script: parseScript(JSON.parse(a), shotPlan(TRUST, PLAIN.facts.type), TRUST.camera)!, model: 'w1', ms: 0, checks: [{ rule: 'x', where: 'shot 2 line', line: '' }] }], PLAIN, TRUST, 3), null)
+})
+
+test('the broken rules are named for the failure event without any quoted line, number or fact', () => {
+  const run = { candidates: [
+    { script: { shots: [] }, model: 'w1', ms: 0, checks: [{ rule: 'the price is exactly as the sheet has it ($2,150,000)', where: 'shot 3 line', line: 'x' }, { rule: 'never say: "cozy"', where: 'shot 2 text', line: 'x' }] },
+    { script: { shots: [] }, model: 'w2', ms: 0, checks: [{ rule: 'a 5-second shot fits at most 13 spoken words in this tone', where: 'shot 1 line', line: 'x' }, { rule: 'a number the sheet does not have: 6,700', where: 'shot 2 line', line: 'x' }] },
+  ] } as unknown as Parameters<typeof brokenRules>[0]
+  const s = brokenRules(run)
+  assert.ok(s.includes('shot line: the price is exactly as the sheet has it'))
+  assert.ok(s.includes('shot line: a 5-second shot fits at most 13 spoken words'))
+  assert.ok(!s.includes('2,150,000') && !s.includes('cozy') && !s.includes('6,700'))
 })
