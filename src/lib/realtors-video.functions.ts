@@ -1001,6 +1001,7 @@ export const writeGuestQuickScript = createServerFn({ method: 'POST' })
   })
 
 const ShotIn = z.object({ room: z.string().max(120), move: z.string().max(600), seconds: z.number().min(1).max(60), line: z.string().max(1200), text: z.string().max(400), how: z.string().max(300).optional() })
+const QuickScriptIn = z.object({ shoot: z.enum(SHOOT_KEYS), tone: z.enum(TONE_KEYS), length: z.number().refine((n) => (LENGTHS as readonly number[]).includes(n)), camera: z.enum(CAMERA_KEYS), shots: z.array(ShotIn).min(1).max(ROOM_KEYS.length + 1), sig: z.string().max(80) })
 
 export type ClaimQuickResult =
   | { ok: true; listing: SavedListing; script: MyScript; usage: RealtorUsage }
@@ -1015,7 +1016,7 @@ export const claimQuickScript = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({
     listing: SheetIn,
-    script: z.object({ shoot: z.enum(SHOOT_KEYS), tone: z.enum(TONE_KEYS), length: z.number().refine((n) => (LENGTHS as readonly number[]).includes(n)), camera: z.enum(CAMERA_KEYS), shots: z.array(ShotIn).min(1).max(ROOM_KEYS.length + 1), sig: z.string().max(80) }),
+    script: QuickScriptIn,
   }).parse(d))
   .handler(async ({ data, context }): Promise<ClaimQuickResult> => {
     const a = await agentOf(context)
@@ -1049,4 +1050,82 @@ export const claimQuickScript = createServerFn({ method: 'POST' })
     }
     await track(a.admin, me(a), 'realtor_quick_claimed', { script_id: row.id, shoot: s.shoot, tone: s.tone, sample })
     return { ok: true, listing: saved.listing, script: asScript(row), usage: { ...usage, scripts_today: usage.scripts_today + 1 } }
+  })
+
+/* ───────── "Change this line" on a guest's camera (slice 5, Dec 16 2026) ─────────
+   Candy: keep "Change this line" on the camera, as a pop-up. A guest's script
+   is signed, so a changed line comes back signed again: the server checks the
+   old signature, checks the new line as the script page checks one, and signs
+   the script with the new line in it. "Try another" is a model call, counted
+   per browser and per network under its own name. */
+import type { Sheet } from './realtors/video/script'
+
+type QuickScriptBody = z.infer<typeof QuickScriptIn>
+
+/** The guest's sheet and pick, only for a script this server signed. */
+async function signedGuestScript(listing: z.infer<typeof SheetIn>, s: QuickScriptBody): Promise<{ sheet: Sheet; ask: ScriptAsk; pick: { shoot: QuickScriptBody['shoot']; tone: VideoTone; length: Length; camera: QuickScriptBody['camera'] }; address: string } | null> {
+  const sample = listing.source === 'link' && isSampleUrl(listing.url)
+  const facts = sample ? { ...SAMPLE_FACTS } : cleanFacts(listing.facts)
+  const pick = { shoot: s.shoot, tone: s.tone, length: s.length as Length, camera: s.camera }
+  if (!(await checkQuick(quickPayload(facts.address, pick, s.shots), s.sig, signKey()))) return null
+  const sheet: Sheet = { facts, details: sample ? [...SAMPLE_DETAILS] : cleanChips(listing.details, DETAILS_MAX), must_say: cleanChips(listing.must_say, SAY_MAX), never_say: cleanChips(listing.never_say, SAY_MAX) }
+  const ask: ScriptAsk = { shoot: pick.shoot, tone: pick.tone, length: pick.length, camera: pick.camera, rooms: [], story: '', open_house: '' }
+  return { sheet, ask, pick, address: facts.address }
+}
+
+export type GuestLineOptionsResult = { ok: true; options: string[] } | { ok: false; reason: 'off' | 'unavailable' | 'not_ours' | 'slow_down' | 'not_set_up' | 'failed' }
+
+/** "Try another line" on a guest's camera: up to three other versions of the
+ *  shot's line, each checked like a written line. */
+export const guestTouchQuickLine = createServerFn({ method: 'POST' })
+  .inputValidator((d: unknown) => z.object({ listing: SheetIn, script: QuickScriptIn, shot: z.number().int().min(0).max(ROOM_KEYS.length), tried: z.array(z.string().max(600)).max(12), anon_session_id: z.string().max(64).optional() }).parse(d))
+  .handler(async ({ data }): Promise<GuestLineOptionsResult> => {
+    const admin = await adminDb()
+    const who = await reader(data.anon_session_id ?? null)
+    const { realtorsVideoOpenFor } = await import('./realtors/video/open')
+    if (!(await realtorsVideoOpenFor(admin, who?.userId ?? null))) return { ok: false, reason: 'off' }
+    if (!who || !signKey()) return { ok: false, reason: 'unavailable' }
+    const g = await signedGuestScript(data.listing, data.script)
+    if (!g || !data.script.shots[data.shot]) return { ok: false, reason: 'not_ours' }
+    const { today } = await import('./bits/tier.server')
+    const { ipSubjectKey } = await import('./jokes/session.server')
+    const net = who.userId ? null : ipSubjectKey()
+    const may = await takeRead(admin, { subject: `${who.subject}#line`, userId: who.userId }, 'line', today().day, net ? `${net}#line` : null)
+    if (may !== 'ok') return { ok: false, reason: may === 'limit' ? 'slow_down' : may === 'not_set_up' ? 'not_set_up' : 'failed' }
+    const { touchLine } = await import('./realtors/video/script.server')
+    const options = await touchLine(g.sheet, g.ask, { shots: data.script.shots }, data.shot, data.tried)
+    await track(admin, who, 'realtor_line_funnier', { shot: data.shot + 1, tone: g.pick.tone, shoot: g.pick.shoot, got: options?.length ?? 0, guest: true, quick: true })
+    return options?.length ? { ok: true, options } : { ok: false, reason: 'failed' }
+  })
+
+export type GuestKeepLineResult =
+  | { ok: true; script: GuestQuickScript }
+  | { ok: false; reason: 'off' | 'unavailable' | 'not_ours' | 'failed' }
+  | { ok: false; reason: 'rule'; rule: string }
+
+/** Keep a line a guest typed, or a version they picked: checked like a line
+ *  on the script page, and the script comes back signed with it in. */
+export const guestKeepQuickLine = createServerFn({ method: 'POST' })
+  .inputValidator((d: unknown) => z.object({ listing: SheetIn, script: QuickScriptIn, shot: z.number().int().min(0).max(ROOM_KEYS.length), line: z.string().trim().max(600).optional(), text: z.string().trim().max(200).optional(), how: z.enum(['edit', 'funnier']), anon_session_id: z.string().max(64).optional() }).parse(d))
+  .handler(async ({ data }): Promise<GuestKeepLineResult> => {
+    const admin = await adminDb()
+    const who = await reader(data.anon_session_id ?? null)
+    const { realtorsVideoOpenFor } = await import('./realtors/video/open')
+    if (!(await realtorsVideoOpenFor(admin, who?.userId ?? null))) return { ok: false, reason: 'off' }
+    if (!who || !signKey()) return { ok: false, reason: 'unavailable' }
+    const g = await signedGuestScript(data.listing, data.script)
+    const was = data.script.shots[data.shot]
+    if (!g || !was) return { ok: false, reason: 'not_ours' }
+    // with "no voice" nobody speaks: the words on screen are the line
+    const line = g.pick.camera === 'text' ? '' : data.line ?? was.line
+    const text = data.text ?? was.text
+    if ((g.pick.camera !== 'text' && !line) || !text) return { ok: false, reason: 'rule', rule: 'a shot needs its words' }
+    const { checkShot } = await import('./realtors/video/script')
+    const broke = checkShot({ ...was, line, text }, data.shot, g.sheet, g.ask, data.how === 'edit' ? 'agent' : 'writer')
+    if (broke.length) return { ok: false, reason: 'rule', rule: broke[0]!.rule }
+    const shots = data.script.shots.map((s, i) => (i === data.shot ? { ...s, line, text } : s))
+    let sig: string
+    try { sig = await signQuick(quickPayload(g.address, g.pick, shots), signKey()) } catch { return { ok: false, reason: 'failed' } }
+    await track(admin, who, data.how === 'edit' ? 'realtor_line_edited' : 'realtor_line_funnier_kept', { shot: data.shot + 1, tone: g.pick.tone, shoot: g.pick.shoot, guest: true, quick: true })
+    return { ok: true, script: { ...g.pick, shots, sig } }
   })

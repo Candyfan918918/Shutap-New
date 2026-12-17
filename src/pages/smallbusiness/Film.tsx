@@ -28,6 +28,7 @@ import { ShotEditor } from '@/components/shotedit/ShotEditor'
 import { WordsEditor } from '@/components/shotedit/WordsEditor'
 import { ReadyExtras } from '@/components/shotedit/ReadyExtras'
 import { useShotEdit } from '@/components/shotedit/useShotEdit'
+import { LineSheet, type LinePart } from '@/components/quick/LineSheet'
 import { dropClip, dropClips, keepClip, keepFinal, keptClips, keptFinal } from '@/lib/realtors/video/clips'
 
 type Phase = 'ask' | 'help' | 'film' | 'edit' | 'words' | 'make' | 'ready' | 'clips'
@@ -52,6 +53,16 @@ export type FilmProps = {
   saveGate?: { label: string; onAsk: () => void } | null
   /** keep each shot on this phone under this name as it is filmed, so a sign-in that leaves the page (Google, Apple) does not lose them */
   clipsKey?: string | null
+  /** "Change this line" on the camera ("Shoot now", Dec 16 2026): a new
+   *  version or the owner's own words for the hook or a shot. `keep` gives null
+   *  once the texts passed in carry the new line, or a sentence saying why not. */
+  changeLine?: ShopChangeLine | null
+}
+
+export type ShopLineKey = 'hook' | 'shot1' | 'shot2' | 'shot3'
+export type ShopChangeLine = {
+  another: (key: ShopLineKey, tried: string[]) => Promise<{ options: string[] } | { note: string }>
+  keep: (key: ShopLineKey, text: string, how: 'edit' | 'funnier') => Promise<string | null>
 }
 
 /** Where each shot sits in the skit, so an owner knows what the shot is for. */
@@ -81,7 +92,7 @@ export async function give(blob: Blob, name: string): Promise<'shared' | 'saved'
   return 'saved'
 }
 
-export function Film({ setId, title, actions, texts, camera, length, onDone, onBack, quick = false, saveGate = null, clipsKey = null }: FilmProps) {
+export function Film({ setId, title, actions, texts, camera, length, onDone, onBack, quick = false, saveGate = null, clipsKey = null, changeLine = null }: FilmProps) {
   const [phase, setPhase] = useState<Phase>('ask')
   const [facing, setFacing] = useState<Facing>(defaultFacing(camera))
   // one place per shot: a deleted shot leaves a gap to film again
@@ -113,6 +124,20 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
   const shot = Math.min(2, Math.max(0, target ?? missing))
   // this shot's own length: a 7-second video is 2, 3, 2
   const per = shotSeconds(length, shot)
+  // "Change this line": the sheet, and the shot whose line changed (its old take, if any, no longer matches)
+  const [lineOpen, setLineOpen] = useState(false)
+  const clipsNow = useRef(clips)
+  clipsNow.current = clips
+  const lastKey = useRef(clipsKey)
+  const changedShot = useRef<number | null>(null)
+  useEffect(() => {
+    // a guest's changed line is signed again, which renames where the shots are kept: the other shots go with it
+    if (lastKey.current === clipsKey) return
+    const was = changedShot.current
+    lastKey.current = clipsKey
+    changedShot.current = null
+    if (clipsKey) clipsNow.current.forEach((b, k) => { if (b && k !== was) void keepClip(clipsKey, k, b) })
+  }, [clipsKey])
 
   const stopCamera = useCallback(() => {
     if (timer.current) { window.clearInterval(timer.current); timer.current = null }
@@ -380,6 +405,7 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
               <li><b>1</b><div><span>Film this</span><p>{actions[shot]}</p></div></li>
               <li className="words"><b>2</b><div><span>Say exactly this</span>{shotSays(shot, texts).map((p) => <p key={p.label}>{p.text}</p>)}</div></li>
             </ol>
+            {quick && changeLine && !recording && <button type="button" className="ql-ask" onClick={() => { setLineOpen(true); ev('sb_line_sheet', { shot: shot + 1, how: 'open' }) }}>Change this line</button>}
             {!recording && <p className="tip">{cameraTip(camera, facing)}</p>}
           </div>
           <button type="button" className="sb-glass sb-round" aria-label={facing === 'front' ? 'Flip to back camera' : 'Flip to front camera'} disabled={recording} onClick={() => void flip()}>
@@ -402,6 +428,33 @@ export function Film({ setId, title, actions, texts, camera, length, onDone, onB
           </div>
           <p className="sb-glass sb-status quiet">{filmed ? `${3 - filmed} more to film` : 'Each shot opens to edit after you film it'}</p>
         </div>
+        {lineOpen && changeLine && (() => {
+          const i = shot
+          // the code word is the owner's own offer: it is changed on the lines screen, not rewritten here
+          const parts: LinePart[] = [
+            ...(i === 0 && texts.hook.trim() ? [{ key: 'hook', label: 'The hook', text: texts.hook }] : []),
+            ...(texts.shots[i]?.trim() ? [{ key: `shot${i + 1}`, label: `Shot ${i + 1}`, text: texts.shots[i]! }] : []),
+          ]
+          if (!parts.length) return null
+          return (
+            <LineSheet
+              title={`Shot ${i + 1}`}
+              parts={parts}
+              againLabel="Try a funnier line"
+              another={(k, tried) => changeLine.another(k as ShopLineKey, tried)}
+              keep={async (k, text, how) => {
+                // named before the new skit arrives: a guest's shots are kept under a name that changes with it
+                changedShot.current = i
+                const why = await changeLine.keep(k as ShopLineKey, text, how)
+                if (why) { changedShot.current = null; return why }
+                setClips((c) => c.map((b, n) => (n === i ? null : b))); if (clipsKey) void dropClip(clipsKey, i); else changedShot.current = null
+                return why
+              }}
+              onClose={() => setLineOpen(false)}
+              onEvent={(how, k) => { if (how !== 'try') ev('sb_line_sheet', { shot: i + 1, how, key: k }) }}
+            />
+          )
+        })()}
       </div>
     )
   }

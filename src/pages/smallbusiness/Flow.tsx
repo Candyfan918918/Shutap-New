@@ -18,14 +18,14 @@ import { rememberReturnTo } from '@/lib/auth'
 import { trackEvent } from '@/lib/tracking'
 import { anonSessionId } from '@/pages/home/joke/jokeClient'
 import { LoadingDots, SignInButtons, SignInLegal } from '@/components/signin/SignIn'
-import { countCodeWord, deleteMyVideo, findMyShop, getMyWeek, setShopReminder, getMyCreations, getMyShop, getMySkits, keepSkitLine, pickMyShop, pickMySkit, saveMyShop, touchMySkitLine, writeMySkits, claimQuickSkit, writeGuestQuickSkit, type GuestQuickSkit, type Creation, type MyWeek, type Shop, type SkitSet } from '@/lib/shops.functions'
+import { countCodeWord, deleteMyVideo, findMyShop, getMyWeek, setShopReminder, getMyCreations, getMyShop, getMySkits, keepSkitLine, pickMyShop, pickMySkit, saveMyShop, touchMySkitLine, writeMySkits, claimQuickSkit, writeGuestQuickSkit, guestKeepQuickSkitLine, guestTouchQuickSkitLine, type GuestQuickSkit, type Creation, type MyWeek, type Shop, type SkitSet } from '@/lib/shops.functions'
 import { WEEK_GOAL, BUSINESS_TYPES, CAMERAS, COUNTRIES, DEFAULT_LENGTH, LENGTHS, OFFERS, VOICES, type BusinessType, type Camera, type Country, type Length, type Offer, type Voice, placeOf, countryOfLocale, typeFromKind } from '@/lib/shops/shop'
 import { SOURCE_LABEL, skitLines, type LineKey, DO_KEYS, skitActions } from '@/lib/shops/skit'
 import type { ShopMatch } from '@/lib/shops/places.server'
 import type { ShopUsage } from '@/lib/shops/allowance'
 import { PLANS, usd } from '@/lib/pricing'
 import { RisingIcons } from './RisingIcons'
-import { Film, fileName, give } from './Film'
+import { Film, fileName, give, type ShopChangeLine } from './Film'
 import { DeskGate, isDesk } from './Desk'
 import { amIAdmin } from '@/lib/admin.functions'
 import { DemoWalk } from './DemoWalk'
@@ -440,6 +440,44 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     if (loaded && ready && userId && d.quick && (step === 'funny' || step === 'signin') && !shop) void shootNow()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, ready, userId, step, d.quick])
+
+  /* ───────── "Change this line" on the camera (Dec 16 2026) ─────────
+     A guest's skit comes back signed with the new line in; a signed-in
+     owner's line is kept as an edit, as on the lines screen. */
+  const NO_NEW_LINE = 'No other version came back. Try again, or type your own.'
+  const lineRule = (r: { ok: false; reason: string; rule?: string } | null) => (r?.reason === 'rule' && r.rule ? `That line needs a change: ${r.rule}.` : 'That didn’t save. Try again.')
+  const guestLines: ShopChangeLine = {
+    another: async (key, tried) => {
+      const g = d.guest
+      if (!g || g.claimed || !d.business_type) return { note: NO_NEW_LINE }
+      const r = await guestTouchQuickSkitLine({ data: { shop: shopNow(QUICK_SHOP), skit: g.skit, sig: g.sig, key, tried, anon_session_id: anonSessionId() } }).catch(() => null)
+      if (r?.ok) return { options: r.options }
+      return { note: r?.reason === 'slow_down' ? 'That’s all the new lines for today. Type your own, or keep this one.' : NO_NEW_LINE }
+    },
+    keep: async (key, text, how) => {
+      const g = d.guest
+      if (!g || g.claimed || !d.business_type) return 'That didn’t save. Try again.'
+      const r = await guestKeepQuickSkitLine({ data: { shop: shopNow(QUICK_SHOP), skit: g.skit, sig: g.sig, key, text, how, anon_session_id: anonSessionId() } }).catch(() => null)
+      if (!r?.ok) return lineRule(r)
+      setD((x) => (x.guest && !x.guest.claimed ? { ...x, guest: r.quick } : x))
+      return null
+    },
+  }
+  const myLines: ShopChangeLine = {
+    another: async (key, tried) => {
+      if (!set) return { note: NO_NEW_LINE }
+      const r = await touchMySkitLine({ data: { set_id: set.id, key, tried } }).catch(() => null)
+      if (r?.ok && r.options.length) return { options: r.options }
+      return { note: r && !r.ok && r.reason === 'enough_today' ? 'That’s a lot of new lines for one day. Type your own, or keep this one.' : NO_NEW_LINE }
+    },
+    keep: async (key, text, how) => {
+      if (!set) return 'That didn’t save. Try again.'
+      const r = await keepSkitLine({ data: { set_id: set.id, key, text, how } }).catch(() => null)
+      if (!r?.ok) return lineRule(r)
+      setSet(r.set)
+      return null
+    },
+  }
 
   /* ───────── "Customize first": one menu (Dec 16 2026) ───────── */
   const [row, setRow] = useState<string | null>(null)
@@ -934,6 +972,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             camera={shop?.camera ?? d.camera}
             length={shop?.length ?? d.length}
             quick={!!d.quick_film}
+            changeLine={d.quick_film ? myLines : null}
             onDone={(v) => { if (v) setMade(true); patch({ quick_film: false, custom: false }); go('done') }}
             onBack={() => { patch({ quick_film: false }); go('lines') }}
           />
@@ -955,6 +994,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             length={QUICK_SHOP.length}
             quick
             clipsKey={`sb-quick-${d.guest.sig.slice(0, 24)}`}
+            changeLine={d.guest.claimed ? null : guestLines}
             // sign in to save (Candy, Dec 16 2026): the video is made and played first
             saveGate={d.guest.claimed ? null : userId ? { label: claimNote ? 'Try again' : 'Saving to your account…', onAsk: () => void claim() } : { label: 'Sign in free to save your video', onAsk: () => { ev('sb_save_gate'); setAskSign(true) } }}
             onDone={(v) => { if (d.guest?.claimed) { if (v) setMade(true); patch({ guest: null }); go('done') } else go('confirm') }}

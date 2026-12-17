@@ -17,3 +17,9 @@ export const QUICK_SHOP: { voice: Voice; length: Length; camera: Camera; offer: 
 export function quickSkitPayload(shop: { name: string; city: string }, skit: Skit): string {
   return JSON.stringify([shop.name.trim().toLowerCase(), shop.city.trim().toLowerCase(), QUICK_SHOP.voice, QUICK_SHOP.length, QUICK_SHOP.camera, skit.source, skit.title, skit.pitch, skit.hook, skit.shots.map((s) => [s.text, s.action]), skit.word, skit.caption])
 }
+
+/** The lines "Change this line" may change on the camera: the hook and each shot's words. */
+export type CamLine = 'hook' | 'shot1' | 'shot2' | 'shot3'
+export const skitLineOf = (skit: Skit, key: CamLine): string => (key === 'hook' ? skit.hook : skit.shots[Number(key.slice(-1)) - 1]?.text ?? '')
+/** The skit with one line changed, and nothing else. */
+export const withSkitLine = (skit: Skit, key: CamLine, text: string): Skit => (key === 'hook' ? { ...skit, hook: text } : { ...skit, shots: skit.shots.map((s, i) => (i === Number(key.slice(-1)) - 1 ? { ...s, text } : s)) })
