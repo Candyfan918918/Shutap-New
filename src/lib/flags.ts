@@ -18,7 +18,13 @@
 //              /realtors. SHUTAP_FLAG_REALTORSVIDEO=0 switches /realtors back
 //              to the kit page. Kits already made still open (/realtors?kit=…),
 //              and the kit page itself is at /realtors?view=kit.
-export const FLAGS = ['realtors', 'ondemand', 'newnav', 'toasts', 'smallbusiness', 'realtorsvideo'] as const
+//   quickshoot — the shorter first video for /smallbusiness and /realtors
+//              (Dec 16 2026, Candy: "build slice 0"): after confirming the
+//              business or the listing, "Shoot now" on defaults or
+//              "Customize first". DARK: off for everyone but admins until
+//              the server sets SHUTAP_FLAG_QUICKSHOOT=1. Slice 0 adds the
+//              switch and the counting only; no screen reads it yet.
+export const FLAGS = ['realtors', 'ondemand', 'newnav', 'toasts', 'smallbusiness', 'realtorsvideo', 'quickshoot'] as const
 export type Flag = (typeof FLAGS)[number]
 export type Flags = Record<Flag, boolean>
 
@@ -26,10 +32,11 @@ export type Flags = Record<Flag, boolean>
 // Nov 21 2026 (Candy: "open it"): small business is open to everyone;
 // SHUTAP_FLAG_SMALLBUSINESS=0 switches it off again.
 // Dec 5 2026: the realtor video product was built dark; Dec 6 2026 it opened.
-const DEFAULT_OFF: readonly Flag[] = []
+// Dec 16 2026: quickshoot is built dark.
+const DEFAULT_OFF: readonly Flag[] = ['quickshoot']
 
 /** What the page assumes before the server answers. */
-export const NO_FLAGS: Flags = { realtors: true, ondemand: true, newnav: true, toasts: true, smallbusiness: true, realtorsvideo: true }
+export const NO_FLAGS: Flags = { realtors: true, ondemand: true, newnav: true, toasts: true, smallbusiness: true, realtorsvideo: true, quickshoot: false }
 
 /** Server only: the flags as the environment sets them. A live flag is on
  *  unless =0; a dark one is off unless =1 (or true). */

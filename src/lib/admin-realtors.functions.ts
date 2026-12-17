@@ -7,6 +7,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+import { quickReport, type QuickReport } from './quickshoot'
 import { isVideoEvent, realtorFunnel, tally, type FunnelEvent, type FunnelRow } from './realtors/video/funnel'
 
 async function assertAdmin(ctx: unknown): Promise<void> {
@@ -44,6 +45,8 @@ export type RealtorsReport = {
   /** taps on "Skip" on "What do you tell buyers about this house?" */
   story_skips: number
   limits: Tally
+  /** the shorter first video (quickshoot): zeros until its screens ship */
+  quick: QuickReport
 }
 
 export const adminRealtorsReport = createServerFn({ method: 'POST' })
@@ -110,5 +113,6 @@ export const adminRealtorsReport = createServerFn({ method: 'POST' })
       mic: tally(real, 'rv_mic', 'how'),
       story_skips: real.filter((e) => e.name === 'rv_story_skip').length,
       limits: tally(real, 'realtor_limit_reached', 'at'),
+      quick: quickReport(real, 'realtors'),
     }
   })

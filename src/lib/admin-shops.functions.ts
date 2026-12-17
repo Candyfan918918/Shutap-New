@@ -5,6 +5,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+import { quickReport, type QuickReport } from './quickshoot'
 import { funnel, tally, type FunnelEvent, type FunnelRow } from './shops/funnel'
 
 async function assertAdmin(ctx: unknown): Promise<void> {
@@ -38,6 +39,8 @@ export type ShopsReport = {
   lookups: { searches: number; details: number; failed: number }
   limits: number
   text_styles: { what: string; n: number }[]
+  /** the shorter first video (quickshoot): zeros until its screens ship */
+  quick: QuickReport
 }
 
 export const adminShopsReport = createServerFn({ method: 'POST' })
@@ -104,5 +107,6 @@ export const adminShopsReport = createServerFn({ method: 'POST' })
       lookups: { searches: lookups.filter((e) => e.properties?.['kind'] === 'search').length, details: lookups.filter((e) => e.properties?.['kind'] === 'details').length, failed: lookups.filter((e) => e.properties?.['reason']).length },
       limits: real.filter((e) => e.name === 'shop_limit_reached').length,
       text_styles: tally(real, 'sb_video_ready', 'style'),
+      quick: quickReport(real, 'smallbusiness'),
     }
   })
