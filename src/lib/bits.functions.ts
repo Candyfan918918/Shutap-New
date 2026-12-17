@@ -1207,6 +1207,7 @@ export const myUsage = createServerFn({ method: 'POST' })
       creditsQ().catch(() => 0),
       videosUsed(supabaseAdmin, id.userId, tier).catch(() => 0),
     ])
+    const { data: isAdmin } = await supabaseAdmin.rpc('has_role', { _user_id: id.userId, _role: 'admin' })
     const d = limitFor('download', tier)
     return {
       tier,
@@ -1214,7 +1215,8 @@ export const myUsage = createServerFn({ method: 'POST' })
       downloads: { used: dl, cap: d.cap, period: d.period === 'ever' ? 'day' : d.period },
       touches: { used: touchesUsed, cap: limitFor('touch', tier).cap },
       kits: { used: kitsUsed, cap: k.cap, period: k.period === 'ever' ? 'ever' : 'month', credits: kitCreditsN },
-      videos: { used: videosN, cap: v.cap, period: v.period === 'ever' ? 'ever' : 'day' },
+      // the same number the two products go by: an admin account is never stopped (shops.functions usageOf, realtors-video usageFor)
+      videos: { used: videosN, cap: isAdmin ? null : v.cap, period: v.period === 'ever' ? 'ever' : 'day' },
     }
   })
 
