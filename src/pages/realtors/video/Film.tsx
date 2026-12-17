@@ -39,6 +39,7 @@ import { ShotEditor } from '@/components/shotedit/ShotEditor'
 import { WordsEditor } from '@/components/shotedit/WordsEditor'
 import { ReadyExtras } from '@/components/shotedit/ReadyExtras'
 import { useShotEdit } from '@/components/shotedit/useShotEdit'
+import { LineSheet } from '@/components/quick/LineSheet'
 import { fileName, give } from '@/pages/smallbusiness/Film'
 import { dropClip, dropClips, keepClip, keepFinal, keptClips, keptFinal } from '@/lib/realtors/video/clips'
 import { facingFor, prompterFor, type Facing } from '@/lib/realtors/video/film'
@@ -86,9 +87,18 @@ export type RealtorFilmProps = {
   saveGate?: { label: string; onAsk: () => void } | null
   /** a guest's "Shoot now" video: the finished video is kept on the phone, and comes back after a sign-in that left the page */
   guest?: boolean
+  /** "Change this line" on the camera ("Shoot now", Dec 16 2026): a new
+   *  version or the agent's own words for one shot. `keep` gives null once the
+   *  shots passed in carry the new line, or a sentence saying why not. */
+  changeLine?: RealtorChangeLine | null
 }
 
-export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, marked, readyNote, onMade, onSaved, onDone, onBack, quick = false, saveGate = null, guest = false }: RealtorFilmProps) {
+export type RealtorChangeLine = {
+  another: (shot: number, tried: string[]) => Promise<{ options: string[] } | { note: string }>
+  keep: (shot: number, words: { line?: string; text?: string }, how: 'edit' | 'funnier') => Promise<string | null>
+}
+
+export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, marked, readyNote, onMade, onSaved, onDone, onBack, quick = false, saveGate = null, guest = false, changeLine = null }: RealtorFilmProps) {
   const total = shots.length
   const [phase, setPhase] = useState<Phase>('ask')
   const [facing, setFacing] = useState<Facing>(facingFor(shots[0]?.move ?? '', camera))
@@ -141,6 +151,20 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
   // "Shoot now": the get-ready list shows over the first shot until "Got it"
   const [prep, setPrep] = useState<boolean>(quick)
   const autoOn = useRef(false)
+  // "Change this line": the sheet, and the shot whose line changed (its old take, if any, no longer matches)
+  const [lineOpen, setLineOpen] = useState(false)
+  const clipsNow = useRef(clips)
+  clipsNow.current = clips
+  const lastKey = useRef(clipKey)
+  const changedShot = useRef<number | null>(null)
+  useEffect(() => {
+    // a changed line changes the name the shots are kept under: the other shots go with it
+    if (lastKey.current === clipKey) return
+    const was = changedShot.current
+    lastKey.current = clipKey
+    changedShot.current = null
+    clipsNow.current.forEach((b, k) => { if (b && k !== was) void keepClip(clipKey, k, b) })
+  }, [clipKey])
   const toggleTips = () => { const next = !tips; setTips(next); try { localStorage.setItem(TIPS_KEY, next ? 'on' : 'off') } catch { /* noop */ } ev('rv_tips', { on: next }) }
 
   // the shots filmed before a phone call or a closed tab come back
@@ -417,6 +441,7 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
                 {!recording && <div className="rv-pace" role="group" aria-label="Teleprompter pace">{PACE_NAMES.map((n, i) => <button key={n} type="button" aria-pressed={i === pace} onClick={() => pickPace(i)}>{n}</button>)}</div>}
               </>
             )}
+            {quick && changeLine && !recording && <button type="button" className="ql-ask" onClick={() => { setLineOpen(true); ev('rv_line_sheet', { shot: at + 1, how: 'open' }) }}>Change this line</button>}
             {!(prompter && recording) && <p className="rv-how">{guide.how}</p>}
             {!(prompter && recording) && <p className="act">{shot.move}</p>}
             {/* tips for this room, this camera and these seconds: put away while recording, so only the line is left to read */}
@@ -443,6 +468,29 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
           </div>
           <p className="sb-glass sb-status quiet">{filmed ? `${total - filmed} more to film` : `Each ${unit} opens to edit after you film it`}</p>
         </div>
+        {lineOpen && changeLine && (() => {
+          // with nobody speaking, or no spoken line, the words on screen are the line
+          const field: 'line' | 'text' = camera === 'text' || !shot.line.trim() ? 'text' : 'line'
+          const i = at
+          return (
+            <LineSheet
+              title={`${Unit} ${i + 1}`}
+              parts={[{ key: field, label: field === 'line' ? 'Your line' : 'Words on screen', text: shot[field] }]}
+              againLabel={tone === 'funny' ? 'Try a funnier line' : 'Try another way'}
+              another={(_k, tried) => changeLine.another(i, tried)}
+              keep={async (_k, text, how) => {
+                // named before the new shots arrive: the key they are kept under changes with them
+                changedShot.current = i
+                const why = await changeLine.keep(i, field === 'line' ? { line: text } : { text }, how)
+                if (why) { changedShot.current = null; return why }
+                setClips((c) => c.map((b, k) => (k === i ? null : b))); void dropClip(clipKey, i)
+                return why
+              }}
+              onClose={() => setLineOpen(false)}
+              onEvent={(how) => { if (how !== 'try') ev('rv_line_sheet', { shot: i + 1, how }) }}
+            />
+          )
+        })()}
       </div>
     )
   }

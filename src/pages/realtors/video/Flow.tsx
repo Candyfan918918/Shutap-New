@@ -26,7 +26,7 @@ import { anonSessionId } from '@/pages/home/joke/jokeClient'
 import { LoadingDots, SignInButtons, SignInLegal } from '@/components/signin/SignIn'
 import {
   deleteMyRealtorVideo, getMyBoard, getMyRealtorCreations, getMyRealtorHome, keepMyScriptLine, lockMyScriptLine, markMyRealtorVideo, readListingSheet, readyToFilm, realtorVideoStored, realtorVideoUploadLink,
-  recordMyRealtorVideo, refreshMyListing, saveMyAgentCard, saveMyListing, setMyListingStatus, touchMyScriptLine, writeMyScript, claimQuickScript, writeGuestQuickScript, type GuestQuickScript, type MyBoard, type MyScript, type ReadListingSheetResult, type RealtorCreation,
+  recordMyRealtorVideo, refreshMyListing, saveMyAgentCard, saveMyListing, setMyListingStatus, touchMyScriptLine, writeMyScript, claimQuickScript, writeGuestQuickScript, guestKeepQuickLine, guestTouchQuickLine, type GuestQuickScript, type MyBoard, type MyScript, type ReadListingSheetResult, type RealtorCreation,
 } from '@/lib/realtors-video.functions'
 import { CHIP_MAX, DETAILS_MAX, EMPTY_FACTS, FACT_FIELDS, SAY_MAX, type FactKey, type Facts } from '@/lib/realtors/video/facts'
 import { CAMERAS, ROOM_KEYS, STATUSES, TONES, cameraAllowed, defaultLength, lengthLabel, propertyKind, roomName, roomsFor, shootByKey, shootsFor, unitFor, type Length, type RoomKey, type SaleStatus, type ShootKey, type VideoCamera, type VideoTone } from '@/lib/realtors/video/shoots'
@@ -36,7 +36,7 @@ import { SAMPLE_LINK, SAMPLE_WORDS, isSampleUrl } from '@/lib/realtors/video/sam
 import { AGENT_FIELDS, EMPTY_AGENT, endCard, hasCard, videoTitle, videosLeftLine, withEdits, type AgentCard, type RealtorUsage } from '@/lib/realtors/video/plan'
 import { PLANS, usd } from '@/lib/pricing'
 import { fileName, give } from '@/pages/smallbusiness/Film'
-import { RealtorFilm, type MadeVideo } from './Film'
+import { RealtorFilm, type RealtorChangeLine, type MadeVideo } from './Film'
 import { CAMERA_LINES, SHOOT_LINES, STATUS_LINES, TONE_LINES } from '@/lib/realtors/video/words'
 import { RealtorsDesk, isDesk } from './Desk'
 import { Welcome } from './Welcome'
@@ -526,6 +526,48 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     claimedScript.current = r.script
     if (guestMade.current) videoMade(guestMade.current, r.script)
   }
+  /** "Change this line" on the camera ("Shoot now"): a guest's script comes
+   *  back signed with the new line in; a signed-in agent's is kept as an edit,
+   *  as on the script page. */
+  const NO_NEW_LINE = 'No other version came back. Try again, or type your own.'
+  const lineRule = (r: { ok: false; reason: string; rule?: string } | null) => (r?.reason === 'rule' && r.rule ? `That line needs a change: ${r.rule}.` : 'That didn’t save. Try again.')
+  const guestLines: RealtorChangeLine = {
+    another: async (shot, tried) => {
+      const g = d.guest
+      if (!g || g.claimed) return { note: NO_NEW_LINE }
+      const { claimed: _c, ...scriptIn } = g
+      void _c
+      const r = await guestTouchQuickLine({ data: { listing: sheetNow(), script: scriptIn, shot, tried, anon_session_id: anonSessionId() } }).catch(() => null)
+      if (r?.ok) return { options: r.options }
+      return { note: r?.reason === 'slow_down' ? 'That’s all the new lines for today. Type your own, or keep this one.' : NO_NEW_LINE }
+    },
+    keep: async (shot, words, how) => {
+      const g = d.guest
+      if (!g || g.claimed) return 'That didn’t save. Try again.'
+      const { claimed: _c, ...scriptIn } = g
+      void _c
+      const r = await guestKeepQuickLine({ data: { listing: sheetNow(), script: scriptIn, shot, ...words, how, anon_session_id: anonSessionId() } }).catch(() => null)
+      if (!r?.ok) return lineRule(r)
+      setD((x) => (x.guest && !x.guest.claimed ? { ...x, guest: r.script } : x))
+      return null
+    },
+  }
+  const myLines: RealtorChangeLine = {
+    another: async (shot, tried) => {
+      if (!script) return { note: NO_NEW_LINE }
+      const r = await touchMyScriptLine({ data: { script_id: script.id, shot, tried } }).catch(() => null)
+      if (r?.ok && r.options.length) return { options: r.options }
+      return { note: r && !r.ok && r.reason === 'enough_today' ? 'That’s a lot of new lines for one day. Type your own, or keep this one.' : NO_NEW_LINE }
+    },
+    keep: async (shot, words, how) => {
+      if (!script) return 'That didn’t save. Try again.'
+      const r = await keepMyScriptLine({ data: { script_id: script.id, shot, ...words, how } }).catch(() => null)
+      if (!r?.ok) return lineRule(r)
+      setScript(r.script)
+      return null
+    },
+  }
+
   // signed in (in place, or back from Google or Apple) on a guest's video: claim it
   useEffect(() => {
     if (loaded && ready && userId && step === 'gfilm' && d.guest && !d.guest.claimed) void claim()
@@ -1277,7 +1319,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
         ) : step === 'film' && script && view ? (
           <RealtorFilm
             clipKey={clipKey(view, script.camera)} title={videoTitle(d.facts.address, script.shoot)} shots={view.shots} camera={script.camera} tone={script.tone} shoot={script.shoot}
-            end={end} quick={!!d.quick_film}
+            end={end} quick={!!d.quick_film} changeLine={d.quick_film ? myLines : null}
             // no Shutap mark on any plan's video, as on small business: it is the agent's video; the plans differ by the end card
             marked={false}
             readyNote={(
@@ -1294,7 +1336,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
         ) : step === 'gfilm' && d.guest ? (
           <RealtorFilm
             clipKey={clipKey({ shots: d.guest.shots }, d.guest.camera)} title={videoTitle(d.facts.address, d.guest.shoot)} shots={d.guest.shots} camera={d.guest.camera} tone={d.guest.tone} shoot={d.guest.shoot}
-            end={end} quick guest marked={false}
+            end={end} quick guest marked={false} changeLine={d.guest.claimed ? null : guestLines}
             // sign in to save (Candy, Dec 16 2026): the video is made and played first; once signed in it is kept under the account, then saved
             saveGate={d.guest.claimed ? null : userId ? { label: claimNote ? 'Try again' : 'Saving to your account…', onAsk: () => void claim() } : { label: 'Sign in free to save your video', onAsk: () => { ev('rv_save_gate'); setAskSign(true) } }}
             onMade={(v) => { guestMade.current = v; setMade(true); if (claimedScript.current) videoMade(v, claimedScript.current) }} onSaved={videoSaved}

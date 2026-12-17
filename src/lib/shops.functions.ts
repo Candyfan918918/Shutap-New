@@ -883,3 +883,71 @@ export const claimQuickSkit = createServerFn({ method: 'POST' })
     await track(admin, userId, 'shop_skit_picked', { set_id: row.id, index: 0, source: skit.source, quick: true })
     return { ok: true, shop, set: setFromRow(row), usage: { ...usage, sets_today: usage.sets_today + 1 } }
   })
+
+/* ───────── "Change this line" on a guest's camera (slice 5, Dec 16 2026) ─────────
+   Candy: keep "Change this line" on the camera, as a pop-up. A guest's skit is
+   signed, so a changed line comes back signed again: the old signature is
+   checked, the new line is checked as the lines screen checks one, and the
+   skit is signed with it in. "Try another" is a model call, counted per
+   browser and per network under its own name. */
+
+/** "Try another" taps a guest browser, and a network, may make in a Pacific day. */
+export const GUEST_LINE_TOUCHES = { browser: 6, network: 20 } as const
+const CamLineKey = z.enum(['hook', 'shot1', 'shot2', 'shot3'])
+import { skitLineOf, withSkitLine } from './shops/quick'
+
+export type GuestSkitOptionsResult = { ok: true; options: string[] } | { ok: false; reason: 'off' | 'unavailable' | 'not_ours' | 'slow_down' | 'failed' }
+
+/** "Try another line" on a guest's camera: up to three other versions. */
+export const guestTouchQuickSkitLine = createServerFn({ method: 'POST' })
+  .inputValidator((d: unknown) => z.object({ shop: ShopIn, skit: SkitIn, sig: z.string().max(80), key: CamLineKey, tried: z.array(z.string().max(200)).max(12), anon_session_id: z.string().max(64).optional() }).parse(d))
+  .handler(async ({ data }): Promise<GuestSkitOptionsResult> => {
+    const admin = await adminDb()
+    const who = await looker(data.anon_session_id ?? null)
+    if (!(await shopsOpenFor(admin, who?.userId ?? null))) return { ok: false, reason: 'off' }
+    if (!who || !quickKey()) return { ok: false, reason: 'unavailable' }
+    const skit = data.skit as unknown as Skit
+    if (!(await checkQuick(quickSkitPayload(data.shop, skit), data.sig, quickKey()))) return { ok: false, reason: 'not_ours' }
+    // counted before the writer is called: a browser and its network each have a day's number
+    const { today } = await import('./bits/tier.server')
+    const day = today().day
+    const subjects = [`${who.subject}#line`]
+    if (!who.userId) { const { ipSubjectKey } = await import('./jokes/session.server'); const net = ipSubjectKey(); if (net) subjects.push(`${net}#line`) }
+    for (const [i, subject] of subjects.entries()) {
+      const { count, error } = await admin.from('shop_lookups').select('id', { count: 'exact', head: true }).eq('subject', subject).eq('day', day)
+      if (error) { console.error('[shops] guest line count failed', error.message); return { ok: false, reason: 'failed' } }
+      if ((count ?? 0) >= (i === 0 ? GUEST_LINE_TOUCHES.browser : GUEST_LINE_TOUCHES.network)) return { ok: false, reason: 'slow_down' }
+    }
+    const { error: insErr } = await admin.from('shop_lookups').insert(subjects.map((subject) => ({ subject, user_id: subject.startsWith('user:') ? who.userId : null, kind: 'search', day })))
+    if (insErr) { console.error('[shops] guest line count insert failed', insErr.message); return { ok: false, reason: 'failed' } }
+    const s = data.shop
+    const shop: SkitShop = { name: s.name, city: s.city, country: s.country, business_type: s.business_type, kind: s.place_id ? s.kind || null : null, known_for: uniqueChips(s.known_for), ...QUICK_SHOP }
+    const { touchSkitLine, contextFor } = await import('./shops/skit.server')
+    const options = await touchSkitLine(shop, skit, data.key, skitLineOf(skit, data.key), data.tried, contextFor(shop, { day: '', promote: '' }))
+    await admin.from('events').insert({ user_id: who.userId, session_id: who.userId ? null : who.subject.replace(/^anon:/, ''), name: 'shop_line_funnier', product: 'smallbusiness', properties: { product: 'smallbusiness', guest: true, quick: true, key: data.key, got: options?.length ?? 0, day } }).then(() => {}, () => {})
+    return options?.length ? { ok: true, options } : { ok: false, reason: 'failed' }
+  })
+
+export type GuestKeepSkitLineResult = { ok: true; quick: GuestQuickSkit } | { ok: false; reason: 'off' | 'unavailable' | 'not_ours' | 'failed' } | { ok: false; reason: 'rule'; rule: string }
+
+/** Keep a line a guest typed, or a version they picked: checked like a line
+ *  on the lines screen, and the skit comes back signed with it in. */
+export const guestKeepQuickSkitLine = createServerFn({ method: 'POST' })
+  .inputValidator((d: unknown) => z.object({ shop: ShopIn, skit: SkitIn, sig: z.string().max(80), key: CamLineKey, text: z.string().trim().min(1).max(200), how: z.enum(['edit', 'funnier']), anon_session_id: z.string().max(64).optional() }).parse(d))
+  .handler(async ({ data }): Promise<GuestKeepSkitLineResult> => {
+    const admin = await adminDb()
+    const who = await looker(data.anon_session_id ?? null)
+    if (!(await shopsOpenFor(admin, who?.userId ?? null))) return { ok: false, reason: 'off' }
+    if (!who || !quickKey()) return { ok: false, reason: 'unavailable' }
+    const skit = data.skit as unknown as Skit
+    if (!(await checkQuick(quickSkitPayload(data.shop, skit), data.sig, quickKey()))) return { ok: false, reason: 'not_ours' }
+    const { checkLine } = await import('./shops/skit')
+    // an owner typing their own line may name their own price or offer, as on the lines screen
+    const rule = checkLine(data.key, data.text, { length: QUICK_SHOP.length, camera: QUICK_SHOP.camera, hasDay: true, ownWords: data.how === 'edit' ? data.text : '' })
+    if (rule) return { ok: false, reason: 'rule', rule }
+    const next = withSkitLine(skit, data.key, data.text)
+    let sig: string
+    try { sig = await signQuick(quickSkitPayload(data.shop, next), quickKey()) } catch { return { ok: false, reason: 'failed' } }
+    await admin.from('events').insert({ user_id: who.userId, session_id: who.userId ? null : who.subject.replace(/^anon:/, ''), name: data.how === 'edit' ? 'shop_line_edited' : 'shop_line_funnier_kept', product: 'smallbusiness', properties: { product: 'smallbusiness', guest: true, quick: true, key: data.key } }).then(() => {}, () => {})
+    return { ok: true, quick: { skit: next, sig } }
+  })

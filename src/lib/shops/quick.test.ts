@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { QUICK_SHOP, quickSkitPayload } from './quick'
+import { QUICK_SHOP, quickSkitPayload, skitLineOf, withSkitLine } from './quick'
 import { checkQuick, signQuick } from '../realtors/video/quick-sign'
 import type { Skit } from './skit'
 
@@ -17,4 +17,21 @@ test('a guest skit signed for one business is taken back only as written, for th
   assert.equal(await checkQuick(quickSkitPayload({ name: 'Other Shop', city: 'Menlo Park' }, skit), sig, 's'), false)
   const edited = { ...skit, shots: skit.shots.map((s, i) => (i === 2 ? { ...s, text: 'Something typed in.' } : s)) } as Skit
   assert.equal(await checkQuick(quickSkitPayload(shop, edited), sig, 's'), false)
+})
+
+test('"Change this line": one line changes, the rest stays, and only the new signature takes the changed skit', async () => {
+  const shop = { name: 'Juniper Gift Shop', city: 'Menlo Park' }
+  assert.equal(skitLineOf(skit, 'hook'), 'Owner? Me.')
+  assert.equal(skitLineOf(skit, 'shot2'), 'Staff? Also me.')
+  const hook = withSkitLine(skit, 'hook', 'POV: the whole team is me')
+  assert.equal(hook.hook, 'POV: the whole team is me')
+  assert.deepEqual(hook.shots, skit.shots)
+  const s3 = withSkitLine(skit, 'shot3', 'Secret Santa? Plot twist: me.')
+  assert.deepEqual(s3.shots.map((s) => s.text), ['Owner? Me.', 'Staff? Also me.', 'Secret Santa? Plot twist: me.'])
+  assert.equal(s3.shots[2]!.action, skit.shots[2]!.action, 'what to film stays')
+  assert.equal(skit.shots[2]!.text, 'My Secret Santa? Me.', 'the original is not changed')
+  const old = await signQuick(quickSkitPayload(shop, skit), 's')
+  const fresh = await signQuick(quickSkitPayload(shop, s3), 's')
+  assert.equal(await checkQuick(quickSkitPayload(shop, s3), old, 's'), false)
+  assert.equal(await checkQuick(quickSkitPayload(shop, s3), fresh, 's'), true)
 })
