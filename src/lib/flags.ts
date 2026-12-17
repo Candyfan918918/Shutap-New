@@ -32,11 +32,11 @@ export type Flags = Record<Flag, boolean>
 // Nov 21 2026 (Candy: "open it"): small business is open to everyone;
 // SHUTAP_FLAG_SMALLBUSINESS=0 switches it off again.
 // Dec 5 2026: the realtor video product was built dark; Dec 6 2026 it opened.
-// Dec 16 2026: quickshoot is built dark.
-const DEFAULT_OFF: readonly Flag[] = ['quickshoot']
+// Dec 16 2026: quickshoot was built dark. Candy switched it on for everyone the same night; SHUTAP_FLAG_QUICKSHOOT=0 switches it off again.
+const DEFAULT_OFF: readonly Flag[] = []
 
 /** What the page assumes before the server answers. */
-export const NO_FLAGS: Flags = { realtors: true, ondemand: true, newnav: true, toasts: true, smallbusiness: true, realtorsvideo: true, quickshoot: false }
+export const NO_FLAGS: Flags = { realtors: true, ondemand: true, newnav: true, toasts: true, smallbusiness: true, realtorsvideo: true, quickshoot: true }
 
 /** Server only: the flags as the environment sets them. A live flag is on
  *  unless =0; a dark one is off unless =1 (or true). */
