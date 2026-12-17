@@ -293,7 +293,7 @@ export function ProfilePage() {
           <button className="fd-link pf-row" onClick={() => navigate('/creations')}>
             <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
               <b>My creations</b>
-              <span className="fd-faint" style={{ fontSize: 12.5 }}>bits · realtor kits · toasts and presentations soon</span>
+              <span className="fd-faint" style={{ fontSize: 12.5 }}>every video you made</span>
             </span>
             <span aria-hidden className="fd-faint">→</span>
           </button>
@@ -325,7 +325,7 @@ export function ProfilePage() {
           <section className="fd-post" style={{ borderColor: 'rgba(179,38,30,.28)' }} aria-label="Delete account">
             <b style={{ fontSize: 15 }}>Delete your account?</b>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--ink-2)' }}>
-              This deletes your account, your profile and your bits, and cancels any plan. It can't be undone.
+              This deletes your account, your profile and everything you made, and cancels any plan. It can't be undone.
             </p>
             <label className="fd-muted" htmlFor="pf-delete">
               Type <b style={{ color: 'var(--ink)' }}>delete my account</b> to confirm.
@@ -572,7 +572,7 @@ function BillingCard({
         <div style={{ borderTop: '1px solid var(--line)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <b style={{ fontSize: 15 }}>Upgrade to Pro?</b>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--ink-2)' }}>
-            {usd(PLANS.pro.amount)}/month for unlimited bits and the Mirror. The difference for the rest of this month is charged now, to the card you pay with.
+            {usd(PLANS.pro.amount)}/month for unlimited videos. The difference for the rest of this month is charged now, to the card you pay with.
             {cancelling ? ' This also undoes your cancellation.' : ''}
           </p>
           <div className="fd-row" style={{ flexWrap: 'wrap' }}>
