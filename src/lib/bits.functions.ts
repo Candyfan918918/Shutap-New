@@ -1171,6 +1171,8 @@ export type MyUsage = {
   touches: { used: number; cap: number | null }
   /** realtor kits written: Free 1 ever, Basic 20 a month, Pro unlimited (a bought kit never counts) */
   kits: { used: number; cap: number | null; period: 'month' | 'ever'; credits: number }
+  /** videos made, small business and realtor together (one count): Free 3 in total, Basic 1 a Pacific day, Pro unlimited */
+  videos: { used: number; cap: number | null; period: 'day' | 'ever' }
 }
 export const myUsage = createServerFn({ method: 'POST' })
   .inputValidator((d: unknown) => z.object({ ...Ctx }).parse(d ?? {}))
@@ -1195,13 +1197,17 @@ export const myUsage = createServerFn({ method: 'POST' })
       const spent = new Set((used ?? []).map((r: any) => r.properties?.stripe_session).filter(Boolean))
       return new Set((paid ?? []).map((r: any) => r.properties?.stripe_session).filter((x: any) => x && !spent.has(x))).size
     }
-    const [bitsUsed, dl, touchesUsed, kitsUsed, kitCreditsN] = await Promise.all([
+    const v = limitFor('shopvideo', tier)
+    const { videosUsed } = await import('./shops/usage.server')
+    const [bitsUsed, dl, touchesUsed, kitsUsed, kitCreditsN, videosN] = await Promise.all([
       readUsed(supabaseAdmin, id.subjectKey, bitDay(tier, day)).catch(() => 0),
       downloadsUsed(supabaseAdmin, id.userId, tier).catch(() => 0),
       readUsed(supabaseAdmin, `touch:${id.userId}`, day).catch(() => 0),
       kitsQ().catch(() => 0),
       creditsQ().catch(() => 0),
+      videosUsed(supabaseAdmin, id.userId, tier).catch(() => 0),
     ])
+    const { data: isAdmin } = await supabaseAdmin.rpc('has_role', { _user_id: id.userId, _role: 'admin' })
     const d = limitFor('download', tier)
     return {
       tier,
@@ -1209,6 +1215,8 @@ export const myUsage = createServerFn({ method: 'POST' })
       downloads: { used: dl, cap: d.cap, period: d.period === 'ever' ? 'day' : d.period },
       touches: { used: touchesUsed, cap: limitFor('touch', tier).cap },
       kits: { used: kitsUsed, cap: k.cap, period: k.period === 'ever' ? 'ever' : 'month', credits: kitCreditsN },
+      // the same number the two products go by: an admin account is never stopped (shops.functions usageOf, realtors-video usageFor)
+      videos: { used: videosN, cap: isAdmin ? null : v.cap, period: v.period === 'ever' ? 'ever' : 'day' },
     }
   })
 
