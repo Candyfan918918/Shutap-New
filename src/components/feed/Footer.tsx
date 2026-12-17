@@ -19,6 +19,7 @@ const LINKS: Array<[string, string]> = [
   ['/safety', 'safety'],
   ['/ai-disclosure', 'AI disclosure'],
   ['/ai-info', 'for AI assistants'],
+  ['/is-shutap-legit', 'is Shutap legit?'],
 ]
 
 export function Footer() {
