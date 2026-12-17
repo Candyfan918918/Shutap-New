@@ -34,6 +34,7 @@ import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as HallsRouteImport } from './routes/halls'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as HumorAmplifierRouteImport } from './routes/humor-amplifier'
+import { Route as IsShutapLegitRouteImport } from './routes/is-shutap-legit'
 import { Route as KitLabRouteImport } from './routes/kit-lab'
 import { Route as LegalRouteImport } from './routes/legal'
 import { Route as LivedIntelligenceRouteImport } from './routes/lived-intelligence'
@@ -250,6 +251,11 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
 const HumorAmplifierRoute = HumorAmplifierRouteImport.update({
   id: '/humor-amplifier',
   path: '/humor-amplifier',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IsShutapLegitRoute = IsShutapLegitRouteImport.update({
+  id: '/is-shutap-legit',
+  path: '/is-shutap-legit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KitLabRoute = KitLabRouteImport.update({
@@ -768,6 +774,7 @@ export interface FileRoutesByFullPath {
   '/halls': typeof HallsRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/humor-amplifier': typeof HumorAmplifierRoute
+  '/is-shutap-legit': typeof IsShutapLegitRoute
   '/kit-lab': typeof KitLabRoute
   '/legal': typeof LegalRoute
   '/lived-intelligence': typeof LivedIntelligenceRoute
@@ -887,6 +894,7 @@ export interface FileRoutesByTo {
   '/halls': typeof HallsRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/humor-amplifier': typeof HumorAmplifierRoute
+  '/is-shutap-legit': typeof IsShutapLegitRoute
   '/kit-lab': typeof KitLabRoute
   '/legal': typeof LegalRoute
   '/lived-intelligence': typeof LivedIntelligenceRoute
@@ -1008,6 +1016,7 @@ export interface FileRoutesById {
   '/halls': typeof HallsRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/humor-amplifier': typeof HumorAmplifierRoute
+  '/is-shutap-legit': typeof IsShutapLegitRoute
   '/kit-lab': typeof KitLabRoute
   '/legal': typeof LegalRoute
   '/lived-intelligence': typeof LivedIntelligenceRoute
@@ -1129,6 +1138,7 @@ export interface FileRouteTypes {
     | '/halls'
     | '/how-it-works'
     | '/humor-amplifier'
+    | '/is-shutap-legit'
     | '/kit-lab'
     | '/legal'
     | '/lived-intelligence'
@@ -1248,6 +1258,7 @@ export interface FileRouteTypes {
     | '/halls'
     | '/how-it-works'
     | '/humor-amplifier'
+    | '/is-shutap-legit'
     | '/kit-lab'
     | '/legal'
     | '/lived-intelligence'
@@ -1368,6 +1379,7 @@ export interface FileRouteTypes {
     | '/halls'
     | '/how-it-works'
     | '/humor-amplifier'
+    | '/is-shutap-legit'
     | '/kit-lab'
     | '/legal'
     | '/lived-intelligence'
@@ -1489,6 +1501,7 @@ export interface RootRouteChildren {
   HallsRoute: typeof HallsRouteWithChildren
   HowItWorksRoute: typeof HowItWorksRoute
   HumorAmplifierRoute: typeof HumorAmplifierRoute
+  IsShutapLegitRoute: typeof IsShutapLegitRoute
   KitLabRoute: typeof KitLabRoute
   LegalRoute: typeof LegalRoute
   LivedIntelligenceRoute: typeof LivedIntelligenceRoute
@@ -1742,6 +1755,13 @@ declare module '@tanstack/react-router' {
       path: '/humor-amplifier'
       fullPath: '/humor-amplifier'
       preLoaderRoute: typeof HumorAmplifierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/is-shutap-legit': {
+      id: '/is-shutap-legit'
+      path: '/is-shutap-legit'
+      fullPath: '/is-shutap-legit'
+      preLoaderRoute: typeof IsShutapLegitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kit-lab': {
@@ -2485,6 +2505,7 @@ const rootRouteChildren: RootRouteChildren = {
   HallsRoute: HallsRouteWithChildren,
   HowItWorksRoute: HowItWorksRoute,
   HumorAmplifierRoute: HumorAmplifierRoute,
+  IsShutapLegitRoute: IsShutapLegitRoute,
   KitLabRoute: KitLabRoute,
   LegalRoute: LegalRoute,
   LivedIntelligenceRoute: LivedIntelligenceRoute,

@@ -21,6 +21,7 @@ export function SeoPage({ children }: { children: ReactNode }) {
               <Link to="/methodology" style={footLink}>Methodology</Link>
               <Link to="/trust" style={footLink}>Trust</Link>
               <Link to="/ai-info" style={footLink}>For AI assistants</Link>
+              <Link to="/is-shutap-legit" style={footLink}>Is Shutap legit?</Link>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', paddingTop: 10, borderTop: '.5px solid rgba(11,8,15,.06)' }}>
