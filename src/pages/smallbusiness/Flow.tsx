@@ -715,7 +715,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
           busy === WRITING ? <SkitWait /> : <div className="sb-screen"><div className="sb-mid" style={{ alignItems: 'center' }}><LoadingDots label={busy} /><p className="sb-small">{busy}</p></div></div>
         ) : step === 'welcome' ? (
           <div className="sb-screen sb-w">
-            <h1 className="sb-h1">The <b>creative team</b> your small business doesn’t have.</h1>
+            <h1 className="sb-h1">The <b>growth team</b> your small business doesn’t have.</h1>
             <p className="sb-real">Your story, your face, your phone. <b>No AI actors:</b> you or your team film it.</p>
             <DemoWalk />
             <button type="button" className="sb-btn" style={{ alignSelf: 'stretch' }} onClick={() => { ev('sb_start', { where: 'top', cta_words: ctaWords('smallbusiness', 'top') }); go(quick ? 'where' : 'type') }}>{ctaWords('smallbusiness', 'top')}</button>

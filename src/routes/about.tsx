@@ -69,6 +69,10 @@ const SECTIONS = [
     body: "A free account (one tap with Google or Apple) gets your first 3 videos with no Shutap mark, 3 free bits and your first toast, the last two marked \"— shutap.com\". Basic is $19.99 a month: 1 new video every day, 3 bits a day with rewrites, 1 toast a month, no watermark. Pro is $49.99 a month: unlimited bits and toasts, plus the Mirror. One toast on its own is $12.99. You pay to make something, never to use it.",
   },
   {
+    heading: "Where Shutap is heading",
+    body: "Shutap is building toward being the growth team your small business doesn't have. Today that means one thing: funny videos you film yourself, with AI guiding the shoot. Planned next, for the same owners: a check of how your business shows up in AI answers such as ChatGPT, and a watcher for new customer reviews. Neither is available yet, and no date is set.",
+  },
+  {
     heading: "Who makes Shutap",
     body: "Shutap was started in October 2026 by Candy, who runs it as an independent product. She wants to help small business owners and realtors make shooting videos for their businesses faster, easier and better. She struggled to get traffic through TikTok and Instagram herself, and believes AI can make that easier. She also holds that AI-generated video is the wrong answer: she calls it \"the worst creation in human history\", poison and brain rot. So Shutap uses AI for the script and the guidance, and keeps the video human and authentic. Questions, ideas or press: hello@shutap.com. Enterprise: shutap.com/business. Adults 18+. Shutap is entertainment, not therapy or advice.",
   },

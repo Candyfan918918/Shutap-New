@@ -38,7 +38,7 @@ export function DeskGate({ admin, onContinue, name = '', city = '', early = fals
         <div className="sbd-wrap sbd-hero-in">
           <div className="sbd-hero-txt">
             <p className="sbd-eye">SHUTAP FOR SMALL BUSINESS</p>
-            {early ? <p className="sbd-h1">The <b>creative team</b> your small business doesn’t have.</p> : <h1 className="sbd-h1">The <b>creative team</b> your small business doesn’t have.</h1>}
+            {early ? <p className="sbd-h1">The <b>growth team</b> your small business doesn’t have.</p> : <h1 className="sbd-h1">The <b>growth team</b> your small business doesn’t have.</h1>}
             <p className="sbd-lead">Make funny videos for your business on your phone. Say one thing that happened at work today: Shutap drafts three funny skits about it, shows you what to say and film for each shot, and joins your clips into one finished video.</p>
             <ul className="sbd-ticks">
               {SB_POINTS.map((x) => <li key={x}><span><Tick /></span>{x}</li>)}

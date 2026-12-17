@@ -28,7 +28,7 @@ export function SmallBusinessEmbed({ page, fallback }: { page: string; fallback:
     <div className="rl" id="bit-write" style={{ margin: '0 0 44px' }}>
       <div className="rl-box rl-box2">
         <div className="rl-box-body rl-steps">
-          <p className="rl-step-t" style={{ font: '800 18px/1.3 var(--sora)', color: 'var(--wine)' }}>The creative team your small business doesn’t have.</p>
+          <p className="rl-step-t" style={{ font: '800 18px/1.3 var(--sora)', color: 'var(--wine)' }}>The growth team your small business doesn’t have.</p>
           <p className="rl-note" style={{ margin: '-4px 0 4px' }}>Three funny skits about your own business, then Shutap tells you what to film, shot by shot, on your phone.</p>
           <div className="rl-step">
             <span className="rl-num" aria-hidden>1</span>
