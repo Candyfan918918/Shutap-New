@@ -33,14 +33,15 @@ import { ctaWords } from '@/lib/ads/ctaTest'
 import { getFlags } from '@/lib/flags.functions'
 import { QUICK_EVENTS, quickShootSeen } from '@/lib/quickshoot'
 import { QUICK_SHOP } from '@/lib/shops/quick'
+import { CustomRow } from '@/components/quick/CustomRow'
 import './smallbusiness.css'
 
-type Step = 'welcome' | 'type' | 'where' | 'which' | 'confirm' | 'signin' | 'gfilm' | 'funny' | 'look' | 'code' | 'day' | 'promote' | 'pick' | 'lines' | 'film' | 'done' | 'creations' | 'week' | 'limit' | 'crisis'
+type Step = 'welcome' | 'type' | 'where' | 'which' | 'confirm' | 'signin' | 'gfilm' | 'custom' | 'funny' | 'look' | 'code' | 'day' | 'promote' | 'pick' | 'lines' | 'film' | 'done' | 'creations' | 'week' | 'limit' | 'crisis'
 
 /** The order the top-corner icons fill in (15 icons across the whole product;
  *  filming and after take the rest). */
-const PROGRESS: Record<Step, number> = { welcome: 0, type: 1, where: 2, which: 3, confirm: 3, signin: 4, gfilm: 12, funny: 5, look: 6, code: 7, day: 8, promote: 9, pick: 10, lines: 11, film: 12, done: 13, creations: 13, week: 13, limit: 10, crisis: 8 }
-const BACK: Partial<Record<Step, Step>> = { type: 'welcome', where: 'type', which: 'where', confirm: 'where', signin: 'confirm', funny: 'confirm', look: 'funny', code: 'look', promote: 'day', pick: 'day', lines: 'pick', film: 'lines', creations: 'day', week: 'day', limit: 'day', crisis: 'day' }
+const PROGRESS: Record<Step, number> = { welcome: 0, type: 1, where: 2, which: 3, confirm: 3, signin: 4, gfilm: 12, custom: 7, funny: 5, look: 6, code: 7, day: 8, promote: 9, pick: 10, lines: 11, film: 12, done: 13, creations: 13, week: 13, limit: 10, crisis: 8 }
+const BACK: Partial<Record<Step, Step>> = { custom: 'confirm', type: 'welcome', where: 'type', which: 'where', confirm: 'where', signin: 'confirm', funny: 'confirm', look: 'funny', code: 'look', promote: 'day', pick: 'day', lines: 'pick', film: 'lines', creations: 'day', week: 'day', limit: 'day', crisis: 'day' }
 
 type Draft = {
   step: Step
@@ -68,6 +69,8 @@ type Draft = {
   guest?: (GuestQuickSkit & { claimed?: boolean }) | null
   /** the business that skit was written for */
   guest_for?: string
+  /** "Yes. Customize first" (Dec 16 2026): the one-screen menu instead of the setup steps and the day questions; cleared once the video is filmed */
+  custom?: boolean
 }
 const EMPTY: Draft = { step: 'welcome', business_type: null, name: '', city: '', country: null, website: '', place_id: null, address: null, kind: null, known_for: [], voice: 'warm', length: DEFAULT_LENGTH, camera: 'me', offer: 'freebie', offer_text: '', logo: null }
 
@@ -94,7 +97,7 @@ async function smallLogo(file: File): Promise<string | null> {
 }
 const DRAFT_KEY = 'shutap_sb_draft'
 const AFTER_SETUP: Step[] = ['day', 'promote', 'pick', 'lines', 'film', 'done', 'creations', 'week', 'limit', 'crisis']
-const AFTER_SIGNIN: Step[] = ['funny', 'look', 'code', ...AFTER_SETUP]
+const AFTER_SIGNIN: Step[] = ['custom', 'funny', 'look', 'code', ...AFTER_SETUP]
 
 function readDraft(): Draft {
   try {
@@ -271,7 +274,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
       }
       // just signed up, part-way through setup: carry on; a draft that says
       // "your day" with no saved business goes back to the start of setup
-      setD((x) => (x.step === 'signin' ? { ...x, step: 'funny' } : AFTER_SETUP.includes(x.step) ? { ...x, step: x.name ? 'funny' : 'type' } : x))
+      setD((x) => (x.step === 'signin' ? { ...x, step: x.custom ? 'custom' : 'funny' } : AFTER_SETUP.includes(x.step) ? { ...x, step: x.name ? 'funny' : 'type' } : x))
     })()
     return () => { off = true }
   }, [ready, loaded, userId])
@@ -347,7 +350,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
   /** The two buttons of the shorter first video, on "Is this your business?". */
   function confirmQuick(choice: 'shoot' | 'customize') {
     ev(QUICK_EVENTS.smallbusiness.choice, { choice, signed_in: !!userId })
-    if (choice === 'customize') { go(userId ? 'funny' : 'signin'); return }
+    if (choice === 'customize') { patch({ custom: true }); setRow(null); go(userId ? 'custom' : 'signin'); return }
     if (userId) void shootNow()
     else void shootNowGuest()
   }
@@ -437,6 +440,23 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     if (loaded && ready && userId && d.quick && (step === 'funny' || step === 'signin') && !shop) void shootNow()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, ready, userId, step, d.quick])
+
+  /* ───────── "Customize first": one menu (Dec 16 2026) ───────── */
+  const [row, setRow] = useState<string | null>(null)
+  const openRow = (key: string) => { setRow((r) => (r === key ? null : key)); if (row !== key) ev(QUICK_EVENTS.smallbusiness.row, { row: key }) }
+  const changed = (key: string, to: unknown) => ev(QUICK_EVENTS.smallbusiness.change, { row: key, to })
+  /** "Write my skits": the business saved with the menu's choices, then the skits from the owner's day */
+  async function customWrite() {
+    if (!d.business_type || !d.country) return
+    setBusy('Saving your business…')
+    const r = await saveMyShop({ data: { shop: shopNow() } }).catch(() => null)
+    setBusy(null)
+    if (!r?.ok) { setNote(r?.reason === 'sign_in' ? 'Please sign in first.' : 'That didn’t save. Try again.'); if (r?.reason === 'sign_in') go('signin'); return }
+    setShop(r.shop)
+    patch({ logo: null })
+    void loadWeek()
+    await write(undefined, day.trim())
+  }
 
   async function save() {
     if (!d.business_type || !d.country) return
@@ -565,9 +585,9 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     try { listen(); setDayMode('listening'); setNote(null); setLive('') } catch { setDayMode('type') }
   }
 
-  async function write(again?: string) {
+  async function write(again?: string, dayText?: string) {
     setBusy(WRITING)
-    const r = await writeMySkits({ data: { day: dayMode === 'idle' ? '' : day, promote, idea: '', ...(again ? { again } : {}) } }).catch(() => null)
+    const r = await writeMySkits({ data: { day: dayText ?? (dayMode === 'idle' ? '' : day), promote, idea: '', ...(again ? { again } : {}) } }).catch(() => null)
     setBusy(null)
     if (!r) { setNote('That didn’t work. Try again.'); return }
     if (r.ok) { setSet(r.set); setUsage(r.usage); setLi(0); go('pick'); ev('sb_skits_shown', { again: !!again }); return }
@@ -631,7 +651,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
     setLi(li + 1)
   }
 
-  const back = quick && step === 'where' ? 'welcome' : BACK[step]
+  const back = quick && step === 'where' ? 'welcome' : step === 'pick' && d.custom ? 'custom' : BACK[step]
   const lit = PROGRESS[step]
   const free = !usage || usage.tier === 'free'
 
@@ -766,12 +786,49 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             <div className="sb-sheet sb-si-sheet">
               <p className="sb-eyebrow">FIRST 3 VIDEOS FREE</p>
               <h1 className="sb-h1">Sign in free to <b>save your business</b></h1>
-              <div className="sb-si-in"><SignInButtons where="smallbusiness" onBefore={() => rememberReturnTo('/smallbusiness')} onSignedIn={() => go('funny')} /></div>
+              <div className="sb-si-in"><SignInButtons where="smallbusiness" onBefore={() => rememberReturnTo('/smallbusiness')} onSignedIn={() => go(d.custom ? 'custom' : 'funny')} /></div>
               <ul className="sb-si-trust">
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5" /><path d="M2.5 10h19" /><path d="M4 20L20 4" /></svg>No card needed</li>
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>Your videos stay yours</li>
               </ul>
               <SignInLegal />
+            </div>
+          </div>
+        ) : step === 'custom' ? (
+          <div className="sb-screen">
+            <div className="sb-head"><h1 className="sb-h1">Customize <b>your video</b></h1><p className="sb-sub">Tap only what you want to change. The rest stays as it is.</p></div>
+            <div className="sb-mid top">
+              <div className="qc-list">
+                <CustomRow label="Anything fun happen today?" value={day.trim() ? 'Added' : 'Not added'} open={row === 'day'} onToggle={() => openRow('day')}>
+                  <textarea className="sb-input" rows={3} maxLength={600} aria-label="What happened today" placeholder="A customer…" value={dayMode === 'listening' ? live : day} readOnly={dayMode === 'listening'} onChange={(e) => { setDay(e.target.value); if (dayMode !== 'listening') setDayMode(e.target.value.trim() ? 'type' : 'idle') }} />
+                  {dayMode === 'micoff'
+                    ? <p className="sb-note" style={{ textAlign: 'left', margin: 0 }}>Your mic is off for this page. Type it instead.</p>
+                    : <button type="button" className="sb-white" style={{ alignSelf: 'flex-start', minHeight: 44 }} onClick={mic}>{dayMode === 'listening' ? (loud ? 'I hear you. Tap when you’re done' : micOn ? 'Mic is on. Go ahead.' : 'Turning on your mic…') : 'Talk instead'}</button>}
+                  <span className="sb-note" style={{ textAlign: 'left', margin: 0 }}>Crazy customer? Weird order? Leave it empty and we’ll surprise you.</span>
+                </CustomRow>
+                <CustomRow label="Anything to promote today?" value={promote.trim() ? promote.trim().slice(0, 22) : 'Nothing'} open={row === 'promote'} onToggle={() => openRow('promote')}>
+                  <input className="sb-input" value={promote} maxLength={120} aria-label="What to promote today" placeholder="Something new, a special, an event" onChange={(e) => setPromote(e.target.value)} />
+                </CustomRow>
+                <CustomRow label="Kind of funny" value={VOICES.find((v) => v.key === d.voice)!.name} open={row === 'voice'} onToggle={() => openRow('voice')}>
+                  <div className="sb-pills" role="group" aria-label="Kind of funny">{VOICES.map((v) => <button key={v.key} type="button" className="sb-pill" aria-pressed={d.voice === v.key} onClick={() => { patch({ voice: v.key }); changed('voice', v.key) }}>{v.name}</button>)}</div>
+                </CustomRow>
+                <CustomRow label="Length" value={`${d.length} sec`} open={row === 'length'} onToggle={() => openRow('length')}>
+                  <div className="sb-pills" role="group" aria-label="Length">{LENGTHS.map((l) => <button key={l} type="button" className="sb-pill" aria-pressed={d.length === l} onClick={() => { patch({ length: l }); changed('length', l) }}>{l} sec</button>)}</div>
+                </CustomRow>
+                <CustomRow label="Who’s on camera" value={CAMERAS.find((c) => c.key === d.camera)!.name} open={row === 'camera'} onToggle={() => openRow('camera')}>
+                  <div className="sb-pills" role="group" aria-label="Who’s on camera">{CAMERAS.map((c) => <button key={c.key} type="button" className="sb-pill" aria-pressed={d.camera === c.key} onClick={() => { patch({ camera: c.key }); changed('camera', c.key) }}>{c.name}</button>)}</div>
+                </CustomRow>
+                <CustomRow label="Code word" value={OFFERS.find((o) => o.key === d.offer)!.name} open={row === 'code'} onToggle={() => openRow('code')}>
+                  <p className="sb-note" style={{ textAlign: 'left', margin: 0 }}>Customers say it when they come in, so you see who the video brought in.</p>
+                  <div className="sb-pills" role="group" aria-label="Code word">{OFFERS.map((o) => <button key={o.key} type="button" className="sb-pill" aria-pressed={d.offer === o.key} onClick={() => { patch({ offer: o.key }); changed('code', o.key) }}>{o.name}</button>)}</div>
+                  {d.offer !== 'none' && <input className="sb-input" value={d.offer_text} maxLength={80} aria-label={d.offer === 'promotion' ? 'What’s the promotion?' : 'What do they get for free?'} placeholder={d.offer === 'promotion' ? 'What’s the promotion? 10% off…' : 'What do they get? a free…'} onChange={(e) => patch({ offer_text: e.target.value })} />}
+                </CustomRow>
+              </div>
+              {note && <p className="sb-err">{note}</p>}
+            </div>
+            <div className="sb-foot">
+              <button type="button" className="sb-btn" disabled={dayMode === 'listening' || (d.offer !== 'none' && !d.offer_text.trim())} onClick={() => void customWrite()}>Write my skits</button>
+              {d.offer !== 'none' && !d.offer_text.trim() && <p className="sb-note">Say what the code word gets them, or pick “No code word”.</p>}
             </div>
           </div>
         ) : step === 'funny' ? (
@@ -904,7 +961,7 @@ export function SmallBusinessFlow({ onStep, startRequest = 0 }: { /** told which
             camera={shop?.camera ?? d.camera}
             length={shop?.length ?? d.length}
             quick={!!d.quick_film}
-            onDone={(v) => { if (v) setMade(true); patch({ quick_film: false }); go('done') }}
+            onDone={(v) => { if (v) setMade(true); patch({ quick_film: false, custom: false }); go('done') }}
             onBack={() => { patch({ quick_film: false }); go('lines') }}
           />
         ) : step === 'gfilm' && d.guest ? (
