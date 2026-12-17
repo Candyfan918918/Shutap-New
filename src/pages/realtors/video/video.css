@@ -103,3 +103,8 @@
 .rv .rv-try { align-self: stretch; min-height: 52px; margin-top: 10px; border: 2px solid var(--rose); border-radius: 999px; background: #fff; color: var(--rose); font: 600 16px var(--inter); display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
 .rv .rv-sample { margin: 0; font-size: 14px; line-height: 1.4; color: #fff; background: #1d1a22; border-radius: 18px; padding: 12px 14px; }
 .rv .rv-sample b { color: #f7b6cf; }
+
+/* sign in to save a "Shoot now" video (Dec 16 2026): a sheet over the finished video, which stays behind it */
+.rv .rv-gate { position: fixed; inset: 0; z-index: 80; background: rgba(29, 26, 34, .55); display: flex; align-items: flex-end; justify-content: center; }
+.rv .rv-gate-sheet { width: 100%; max-width: 480px; max-height: 92dvh; overflow-y: auto; background: #fff; border-radius: 32px 32px 0 0; padding: 28px 24px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.rv .rv-gate-sheet .sb-h1 { font-size: 26px; margin-bottom: 18px; }

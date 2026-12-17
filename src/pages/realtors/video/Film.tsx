@@ -82,9 +82,11 @@ export type RealtorFilmProps = {
   onBack: () => void
   /** "Shoot now" (Dec 16 2026): the camera opens itself, and what "Before you film" says sits over the first shot until it is put away */
   quick?: boolean
+  /** sign in to save (a guest's "Shoot now" video): the save button asks for it instead of saving */
+  saveGate?: { label: string; onAsk: () => void } | null
 }
 
-export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, marked, readyNote, onMade, onSaved, onDone, onBack, quick = false }: RealtorFilmProps) {
+export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, marked, readyNote, onMade, onSaved, onDone, onBack, quick = false, saveGate = null }: RealtorFilmProps) {
   const total = shots.length
   const [phase, setPhase] = useState<Phase>('ask')
   const [facing, setFacing] = useState<Facing>(facingFor(shots[0]?.move ?? '', camera))
@@ -474,7 +476,9 @@ export function RealtorFilm({ clipKey, title, shots, camera, tone, shoot, end, m
         <div className="sb-head"><h1 className="sb-h1">Your video <b>is ready</b></h1></div>
         <div className="sb-mid top"><div className="sb-cam"><video src={result.url} controls playsInline loop preload="auto" onLoadedMetadata={(e) => { try { e.currentTarget.currentTime = 0.05 } catch { /* the first frame is only a preview */ } }} /></div>{readyNote}</div>
         <div className="sb-foot">
-          <button type="button" className="sb-btn" style={{ fontSize: 16 }} onClick={() => void save()}>{saved ? 'Saved ✓ · save again' : 'Save to your phone'}</button>
+          {saveGate
+            ? <button type="button" className="sb-btn" style={{ fontSize: 16 }} onClick={saveGate.onAsk}>{saveGate.label}</button>
+            : <button type="button" className="sb-btn" style={{ fontSize: 16 }} onClick={() => void save()}>{saved ? 'Saved ✓ · save again' : 'Save to your phone'}</button>}
           <ReadyExtras unit={unit} onEdit={() => openEditor(Math.min(sel, total - 1), 'ready')} onWords={() => { setAllShots(true); setFresh(false); setPhase('words'); ev('rv_words_open', { n: sel + 1, from: 'ready' }) }} />
           <button type="button" className="sb-quiet" onClick={finish}>{saved ? 'Done' : 'Not now'}</button>
         </div>
