@@ -42,6 +42,9 @@ import { RealtorsDesk, isDesk } from './Desk'
 import { Welcome } from './Welcome'
 import { useDictation } from './dictate'
 import { ctaWords } from '@/lib/ads/ctaTest'
+import { getFlags } from '@/lib/flags.functions'
+import { QUICK_EVENTS, quickShootSeen } from '@/lib/quickshoot'
+import { quickPick } from '@/lib/realtors/video/quick'
 import '@/pages/smallbusiness/smallbusiness.css'
 import './video.css'
 
@@ -89,6 +92,10 @@ type Draft = {
   script_id: string | null
   /** the paid end-card details were offered and put off: asked once */
   card_asked: boolean
+  /** "Yes. Shoot now" was tapped on the fact sheet: once the listing is saved, go straight to the camera (kept in the draft so a Google or Apple round trip remembers it) */
+  quick?: boolean
+  /** this script came from "Shoot now": the camera opens itself and "Before you film" sits over the first shot */
+  quick_film?: boolean
 }
 const EMPTY: Draft = { step: 'welcome', link: '', source: 'typed', url: null, host: null, facts: EMPTY_FACTS, details: [], offered: [], must_say: [], never_say: [], status: 'listed', filmable: true, open_read: false, id: null, shoot: null, length: 15, tone: 'funny', camera: 'me', rooms: [...ROOM_KEYS], story: '', script_id: null, card_asked: false }
 const DRAFT_KEY = 'shutap_rv_draft'
@@ -227,6 +234,10 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
   // the listing board
   const [board, setBoard] = useState<MyBoard | null>(null)
   const [good, setGood] = useState<string | null>(null)
+  // the shorter first video (Dec 16 2026): dark behind the quickshoot flag, admins see it
+  const [flagOn, setFlagOn] = useState(false)
+  useEffect(() => { let gone = false; void getFlags().then((f) => { if (!gone) setFlagOn(!!f?.quickshoot) }).catch(() => {}); return () => { gone = true } }, [])
+  const quick = quickShootSeen({ quickshoot: flagOn }, admin)
 
   const step = d.step
   useEffect(() => { onStep?.(desk ? 'desk' : step) }, [desk, step, onStep])
@@ -386,7 +397,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     ev('rv_chip_remove', { group, offered: group === 'details' && d.offered.includes(v) })
   }
 
-  async function save() {
+  async function save(wantQuick: boolean = !!d.quick) {
     if (saving.current) return
     saving.current = true
     setBusy('Saving your listing')
@@ -405,6 +416,8 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
       setGood(d.id ? 'Your facts are saved. New scripts use them.' : null)
       ev('rv_saved', { source: d.source, again: !!d.id })
       ev('rv_step', { step: next })
+      // "Yes. Shoot now": straight on to the script and the camera
+      if (wantQuick && !d.id) void shootNow(l.id, l.status)
       return
     }
     ev('rv_save_failed', { reason: r ? r.reason : 'failed' })
@@ -412,10 +425,53 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     setNote(r?.reason === 'no_address' ? 'Add the address first.' : r?.reason === 'not_set_up' ? NOT_SET_UP : r?.reason === 'off' ? 'This isn’t open yet.' : 'That didn’t save. Try again.')
   }
 
-  function confirm() {
+  /** `choice` is set only by the two buttons of the shorter first video. */
+  function confirm(choice?: 'shoot' | 'customize') {
     ev('rv_confirm', { source: d.source, host: d.host, facts: FACT_FIELDS.filter((f) => d.facts[f.key].trim()).length, edited: edited.current.size, details: d.details.length, must_say: d.must_say.length, never_say: d.never_say.length, signed_in: !!userId })
-    if (userId) void save()
+    if (choice) ev(QUICK_EVENTS.realtors.choice, { choice, signed_in: !!userId })
+    const wantQuick = choice === 'shoot'
+    patch({ quick: wantQuick })
+    if (userId) void save(wantQuick)
     else go('signin')
+  }
+
+  /** "Yes. Shoot now" (Dec 16 2026): the first video of the listing's status
+   *  on defaults, written from the listing alone, then the camera. Whatever
+   *  stops it lands on a screen of the flow as it was, never a dead end. */
+  async function shootNow(listingId: string, status: SaleStatus) {
+    const q = quickPick(status)
+    setD((x) => ({ ...x, quick: false, shoot: q.shoot, length: q.length, tone: q.tone, camera: q.camera, story: '' }))
+    ev('rv_write_tap', { shoot: q.shoot, tone: q.tone, has_story: false, again: false, quick: true })
+    setBusy(WRITING)
+    const r = await writeMyScript({ data: { listing_id: listingId, shoot: q.shoot, tone: q.tone, length: q.length, camera: q.camera, rooms: [], story: '' } }).catch(() => null)
+    ev('rv_write_result', r ? (r.ok ? { ok: true, shots: r.script.shots.length, quick: true } : { ok: false, reason: r.reason, quick: true }) : { ok: false, reason: 'no_answer', quick: true })
+    if (!r?.ok) {
+      setBusy(null)
+      if (r?.reason === 'crisis') { go('crisis'); return }
+      if (r?.reason === 'limited') { setUsage(r.usage); go('limit'); return }
+      if (r?.reason === 'chips') { go('sheet'); setNote(`Change this before we write: “${r.chips[0]!.chip}” describes people (“${r.chips[0]!.word}”). Describe the home instead.`); return }
+      // anything else: the video is picked by hand, as before
+      go('video')
+      setNote(r?.reason === 'enough_today' ? 'That’s a lot of scripts for one day. Come back tomorrow, or pick a video you already have a script for.' : r?.reason === 'not_set_up' ? NOT_SET_UP : 'We couldn’t write your script just now. Pick your video to try again.')
+      return
+    }
+    setScript(r.script); setUsage(r.usage)
+    setLi(0); setEditing(null); setOptions(null); setTried([]); setMade(false)
+    const ready = await readyToFilm({ data: { script_id: r.script.id } }).catch(() => null)
+    setBusy(null)
+    if (ready && !ready.ok && ready.reason === 'limited') { setD((x) => ({ ...x, script_id: r.script.id })); setUsage(ready.usage); go('limit'); return }
+    if (!ready?.ok) {
+      // the script is written: show it, and "Film it" tries again
+      setD((x) => ({ ...x, step: 'script', script_id: r.script.id }))
+      ev('rv_step', { step: 'script' })
+      return
+    }
+    setUsage(ready.usage)
+    video.current = null
+    setD((x) => ({ ...x, step: 'film', script_id: r.script.id, quick_film: true }))
+    ev('rv_film_tap', { shoot: r.script.shoot, tone: r.script.tone, edited: 0, locked: 0, quick: true })
+    ev('rv_step', { step: 'film' })
+    try { window.scrollTo({ top: 0 }) } catch { /* noop */ }
   }
 
   function startOver() {
@@ -645,6 +701,8 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
     setUsage(r.usage)
     setMade(false)
     video.current = null
+    // from the script screen the camera starts the usual way, with "Before you film"
+    patch({ quick_film: false })
     // a paying agent is asked for their end-card details once, before their first video
     if (paid && !hasCard(agent) && !d.card_asked) { openCard('script'); return }
     go('film')
@@ -847,7 +905,16 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
               ))}
             </div>
             <div className="sb-foot rv-foot">
-              <button type="button" className="sb-btn" disabled={!hasAddress} onClick={confirm}>{sample ? 'Yes, try it with this one' : 'Yes, that’s it'}</button>
+              {quick && !d.id ? (
+                <>
+                  {/* the shorter first video (Dec 16 2026): one choice after the facts are confirmed */}
+                  <button type="button" className="sb-btn" disabled={!hasAddress} onClick={() => confirm('shoot')}>Yes. Shoot now</button>
+                  {hasAddress && <p className="sb-note">The camera opens with your lines and directions on screen.</p>}
+                  <button type="button" className="sb-skip" disabled={!hasAddress} onClick={() => confirm('customize')}>Yes. Customize first</button>
+                </>
+              ) : (
+                <button type="button" className="sb-btn" disabled={!hasAddress} onClick={() => confirm()}>{sample ? 'Yes, try it with this one' : 'Yes, that’s it'}</button>
+              )}
               {!hasAddress && <p className="sb-note">Add the address to go on.</p>}
             </div>
           </div>
@@ -1077,7 +1144,7 @@ export function RealtorsVideoFlow({ onStep, startRequest = 0 }: { /** told which
         ) : step === 'film' && script && view ? (
           <RealtorFilm
             clipKey={clipKey(view, script.camera)} title={videoTitle(d.facts.address, script.shoot)} shots={view.shots} camera={script.camera} tone={script.tone} shoot={script.shoot}
-            end={end}
+            end={end} quick={!!d.quick_film}
             // no Shutap mark on any plan's video, as on small business: it is the agent's video; the plans differ by the end card
             marked={false}
             readyNote={(
