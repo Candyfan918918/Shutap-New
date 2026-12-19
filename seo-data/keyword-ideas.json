@@ -1,7 +1,7 @@
 {
  "source": "Bing Webmaster GetRelatedKeywords (US, last ~30 days)",
- "pulledAt": "2026-12-18T19:51:14.501Z",
- "seeds": 180,
+ "pulledAt": "2026-12-19T19:11:07.057Z",
+ "seeds": 181,
  "ideas": [
   {
    "query": "chat gpt",
@@ -862,6 +862,12 @@
    "seed": "how to punch up a joke"
   },
   {
+   "query": "nail salon near me",
+   "impressions": 11807,
+   "broadImpressions": 12532,
+   "seed": "nail tech shadowbanned"
+  },
+  {
    "query": "how to make cold brew coffee at home",
    "impressions": 11805,
    "broadImpressions": 11805,
@@ -1174,6 +1180,12 @@
    "seed": "coffee shop video ideas"
   },
   {
+   "query": "nails",
+   "impressions": 7140,
+   "broadImpressions": 154422,
+   "seed": "nail tech shadowbanned"
+  },
+  {
    "query": "how to find slope-intercept form from a graph",
    "impressions": 7120,
    "broadImpressions": 7120,
@@ -1478,6 +1490,12 @@
    "impressions": 4994,
    "broadImpressions": 4994,
    "seed": "how to punch up a joke"
+  },
+  {
+   "query": "nail salons near me",
+   "impressions": 4964,
+   "broadImpressions": 5701,
+   "seed": "nail tech shadowbanned"
   },
   {
    "query": "how to screen shot",
@@ -2402,6 +2420,12 @@
    "impressions": 2338,
    "broadImpressions": 2866,
    "seed": "how to make a joke funnier"
+  },
+  {
+   "query": "nail",
+   "impressions": 2332,
+   "broadImpressions": 166765,
+   "seed": "nail tech shadowbanned"
   },
   {
    "query": "berkshire hathaway real estate",
@@ -3652,6 +3676,12 @@
    "seed": "character comedy"
   },
   {
+   "query": "nail salon",
+   "impressions": 1329,
+   "broadImpressions": 16510,
+   "seed": "nail tech shadowbanned"
+  },
+  {
    "query": "who is this meme",
    "impressions": 1328,
    "broadImpressions": 1328,
@@ -4102,6 +4132,12 @@
    "seed": "how to get customers from tiktok"
   },
   {
+   "query": "pedicure",
+   "impressions": 1137,
+   "broadImpressions": 4437,
+   "seed": "nail tech shadowbanned"
+  },
+  {
    "query": "funny dogs",
    "impressions": 1133,
    "broadImpressions": 1351,
@@ -4246,15 +4282,15 @@
    "seed": "stand up comedy tips"
   },
   {
-   "query": "how to make caramel",
-   "impressions": 1076,
-   "broadImpressions": 2028,
-   "seed": "how to make social media posts funny"
-  },
-  {
    "query": "how to make bread",
    "impressions": 1076,
    "broadImpressions": 2346,
+   "seed": "how to make social media posts funny"
+  },
+  {
+   "query": "how to make caramel",
+   "impressions": 1076,
+   "broadImpressions": 2028,
    "seed": "how to make social media posts funny"
   },
   {
@@ -5266,13 +5302,13 @@
    "seed": "how to get customers from tiktok"
   },
   {
-   "query": "beef standing rib roast prime rib",
+   "query": "pot roast recipes in oven",
    "impressions": 841,
    "broadImpressions": 841,
    "seed": "roast jokes"
   },
   {
-   "query": "pot roast recipes in oven",
+   "query": "beef standing rib roast prime rib",
    "impressions": 841,
    "broadImpressions": 841,
    "seed": "roast jokes"
@@ -5746,15 +5782,15 @@
    "seed": "how to make a joke funnier"
   },
   {
-   "query": "character ai login",
-   "impressions": 744,
-   "broadImpressions": 744,
-   "seed": "character comedy"
-  },
-  {
    "query": "defamation of character",
    "impressions": 744,
    "broadImpressions": 984,
+   "seed": "character comedy"
+  },
+  {
+   "query": "character ai login",
+   "impressions": 744,
+   "broadImpressions": 744,
    "seed": "character comedy"
   },
   {
@@ -6682,15 +6718,15 @@
    "seed": "comedy writing"
   },
   {
-   "query": "how to get to hinterlands wow forever",
-   "impressions": 613,
-   "broadImpressions": 613,
-   "seed": "how to get customers from tiktok"
-  },
-  {
    "query": "how to get a girlfriend",
    "impressions": 613,
    "broadImpressions": 1001,
+   "seed": "how to get customers from tiktok"
+  },
+  {
+   "query": "how to get to hinterlands wow forever",
+   "impressions": 613,
+   "broadImpressions": 613,
    "seed": "how to get customers from tiktok"
   },
   {
@@ -6904,13 +6940,13 @@
    "seed": "how to make a joke funnier"
   },
   {
-   "query": "how to make a map in minecraft",
+   "query": "how to make a cover letter",
    "impressions": 588,
    "broadImpressions": 588,
    "seed": "how to make a joke funnier"
   },
   {
-   "query": "how to make a cover letter",
+   "query": "how to make a map in minecraft",
    "impressions": 588,
    "broadImpressions": 588,
    "seed": "how to make a joke funnier"
@@ -7054,13 +7090,13 @@
    "seed": "real estate video script"
   },
   {
-   "query": "how to make a minecraft server",
+   "query": "how to make a book in minecraft",
    "impressions": 575,
    "broadImpressions": 575,
    "seed": "how to make a joke funnier"
   },
   {
-   "query": "how to make a book in minecraft",
+   "query": "how to make a minecraft server",
    "impressions": 575,
    "broadImpressions": 575,
    "seed": "how to make a joke funnier"
@@ -7294,15 +7330,15 @@
    "seed": "how to make social media posts funny"
   },
   {
-   "query": "hairdressers near me",
-   "impressions": 553,
-   "broadImpressions": 643,
-   "seed": "hair salon tired of making videos"
-  },
-  {
    "query": "ulta beauty salon",
    "impressions": 553,
    "broadImpressions": 597,
+   "seed": "hair salon tired of making videos"
+  },
+  {
+   "query": "hairdressers near me",
+   "impressions": 553,
+   "broadImpressions": 643,
    "seed": "hair salon tired of making videos"
   },
   {
@@ -7612,15 +7648,15 @@
    "seed": "funny social media posts for business"
   },
   {
-   "query": "how to get rich",
-   "impressions": 523,
-   "broadImpressions": 786,
-   "seed": "how to get customers from tiktok"
-  },
-  {
    "query": "how to get key cloner gta 6",
    "impressions": 523,
    "broadImpressions": 523,
+   "seed": "how to get customers from tiktok"
+  },
+  {
+   "query": "how to get rich",
+   "impressions": 523,
+   "broadImpressions": 786,
    "seed": "how to get customers from tiktok"
   },
   {
@@ -7774,13 +7810,13 @@
    "seed": "funny wedding vows"
   },
   {
-   "query": "how to make a bow out of ribbon",
+   "query": "how to make a ribbon bow",
    "impressions": 505,
    "broadImpressions": 505,
    "seed": "how to make a joke funnier"
   },
   {
-   "query": "how to make a ribbon bow",
+   "query": "how to make a bow out of ribbon",
    "impressions": 505,
    "broadImpressions": 505,
    "seed": "how to make a joke funnier"
@@ -7792,13 +7828,13 @@
    "seed": "listing video"
   },
   {
-   "query": "rate my tits",
+   "query": "rate my professor mdc",
    "impressions": 504,
    "broadImpressions": 504,
    "seed": "rate my joke"
   },
   {
-   "query": "rate my professor mdc",
+   "query": "rate my tits",
    "impressions": 504,
    "broadImpressions": 504,
    "seed": "rate my joke"
@@ -7990,15 +8026,15 @@
    "seed": "is chatgpt funny"
   },
   {
-   "query": "dry mouth remedies",
-   "impressions": 484,
-   "broadImpressions": 484,
-   "seed": "dry humor"
-  },
-  {
    "query": "what is dry needling",
    "impressions": 484,
    "broadImpressions": 528,
+   "seed": "dry humor"
+  },
+  {
+   "query": "dry mouth remedies",
+   "impressions": 484,
+   "broadImpressions": 484,
    "seed": "dry humor"
   },
   {
@@ -8182,15 +8218,15 @@
    "seed": "can ai write jokes"
   },
   {
-   "query": "what windows is this pc",
-   "impressions": 467,
-   "broadImpressions": 467,
-   "seed": "is this joke funny"
-  },
-  {
    "query": "is this real",
    "impressions": 467,
    "broadImpressions": 578,
+   "seed": "is this joke funny"
+  },
+  {
+   "query": "what windows is this pc",
+   "impressions": 467,
+   "broadImpressions": 467,
    "seed": "is this joke funny"
   },
   {
@@ -8512,15 +8548,15 @@
    "seed": "how to make a joke funnier"
   },
   {
-   "query": "character chat ai",
-   "impressions": 442,
-   "broadImpressions": 460,
-   "seed": "character comedy"
-  },
-  {
    "query": "best character in 2xko",
    "impressions": 442,
    "broadImpressions": 442,
+   "seed": "character comedy"
+  },
+  {
+   "query": "character chat ai",
+   "impressions": 442,
+   "broadImpressions": 460,
    "seed": "character comedy"
   },
   {
@@ -8804,6 +8840,12 @@
    "impressions": 415,
    "broadImpressions": 415,
    "seed": "how to know if a joke is funny"
+  },
+  {
+   "query": "manicure near me",
+   "impressions": 414,
+   "broadImpressions": 691,
+   "seed": "nail tech shadowbanned"
   },
   {
    "query": "how to make squishies",
@@ -9472,15 +9514,15 @@
    "seed": "funny captions"
   },
   {
-   "query": "tiktok online watch",
-   "impressions": 363,
-   "broadImpressions": 380,
-   "seed": "tiktok watch time"
-  },
-  {
    "query": "tiktok login without app",
    "impressions": 363,
    "broadImpressions": 363,
+   "seed": "tiktok watch time"
+  },
+  {
+   "query": "tiktok online watch",
+   "impressions": 363,
+   "broadImpressions": 380,
    "seed": "tiktok watch time"
   },
   {
@@ -9652,15 +9694,15 @@
    "seed": "listing video"
   },
   {
-   "query": "andy huggins",
-   "impressions": 352,
-   "broadImpressions": 570,
-   "seed": "stand up comedy tips"
-  },
-  {
    "query": "comedy club",
    "impressions": 352,
    "broadImpressions": 13931,
+   "seed": "stand up comedy tips"
+  },
+  {
+   "query": "andy huggins",
+   "impressions": 352,
+   "broadImpressions": 570,
    "seed": "stand up comedy tips"
   },
   {
@@ -10072,15 +10114,15 @@
    "seed": "best ai writing tool for humor"
   },
   {
-   "query": "what team is this",
-   "impressions": 331,
-   "broadImpressions": 331,
-   "seed": "is this joke funny"
-  },
-  {
    "query": "what flag is this",
    "impressions": 331,
    "broadImpressions": 351,
+   "seed": "is this joke funny"
+  },
+  {
+   "query": "what team is this",
+   "impressions": 331,
+   "broadImpressions": 331,
    "seed": "is this joke funny"
   },
   {
@@ -11224,15 +11266,15 @@
    "seed": "listing video"
   },
   {
-   "query": "how to make a budget",
-   "impressions": 275,
-   "broadImpressions": 387,
-   "seed": "how to make a joke funnier"
-  },
-  {
    "query": "how to make a gingerbread house",
    "impressions": 275,
    "broadImpressions": 275,
+   "seed": "how to make a joke funnier"
+  },
+  {
+   "query": "how to make a budget",
+   "impressions": 275,
+   "broadImpressions": 387,
    "seed": "how to make a joke funnier"
   },
   {
@@ -11332,13 +11374,13 @@
    "seed": "how to turn a bit into a sketch"
   },
   {
-   "query": "is this written by ai",
+   "query": "what device is this",
    "impressions": 271,
    "broadImpressions": 271,
    "seed": "is this joke funny"
   },
   {
-   "query": "what device is this",
+   "query": "is this written by ai",
    "impressions": 271,
    "broadImpressions": 271,
    "seed": "is this joke funny"
@@ -11434,15 +11476,15 @@
    "seed": "hair salon tired of making videos"
   },
   {
-   "query": "how to make a margarita",
-   "impressions": 267,
-   "broadImpressions": 285,
-   "seed": "how to make a joke funnier"
-  },
-  {
    "query": "how to make a spreadsheet",
    "impressions": 267,
    "broadImpressions": 426,
+   "seed": "how to make a joke funnier"
+  },
+  {
+   "query": "how to make a margarita",
+   "impressions": 267,
+   "broadImpressions": 285,
    "seed": "how to make a joke funnier"
   },
   {
@@ -11606,6 +11648,12 @@
    "impressions": 261,
    "broadImpressions": 1748,
    "seed": "coffee shop video ideas"
+  },
+  {
+   "query": "nail technician",
+   "impressions": 261,
+   "broadImpressions": 331,
+   "seed": "nail tech shadowbanned"
   },
   {
    "query": "how to start a teams meeting",
@@ -12172,16 +12220,22 @@
    "seed": "rate my joke"
   },
   {
+   "query": "best ai checkers",
+   "impressions": 237,
+   "broadImpressions": 269,
+   "seed": "best ai writing tool for humor"
+  },
+  {
    "query": "best ai humanizer reddit",
    "impressions": 237,
    "broadImpressions": 237,
    "seed": "best ai writing tool for humor"
   },
   {
-   "query": "best ai checkers",
+   "query": "nail tech",
    "impressions": 237,
-   "broadImpressions": 269,
-   "seed": "best ai writing tool for humor"
+   "broadImpressions": 658,
+   "seed": "nail tech shadowbanned"
   },
   {
    "query": "louisville comedy club",
@@ -12748,13 +12802,13 @@
    "seed": "rule of three comedy"
   },
   {
-   "query": "is chatgpt down right now",
+   "query": "what does chatgpt stand for",
    "impressions": 213,
    "broadImpressions": 213,
    "seed": "is chatgpt funny"
   },
   {
-   "query": "what does chatgpt stand for",
+   "query": "is chatgpt down right now",
    "impressions": 213,
    "broadImpressions": 213,
    "seed": "is chatgpt funny"
@@ -12964,15 +13018,15 @@
    "seed": "how to write a joke"
   },
   {
-   "query": "dry drowning",
-   "impressions": 207,
-   "broadImpressions": 226,
-   "seed": "dry humor"
-  },
-  {
    "query": "dry run",
    "impressions": 207,
    "broadImpressions": 429,
+   "seed": "dry humor"
+  },
+  {
+   "query": "dry drowning",
+   "impressions": 207,
+   "broadImpressions": 226,
    "seed": "dry humor"
   },
   {
@@ -12994,15 +13048,15 @@
    "seed": "how to become a punch up writer"
   },
   {
-   "query": "small business near me",
-   "impressions": 207,
-   "broadImpressions": 207,
-   "seed": "small business video ideas"
-  },
-  {
    "query": "small business expo",
    "impressions": 207,
    "broadImpressions": 228,
+   "seed": "small business video ideas"
+  },
+  {
+   "query": "small business near me",
+   "impressions": 207,
+   "broadImpressions": 207,
    "seed": "small business video ideas"
   },
   {
@@ -13270,7 +13324,7 @@
    "seed": "coffee shop video ideas"
   },
   {
-   "query": "how to write a good story",
+   "query": "how to write a sonnet",
    "impressions": 197,
    "broadImpressions": 197,
    "seed": "how to write a joke"
@@ -13282,7 +13336,7 @@
    "seed": "how to write a joke"
   },
   {
-   "query": "how to write a sonnet",
+   "query": "how to write a good story",
    "impressions": 197,
    "broadImpressions": 197,
    "seed": "how to write a joke"
@@ -13660,6 +13714,12 @@
    "seed": "coffee shop video ideas"
   },
   {
+   "query": "nail supplies",
+   "impressions": 186,
+   "broadImpressions": 186,
+   "seed": "nail tech shadowbanned"
+  },
+  {
    "query": "tg storytime big top",
    "impressions": 185,
    "broadImpressions": 185,
@@ -13790,6 +13850,12 @@
    "impressions": 183,
    "broadImpressions": 297,
    "seed": "small business video ideas"
+  },
+  {
+   "query": "nail school near me",
+   "impressions": 183,
+   "broadImpressions": 183,
+   "seed": "nail tech shadowbanned"
   },
   {
    "query": "how to become a florida resident",
@@ -13972,15 +14038,15 @@
    "seed": "hair salon tired of making videos"
   },
   {
-   "query": "slapstick comedy",
-   "impressions": 177,
-   "broadImpressions": 249,
-   "seed": "comedy writing"
-  },
-  {
    "query": "comedy anime",
    "impressions": 177,
    "broadImpressions": 443,
+   "seed": "comedy writing"
+  },
+  {
+   "query": "slapstick comedy",
+   "impressions": 177,
+   "broadImpressions": 249,
    "seed": "comedy writing"
   },
   {
@@ -13996,12 +14062,6 @@
    "seed": "rule of three comedy"
   },
   {
-   "query": "best ais",
-   "impressions": 177,
-   "broadImpressions": 177,
-   "seed": "best ai writing tool for humor"
-  },
-  {
    "query": "best ai porn generator",
    "impressions": 177,
    "broadImpressions": 177,
@@ -14011,6 +14071,12 @@
    "query": "which ai is best",
    "impressions": 177,
    "broadImpressions": 456,
+   "seed": "best ai writing tool for humor"
+  },
+  {
+   "query": "best ais",
+   "impressions": 177,
+   "broadImpressions": 177,
    "seed": "best ai writing tool for humor"
   },
   {
@@ -14158,6 +14224,12 @@
    "seed": "small business video ideas"
   },
   {
+   "query": "nail spa",
+   "impressions": 174,
+   "broadImpressions": 1681,
+   "seed": "nail tech shadowbanned"
+  },
+  {
    "query": "xfinity stream channel listing",
    "impressions": 173,
    "broadImpressions": 173,
@@ -14278,13 +14350,13 @@
    "seed": "how to get more views on tiktok"
   },
   {
-   "query": "how to become a realtor",
+   "query": "how to become a voice actor",
    "impressions": 169,
    "broadImpressions": 169,
    "seed": "how to become a punch up writer"
   },
   {
-   "query": "how to become a voice actor",
+   "query": "how to become a realtor",
    "impressions": 169,
    "broadImpressions": 169,
    "seed": "how to become a punch up writer"
@@ -14320,13 +14392,13 @@
    "seed": "funny tiktok ideas"
   },
   {
-   "query": "how to tell if someone likes you",
+   "query": "how to know if someone likes you",
    "impressions": 168,
    "broadImpressions": 168,
    "seed": "how to tell a story"
   },
   {
-   "query": "how to know if someone likes you",
+   "query": "how to tell if someone likes you",
    "impressions": 168,
    "broadImpressions": 168,
    "seed": "how to tell a story"
@@ -14626,6 +14698,12 @@
    "seed": "coffee shop video ideas"
   },
   {
+   "query": "nail tech school",
+   "impressions": 163,
+   "broadImpressions": 306,
+   "seed": "nail tech shadowbanned"
+  },
+  {
    "query": "how to write a good book review",
    "impressions": 162,
    "broadImpressions": 162,
@@ -14710,13 +14788,13 @@
    "seed": "deadpan humor"
   },
   {
-   "query": "how to start a trump account",
+   "query": "how to start a thesis statement",
    "impressions": 161,
    "broadImpressions": 161,
    "seed": "how to start stand up comedy"
   },
   {
-   "query": "how to start a thesis statement",
+   "query": "how to start a trump account",
    "impressions": 161,
    "broadImpressions": 161,
    "seed": "how to start stand up comedy"
@@ -14752,13 +14830,13 @@
    "seed": "is chatgpt funny"
   },
   {
-   "query": "get help with file explorer in windows 11 network",
+   "query": "foods that help with diarrhea",
    "impressions": 160,
    "broadImpressions": 160,
    "seed": "help with a punchline"
   },
   {
-   "query": "foods that help with diarrhea",
+   "query": "get help with file explorer in windows 11 network",
    "impressions": 160,
    "broadImpressions": 160,
    "seed": "help with a punchline"
@@ -14848,15 +14926,15 @@
    "seed": "how to start stand up comedy"
   },
   {
-   "query": "federal rule of evidence 702",
-   "impressions": 158,
-   "broadImpressions": 158,
-   "seed": "rule of three comedy"
-  },
-  {
    "query": "first rule of fight club",
    "impressions": 158,
    "broadImpressions": 197,
+   "seed": "rule of three comedy"
+  },
+  {
+   "query": "federal rule of evidence 702",
+   "impressions": 158,
+   "broadImpressions": 158,
    "seed": "rule of three comedy"
   },
   {
@@ -14980,13 +15058,13 @@
    "seed": "is chatgpt funny"
   },
   {
-   "query": "get help with file explorer in windows 11 update",
+   "query": "get help with file explorer in windows 11 start",
    "impressions": 156,
    "broadImpressions": 156,
    "seed": "help with a punchline"
   },
   {
-   "query": "get help with file explorer in windows 11 start",
+   "query": "get help with file explorer in windows 11 update",
    "impressions": 156,
    "broadImpressions": 156,
    "seed": "help with a punchline"
@@ -15112,13 +15190,13 @@
    "seed": "coffee shop video ideas"
   },
   {
-   "query": "how to write a reflective essay",
+   "query": "how to write a dbq",
    "impressions": 153,
    "broadImpressions": 153,
    "seed": "how to write a joke"
   },
   {
-   "query": "how to write a dbq",
+   "query": "how to write a reflective essay",
    "impressions": 153,
    "broadImpressions": 153,
    "seed": "how to write a joke"
@@ -15148,13 +15226,13 @@
    "seed": "how to write sketch comedy"
   },
   {
-   "query": "get help with file explorer in windows 11 user",
+   "query": "get help with file explorer in windows 11 display",
    "impressions": 153,
    "broadImpressions": 153,
    "seed": "help with a punchline"
   },
   {
-   "query": "get help with file explorer in windows 11 display",
+   "query": "get help with file explorer in windows 11 user",
    "impressions": 153,
    "broadImpressions": 153,
    "seed": "help with a punchline"
@@ -15478,12 +15556,6 @@
    "seed": "deadpan humor"
   },
   {
-   "query": "rule of three",
-   "impressions": 145,
-   "broadImpressions": 253,
-   "seed": "rule of three comedy"
-  },
-  {
    "query": "federal rule of civil procedure 56",
    "impressions": 145,
    "broadImpressions": 145,
@@ -15496,10 +15568,10 @@
    "seed": "rule of three comedy"
   },
   {
-   "query": "get help with file explorer in windows 11 install",
+   "query": "rule of three",
    "impressions": 145,
-   "broadImpressions": 145,
-   "seed": "help with a punchline"
+   "broadImpressions": 253,
+   "seed": "rule of three comedy"
   },
   {
    "query": "get help with file explorer in windows 11 password",
@@ -15511,6 +15583,12 @@
    "query": "help with rent assistance",
    "impressions": 145,
    "broadImpressions": 165,
+   "seed": "help with a punchline"
+  },
+  {
+   "query": "get help with file explorer in windows 11 install",
+   "impressions": 145,
+   "broadImpressions": 145,
    "seed": "help with a punchline"
   },
   {
@@ -15614,6 +15692,12 @@
    "impressions": 143,
    "broadImpressions": 230,
    "seed": "hair salon tired of making videos"
+  },
+  {
+   "query": "nail tech school near me",
+   "impressions": 143,
+   "broadImpressions": 143,
+   "seed": "nail tech shadowbanned"
   },
   {
    "query": "how to write a signature",
@@ -16078,13 +16162,13 @@
    "seed": "dry humor"
   },
   {
-   "query": "cracked magazine",
+   "query": "homura madoka magica",
    "impressions": 134,
    "broadImpressions": 134,
    "seed": "deadpan humor"
   },
   {
-   "query": "homura madoka magica",
+   "query": "cracked magazine",
    "impressions": 134,
    "broadImpressions": 134,
    "seed": "deadpan humor"
@@ -16114,27 +16198,27 @@
    "seed": "help with a punchline"
   },
   {
-   "query": "how to become a dentist",
-   "impressions": 134,
-   "broadImpressions": 134,
-   "seed": "how to become a punch up writer"
-  },
-  {
    "query": "how to become a midwife",
    "impressions": 134,
    "broadImpressions": 134,
    "seed": "how to become a punch up writer"
   },
   {
-   "query": "apple for business",
+   "query": "how to become a dentist",
    "impressions": 134,
    "broadImpressions": 134,
-   "seed": "funny social media posts for business"
+   "seed": "how to become a punch up writer"
   },
   {
    "query": "splashtop for business",
    "impressions": 134,
    "broadImpressions": 161,
+   "seed": "funny social media posts for business"
+  },
+  {
+   "query": "apple for business",
+   "impressions": 134,
+   "broadImpressions": 134,
    "seed": "funny social media posts for business"
   },
   {
@@ -16162,27 +16246,27 @@
    "seed": "sketch comedy"
   },
   {
-   "query": "what is the game of the year 2026",
-   "impressions": 133,
-   "broadImpressions": 133,
-   "seed": "game of the scene"
-  },
-  {
    "query": "gta 6 game of the year 2026",
    "impressions": 133,
    "broadImpressions": 133,
    "seed": "game of the scene"
   },
   {
-   "query": "social media platforms list",
+   "query": "what is the game of the year 2026",
    "impressions": 133,
    "broadImpressions": 133,
-   "seed": "social media content plan"
+   "seed": "game of the scene"
   },
   {
    "query": "trump social media",
    "impressions": 133,
    "broadImpressions": 227,
+   "seed": "social media content plan"
+  },
+  {
+   "query": "social media platforms list",
+   "impressions": 133,
+   "broadImpressions": 133,
    "seed": "social media content plan"
   },
   {
@@ -16216,15 +16300,15 @@
    "seed": "joke structure"
   },
   {
-   "query": "how to start an introduction paragraph",
-   "impressions": 132,
-   "broadImpressions": 132,
-   "seed": "how to start stand up comedy"
-  },
-  {
    "query": "how to start a paragraph",
    "impressions": 132,
    "broadImpressions": 145,
+   "seed": "how to start stand up comedy"
+  },
+  {
+   "query": "how to start an introduction paragraph",
+   "impressions": 132,
+   "broadImpressions": 132,
    "seed": "how to start stand up comedy"
   },
   {
@@ -16522,15 +16606,15 @@
    "seed": "funny work stories"
   },
   {
-   "query": "rule of 8s",
-   "impressions": 125,
-   "broadImpressions": 149,
-   "seed": "rule of three comedy"
-  },
-  {
    "query": "descartes' rule of signs example",
    "impressions": 125,
    "broadImpressions": 125,
+   "seed": "rule of three comedy"
+  },
+  {
+   "query": "rule of 8s",
+   "impressions": 125,
+   "broadImpressions": 149,
    "seed": "rule of three comedy"
   },
   {
@@ -16744,13 +16828,13 @@
    "seed": "sketch comedy"
   },
   {
-   "query": "how to test camera on laptop",
+   "query": "how to test webcam",
    "impressions": 121,
    "broadImpressions": 121,
    "seed": "how to test jokes"
   },
   {
-   "query": "how to test webcam",
+   "query": "how to test camera on laptop",
    "impressions": 121,
    "broadImpressions": 121,
    "seed": "how to test jokes"
@@ -16786,6 +16870,12 @@
    "seed": "best ai writing tool for humor"
   },
   {
+   "query": "horse sketch",
+   "impressions": 120,
+   "broadImpressions": 120,
+   "seed": "sketch comedy"
+  },
+  {
    "query": "deer sketch",
    "impressions": 120,
    "broadImpressions": 120,
@@ -16795,12 +16885,6 @@
    "query": "sketch art",
    "impressions": 120,
    "broadImpressions": 187,
-   "seed": "sketch comedy"
-  },
-  {
-   "query": "horse sketch",
-   "impressions": 120,
-   "broadImpressions": 120,
    "seed": "sketch comedy"
   },
   {
@@ -17392,13 +17476,13 @@
    "seed": "sketch comedy"
   },
   {
-   "query": "payroll services for small business",
+   "query": "claude for small business",
    "impressions": 111,
    "broadImpressions": 111,
    "seed": "funny content ideas for small business"
   },
   {
-   "query": "claude for small business",
+   "query": "payroll services for small business",
    "impressions": 111,
    "broadImpressions": 111,
    "seed": "funny content ideas for small business"
@@ -17408,6 +17492,12 @@
    "impressions": 111,
    "broadImpressions": 111,
    "seed": "how to edit business videos on your phone"
+  },
+  {
+   "query": "trendy nails",
+   "impressions": 111,
+   "broadImpressions": 111,
+   "seed": "nail tech shadowbanned"
   },
   {
    "query": "joke for kids",
@@ -17542,13 +17632,13 @@
    "seed": "how to start stand up comedy"
   },
   {
-   "query": "monday morning gif funny work",
+   "query": "happy friday gif funny work",
    "impressions": 108,
    "broadImpressions": 108,
    "seed": "funny work stories"
   },
   {
-   "query": "happy friday gif funny work",
+   "query": "monday morning gif funny work",
    "impressions": 108,
    "broadImpressions": 108,
    "seed": "funny work stories"
@@ -17644,13 +17734,13 @@
    "seed": "joke structure"
   },
   {
-   "query": "how to start social security benefits",
+   "query": "how to start a website",
    "impressions": 107,
    "broadImpressions": 107,
    "seed": "how to start stand up comedy"
   },
   {
-   "query": "how to start a website",
+   "query": "how to start social security benefits",
    "impressions": 107,
    "broadImpressions": 107,
    "seed": "how to start stand up comedy"
@@ -17692,13 +17782,13 @@
    "seed": "ai to make my joke funnier"
   },
   {
-   "query": "sketch it",
+   "query": "sketch drawings",
    "impressions": 107,
    "broadImpressions": 107,
    "seed": "sketch comedy"
   },
   {
-   "query": "sketch drawings",
+   "query": "sketch it",
    "impressions": 107,
    "broadImpressions": 107,
    "seed": "sketch comedy"
@@ -17758,13 +17848,13 @@
    "seed": "funny holiday captions"
   },
   {
-   "query": "mercari import listing",
+   "query": "zillow rental listing",
    "impressions": 106,
    "broadImpressions": 106,
    "seed": "listing video"
   },
   {
-   "query": "zillow rental listing",
+   "query": "mercari import listing",
    "impressions": 106,
    "broadImpressions": 106,
    "seed": "listing video"
@@ -17926,13 +18016,13 @@
    "seed": "ai to make my joke funnier"
   },
   {
-   "query": "how to test effect of removing heat from gas in sealed container",
+   "query": "how to test a car battery",
    "impressions": 103,
    "broadImpressions": 103,
    "seed": "how to test jokes"
   },
   {
-   "query": "how to test a car battery",
+   "query": "how to test effect of removing heat from gas in sealed container",
    "impressions": 103,
    "broadImpressions": 103,
    "seed": "how to test jokes"
@@ -18040,13 +18130,13 @@
    "seed": "funny skit ideas for business"
   },
   {
-   "query": "coffee house near me",
+   "query": "coffee place near me",
    "impressions": 101,
    "broadImpressions": 101,
    "seed": "coffee shop video ideas"
   },
   {
-   "query": "coffee place near me",
+   "query": "coffee house near me",
    "impressions": 101,
    "broadImpressions": 101,
    "seed": "coffee shop video ideas"
@@ -18490,15 +18580,15 @@
    "seed": "funny video ideas"
   },
   {
-   "query": "how to tell which version of windows i have",
-   "impressions": 95,
-   "broadImpressions": 95,
-   "seed": "how to tell a story"
-  },
-  {
    "query": "how to tell time",
    "impressions": 95,
    "broadImpressions": 376,
+   "seed": "how to tell a story"
+  },
+  {
+   "query": "how to tell which version of windows i have",
+   "impressions": 95,
+   "broadImpressions": 95,
    "seed": "how to tell a story"
   },
   {
@@ -18526,15 +18616,15 @@
    "seed": "how to know if a joke is funny"
   },
   {
-   "query": "social media management",
-   "impressions": 95,
-   "broadImpressions": 399,
-   "seed": "social media content plan"
-  },
-  {
    "query": "social media synonym",
    "impressions": 95,
    "broadImpressions": 95,
+   "seed": "social media content plan"
+  },
+  {
+   "query": "social media management",
+   "impressions": 95,
+   "broadImpressions": 399,
    "seed": "social media content plan"
   },
   {
@@ -18676,15 +18766,15 @@
    "seed": "best ai for humor writing"
   },
   {
-   "query": "ai to create images",
-   "impressions": 93,
-   "broadImpressions": 162,
-   "seed": "ai to make my joke funnier"
-  },
-  {
    "query": "how to connect ai to roblox studio",
    "impressions": 93,
    "broadImpressions": 93,
+   "seed": "ai to make my joke funnier"
+  },
+  {
+   "query": "ai to create images",
+   "impressions": 93,
+   "broadImpressions": 162,
    "seed": "ai to make my joke funnier"
   },
   {
@@ -18820,15 +18910,15 @@
    "seed": "chatgpt for real estate listings"
   },
   {
-   "query": "which is the best ai",
-   "impressions": 90,
-   "broadImpressions": 118,
-   "seed": "best ai writing tool for humor"
-  },
-  {
    "query": "best ai image editor",
    "impressions": 90,
    "broadImpressions": 90,
+   "seed": "best ai writing tool for humor"
+  },
+  {
+   "query": "which is the best ai",
+   "impressions": 90,
+   "broadImpressions": 118,
    "seed": "best ai writing tool for humor"
   },
   {
@@ -18886,22 +18976,16 @@
    "seed": "how to tell a story"
   },
   {
-   "query": "joke of the day december",
-   "impressions": 89,
-   "broadImpressions": 89,
-   "seed": "joke structure"
-  },
-  {
    "query": "damon wayans at magooby's joke house timonium on 12th december",
    "impressions": 89,
    "broadImpressions": 89,
    "seed": "joke structure"
   },
   {
-   "query": "how much is chatgpt per month",
+   "query": "joke of the day december",
    "impressions": 89,
    "broadImpressions": 89,
-   "seed": "is chatgpt funny"
+   "seed": "joke structure"
   },
   {
    "query": "what is chgt",
@@ -18911,6 +18995,12 @@
   },
   {
    "query": "chatgpt versions",
+   "impressions": 89,
+   "broadImpressions": 89,
+   "seed": "is chatgpt funny"
+  },
+  {
+   "query": "how much is chatgpt per month",
    "impressions": 89,
    "broadImpressions": 89,
    "seed": "is chatgpt funny"
@@ -19000,13 +19090,13 @@
    "seed": "how to be funny"
   },
   {
-   "query": "how to tell if a fat burner is authentic",
+   "query": "how to tell what is taking up space on pc",
    "impressions": 87,
    "broadImpressions": 87,
    "seed": "how to tell a story"
   },
   {
-   "query": "how to tell what is taking up space on pc",
+   "query": "how to tell if a fat burner is authentic",
    "impressions": 87,
    "broadImpressions": 87,
    "seed": "how to tell a story"
@@ -19120,9 +19210,9 @@
    "seed": "funny holiday captions"
   },
   {
-   "query": "best ai chat",
+   "query": "best ai girlfriend",
    "impressions": 86,
-   "broadImpressions": 240,
+   "broadImpressions": 136,
    "seed": "best ai writing tool for humor"
   },
   {
@@ -19132,9 +19222,9 @@
    "seed": "best ai writing tool for humor"
   },
   {
-   "query": "best ai girlfriend",
+   "query": "best ai chat",
    "impressions": 86,
-   "broadImpressions": 136,
+   "broadImpressions": 240,
    "seed": "best ai writing tool for humor"
   },
   {
@@ -19150,13 +19240,13 @@
    "seed": "game of the scene"
   },
   {
-   "query": "what to say when quitting a job",
+   "query": "what to say when someone is sad",
    "impressions": 86,
    "broadImpressions": 86,
    "seed": "what to say when a joke bombs"
   },
   {
-   "query": "what to say when someone is sad",
+   "query": "what to say when quitting a job",
    "impressions": 86,
    "broadImpressions": 86,
    "seed": "what to say when a joke bombs"
@@ -19210,13 +19300,13 @@
    "seed": "why are my tiktok views low"
   },
   {
-   "query": "youtube coffee shop jazz",
+   "query": "woods coffee menu",
    "impressions": 85,
    "broadImpressions": 85,
    "seed": "coffee shop video ideas"
   },
   {
-   "query": "woods coffee menu",
+   "query": "youtube coffee shop jazz",
    "impressions": 85,
    "broadImpressions": 85,
    "seed": "coffee shop video ideas"
@@ -19402,13 +19492,13 @@
    "seed": "ai funny listing description"
   },
   {
-   "query": "2024 game of the year nominees",
+   "query": "all game of the year winners",
    "impressions": 82,
    "broadImpressions": 82,
    "seed": "game of the scene"
   },
   {
-   "query": "all game of the year winners",
+   "query": "2024 game of the year nominees",
    "impressions": 82,
    "broadImpressions": 82,
    "seed": "game of the scene"
@@ -19432,15 +19522,15 @@
    "seed": "loan officer video ideas"
   },
   {
-   "query": "meraki hair salon",
-   "impressions": 82,
-   "broadImpressions": 82,
-   "seed": "hair salon tired of making videos"
-  },
-  {
    "query": "dominican hair salon",
    "impressions": 82,
    "broadImpressions": 372,
+   "seed": "hair salon tired of making videos"
+  },
+  {
+   "query": "meraki hair salon",
+   "impressions": 82,
+   "broadImpressions": 82,
    "seed": "hair salon tired of making videos"
   },
   {
@@ -19456,15 +19546,15 @@
    "seed": "how to tell a story"
   },
   {
-   "query": "chistes de humor negro",
-   "impressions": 81,
-   "broadImpressions": 87,
-   "seed": "deadpan humor"
-  },
-  {
    "query": "good humor",
    "impressions": 81,
    "broadImpressions": 205,
+   "seed": "deadpan humor"
+  },
+  {
+   "query": "chistes de humor negro",
+   "impressions": 81,
+   "broadImpressions": 87,
    "seed": "deadpan humor"
   },
   {
@@ -19564,15 +19654,15 @@
    "seed": "how to test jokes"
   },
   {
-   "query": "social media app",
-   "impressions": 80,
-   "broadImpressions": 1034,
-   "seed": "social media content plan"
-  },
-  {
    "query": "x social media platform",
    "impressions": 80,
    "broadImpressions": 80,
+   "seed": "social media content plan"
+  },
+  {
+   "query": "social media app",
+   "impressions": 80,
+   "broadImpressions": 1034,
    "seed": "social media content plan"
   },
   {
@@ -19648,15 +19738,15 @@
    "seed": "sketch comedy"
   },
   {
-   "query": "social media ban",
-   "impressions": 79,
-   "broadImpressions": 317,
-   "seed": "social media content plan"
-  },
-  {
    "query": "social media search",
    "impressions": 79,
    "broadImpressions": 79,
+   "seed": "social media content plan"
+  },
+  {
+   "query": "social media ban",
+   "impressions": 79,
+   "broadImpressions": 317,
    "seed": "social media content plan"
   },
   {
@@ -19942,13 +20032,13 @@
    "seed": "how to fix a joke that bombed"
   },
   {
-   "query": "best ai for school",
+   "query": "which ai is the best",
    "impressions": 75,
    "broadImpressions": 75,
    "seed": "best ai writing tool for humor"
   },
   {
-   "query": "which ai is the best",
+   "query": "best ai for school",
    "impressions": 75,
    "broadImpressions": 75,
    "seed": "best ai writing tool for humor"
@@ -20020,15 +20110,15 @@
    "seed": "sketch comedy"
   },
   {
-   "query": "how to test for endometriosis",
-   "impressions": 74,
-   "broadImpressions": 74,
-   "seed": "how to test jokes"
-  },
-  {
    "query": "how to test alternator",
    "impressions": 74,
    "broadImpressions": 94,
+   "seed": "how to test jokes"
+  },
+  {
+   "query": "how to test for endometriosis",
+   "impressions": 74,
+   "broadImpressions": 74,
    "seed": "how to test jokes"
   },
   {
@@ -20062,6 +20152,12 @@
    "seed": "hair salon tired of making videos"
   },
   {
+   "query": "silly videos",
+   "impressions": 73,
+   "broadImpressions": 73,
+   "seed": "funny video ideas"
+  },
+  {
    "query": "youtube funny videos 2026",
    "impressions": 73,
    "broadImpressions": 73,
@@ -20074,21 +20170,15 @@
    "seed": "funny video ideas"
   },
   {
-   "query": "silly videos",
+   "query": "homulilly",
    "impressions": 73,
    "broadImpressions": 73,
-   "seed": "funny video ideas"
+   "seed": "deadpan humor"
   },
   {
    "query": "humor me",
    "impressions": 73,
    "broadImpressions": 127,
-   "seed": "deadpan humor"
-  },
-  {
-   "query": "homulilly",
-   "impressions": 73,
-   "broadImpressions": 73,
    "seed": "deadpan humor"
   },
   {
@@ -20116,15 +20206,15 @@
    "seed": "how to become a punch up writer"
   },
   {
-   "query": "consider this social media post",
-   "impressions": 73,
-   "broadImpressions": 97,
-   "seed": "social media content plan"
-  },
-  {
    "query": "social media response after seeing a video of detroit's game-winning touchdown",
    "impressions": 73,
    "broadImpressions": 73,
+   "seed": "social media content plan"
+  },
+  {
+   "query": "consider this social media post",
+   "impressions": 73,
+   "broadImpressions": 97,
    "seed": "social media content plan"
   },
   {
@@ -20140,12 +20230,6 @@
    "seed": "why are my tiktok views low"
   },
   {
-   "query": "ascendus small business loans",
-   "impressions": 73,
-   "broadImpressions": 73,
-   "seed": "small business video ideas"
-  },
-  {
    "query": "dell small business",
    "impressions": 73,
    "broadImpressions": 73,
@@ -20158,13 +20242,19 @@
    "seed": "small business video ideas"
   },
   {
+   "query": "ascendus small business loans",
+   "impressions": 73,
+   "broadImpressions": 73,
+   "seed": "small business video ideas"
+  },
+  {
    "query": "coffee shop names",
    "impressions": 73,
    "broadImpressions": 73,
    "seed": "coffee shop video ideas"
   },
   {
-   "query": "how to be a gentleman",
+   "query": "how to be healthy",
    "impressions": 72,
    "broadImpressions": 72,
    "seed": "how to be funny"
@@ -20176,19 +20266,19 @@
    "seed": "how to be funny"
   },
   {
-   "query": "how to be healthy",
+   "query": "how to be a gentleman",
    "impressions": 72,
    "broadImpressions": 72,
    "seed": "how to be funny"
   },
   {
-   "query": "how to tell if you have diabetes",
+   "query": "how to tell your crush you like them",
    "impressions": 72,
    "broadImpressions": 72,
    "seed": "how to tell a story"
   },
   {
-   "query": "how to tell your crush you like them",
+   "query": "how to tell if you have diabetes",
    "impressions": 72,
    "broadImpressions": 72,
    "seed": "how to tell a story"
@@ -20218,15 +20308,15 @@
    "seed": "listing video"
   },
   {
-   "query": "best ai for business",
-   "impressions": 72,
-   "broadImpressions": 72,
-   "seed": "best ai writing tool for humor"
-  },
-  {
    "query": "the best ai",
    "impressions": 72,
    "broadImpressions": 3746,
+   "seed": "best ai writing tool for humor"
+  },
+  {
+   "query": "best ai for business",
+   "impressions": 72,
+   "broadImpressions": 72,
    "seed": "best ai writing tool for humor"
   },
   {
@@ -20254,15 +20344,15 @@
    "seed": "low budget video ideas"
   },
   {
-   "query": "what is a small business",
-   "impressions": 72,
-   "broadImpressions": 72,
-   "seed": "small business video ideas"
-  },
-  {
    "query": "truist small business",
    "impressions": 72,
    "broadImpressions": 1755,
+   "seed": "small business video ideas"
+  },
+  {
+   "query": "what is a small business",
+   "impressions": 72,
+   "broadImpressions": 72,
    "seed": "small business video ideas"
   },
   {
@@ -20656,13 +20746,13 @@
    "seed": "funny linkedin post"
   },
   {
-   "query": "george michael last christmas video",
+   "query": "christmas video background",
    "impressions": 66,
    "broadImpressions": 66,
    "seed": "christmas video ideas for business"
   },
   {
-   "query": "christmas video background",
+   "query": "george michael last christmas video",
    "impressions": 66,
    "broadImpressions": 66,
    "seed": "christmas video ideas for business"
@@ -20806,13 +20896,13 @@
    "seed": "funny wedding vows"
   },
   {
-   "query": "waukesha county tax listing",
+   "query": "ul listing lookup",
    "impressions": 64,
    "broadImpressions": 64,
    "seed": "listing video"
   },
   {
-   "query": "ul listing lookup",
+   "query": "waukesha county tax listing",
    "impressions": 64,
    "broadImpressions": 64,
    "seed": "listing video"
@@ -20974,13 +21064,13 @@
    "seed": "how to start stand up comedy"
   },
   {
-   "query": "rule of thirds grid",
+   "query": "rule of thirds examples",
    "impressions": 62,
    "broadImpressions": 62,
    "seed": "rule of three comedy"
   },
   {
-   "query": "rule of thirds examples",
+   "query": "rule of thirds grid",
    "impressions": 62,
    "broadImpressions": 62,
    "seed": "rule of three comedy"
@@ -21016,13 +21106,13 @@
    "seed": "game of the scene"
   },
   {
-   "query": "how to know if you have sleep apnea",
+   "query": "how to know if iphone is charging if dead",
    "impressions": 62,
    "broadImpressions": 62,
    "seed": "how to know if a joke is funny"
   },
   {
-   "query": "how to know if iphone is charging if dead",
+   "query": "how to know if you have sleep apnea",
    "impressions": 62,
    "broadImpressions": 62,
    "seed": "how to know if a joke is funny"
@@ -21070,13 +21160,13 @@
    "seed": "small business video ideas"
   },
   {
-   "query": "posh hair salon",
+   "query": "haven hair salon",
    "impressions": 62,
    "broadImpressions": 62,
    "seed": "hair salon tired of making videos"
   },
   {
-   "query": "haven hair salon",
+   "query": "posh hair salon",
    "impressions": 62,
    "broadImpressions": 62,
    "seed": "hair salon tired of making videos"
@@ -21430,13 +21520,19 @@
    "seed": "coffee shop video ideas"
   },
   {
-   "query": "how to be better at chess",
+   "query": "nail tech near me",
+   "impressions": 57,
+   "broadImpressions": 57,
+   "seed": "nail tech shadowbanned"
+  },
+  {
+   "query": "how to be a good person",
    "impressions": 56,
    "broadImpressions": 56,
    "seed": "how to be funny"
   },
   {
-   "query": "how to be a good person",
+   "query": "how to be better at chess",
    "impressions": 56,
    "broadImpressions": 56,
    "seed": "how to be funny"
@@ -21466,15 +21562,15 @@
    "seed": "joke structure"
   },
   {
-   "query": "how to start my own business",
-   "impressions": 56,
-   "broadImpressions": 56,
-   "seed": "how to start stand up comedy"
-  },
-  {
    "query": "how to start a thesis",
    "impressions": 56,
    "broadImpressions": 217,
+   "seed": "how to start stand up comedy"
+  },
+  {
+   "query": "how to start my own business",
+   "impressions": 56,
+   "broadImpressions": 56,
    "seed": "how to start stand up comedy"
   },
   {
@@ -21502,13 +21598,13 @@
    "seed": "how to fix a joke that bombed"
   },
   {
-   "query": "is chatgpt an llm",
+   "query": "chatgpt information",
    "impressions": 56,
    "broadImpressions": 56,
    "seed": "is chatgpt funny"
   },
   {
-   "query": "chatgpt information",
+   "query": "is chatgpt an llm",
    "impressions": 56,
    "broadImpressions": 56,
    "seed": "is chatgpt funny"
@@ -21580,15 +21676,15 @@
    "seed": "ai tools for real estate agents"
   },
   {
-   "query": "game of the day",
-   "impressions": 55,
-   "broadImpressions": 609,
-   "seed": "game of the scene"
-  },
-  {
    "query": "game of the years",
    "impressions": 55,
    "broadImpressions": 62,
+   "seed": "game of the scene"
+  },
+  {
+   "query": "game of the day",
+   "impressions": 55,
+   "broadImpressions": 609,
    "seed": "game of the scene"
   },
   {
@@ -21790,15 +21886,15 @@
    "seed": "best ai for writing jokes"
   },
   {
-   "query": "weird ai images",
-   "impressions": 53,
-   "broadImpressions": 53,
-   "seed": "ai funny listing description"
-  },
-  {
    "query": "ai gifs",
    "impressions": 53,
    "broadImpressions": 54,
+   "seed": "ai funny listing description"
+  },
+  {
+   "query": "weird ai images",
+   "impressions": 53,
+   "broadImpressions": 53,
    "seed": "ai funny listing description"
   },
   {
@@ -21814,15 +21910,15 @@
    "seed": "sketch comedy"
   },
   {
-   "query": "game awards 2026 game of the year",
-   "impressions": 53,
-   "broadImpressions": 53,
-   "seed": "game of the scene"
-  },
-  {
    "query": "game of the year contenders",
    "impressions": 53,
    "broadImpressions": 250,
+   "seed": "game of the scene"
+  },
+  {
+   "query": "game awards 2026 game of the year",
+   "impressions": 53,
+   "broadImpressions": 53,
    "seed": "game of the scene"
   },
   {
@@ -22156,7 +22252,7 @@
    "seed": "funny video ideas"
   },
   {
-   "query": "cracked photoshop",
+   "query": "aqueous humor vs vitreous humor",
    "impressions": 48,
    "broadImpressions": 48,
    "seed": "deadpan humor"
@@ -22168,7 +22264,7 @@
    "seed": "deadpan humor"
   },
   {
-   "query": "aqueous humor vs vitreous humor",
+   "query": "cracked photoshop",
    "impressions": 48,
    "broadImpressions": 48,
    "seed": "deadpan humor"
@@ -22192,25 +22288,25 @@
    "seed": "listing video"
   },
   {
-   "query": "crossville tn homes for sale",
-   "impressions": 48,
-   "broadImpressions": 48,
-   "seed": "chatgpt for real estate listings"
-  },
-  {
    "query": "barefoot bay real estate listings",
    "impressions": 48,
    "broadImpressions": 48,
    "seed": "chatgpt for real estate listings"
   },
   {
-   "query": "best ai tools 2026",
+   "query": "crossville tn homes for sale",
+   "impressions": 48,
+   "broadImpressions": 48,
+   "seed": "chatgpt for real estate listings"
+  },
+  {
+   "query": "best ai sites",
    "impressions": 48,
    "broadImpressions": 48,
    "seed": "best ai writing tool for humor"
   },
   {
-   "query": "best ai sites",
+   "query": "best ai tools 2026",
    "impressions": 48,
    "broadImpressions": 48,
    "seed": "best ai writing tool for humor"
@@ -22312,6 +22408,12 @@
    "seed": "how long does it take to make a business video"
   },
   {
+   "query": "nail company",
+   "impressions": 47,
+   "broadImpressions": 85,
+   "seed": "nail tech shadowbanned"
+  },
+  {
    "query": "nude comedy",
    "impressions": 46,
    "broadImpressions": 46,
@@ -22354,13 +22456,13 @@
    "seed": "sketch comedy"
   },
   {
-   "query": "how to test microphone on teams",
+   "query": "how to test your iq",
    "impressions": 46,
    "broadImpressions": 46,
    "seed": "how to test jokes"
   },
   {
-   "query": "how to test your iq",
+   "query": "how to test microphone on teams",
    "impressions": 46,
    "broadImpressions": 46,
    "seed": "how to test jokes"
@@ -22432,13 +22534,13 @@
    "seed": "sketch comedy"
   },
   {
-   "query": "how to test cortisol levels",
+   "query": "how to test for lactose intolerance",
    "impressions": 45,
    "broadImpressions": 45,
    "seed": "how to test jokes"
   },
   {
-   "query": "how to test for lactose intolerance",
+   "query": "how to test cortisol levels",
    "impressions": 45,
    "broadImpressions": 45,
    "seed": "how to test jokes"
@@ -22522,15 +22624,15 @@
    "seed": "help with a punchline"
   },
   {
-   "query": "linked in post",
-   "impressions": 44,
-   "broadImpressions": 56,
-   "seed": "funny linkedin post"
-  },
-  {
    "query": "linkedin post dimensions",
    "impressions": 44,
    "broadImpressions": 44,
+   "seed": "funny linkedin post"
+  },
+  {
+   "query": "linked in post",
+   "impressions": 44,
+   "broadImpressions": 56,
    "seed": "funny linkedin post"
   },
   {
@@ -22714,15 +22816,15 @@
    "seed": "funny christmas card messages"
   },
   {
-   "query": "listing of impairments adult",
-   "impressions": 42,
-   "broadImpressions": 110,
-   "seed": "listing video"
-  },
-  {
    "query": "ual retiree listing guide",
    "impressions": 42,
    "broadImpressions": 42,
+   "seed": "listing video"
+  },
+  {
+   "query": "listing of impairments adult",
+   "impressions": 42,
+   "broadImpressions": 110,
    "seed": "listing video"
   },
   {
@@ -22732,15 +22834,15 @@
    "seed": "best ai for humor writing"
   },
   {
-   "query": "2022 game of the year",
-   "impressions": 42,
-   "broadImpressions": 56,
-   "seed": "game of the scene"
-  },
-  {
    "query": "what was game of the year 2026",
    "impressions": 42,
    "broadImpressions": 42,
+   "seed": "game of the scene"
+  },
+  {
+   "query": "2022 game of the year",
+   "impressions": 42,
+   "broadImpressions": 56,
    "seed": "game of the scene"
   },
   {
@@ -22810,15 +22912,15 @@
    "seed": "ai to make my joke funnier"
   },
   {
-   "query": "game of the year winners list",
-   "impressions": 41,
-   "broadImpressions": 41,
-   "seed": "game of the scene"
-  },
-  {
    "query": "best game of the year",
    "impressions": 41,
    "broadImpressions": 47,
+   "seed": "game of the scene"
+  },
+  {
+   "query": "game of the year winners list",
+   "impressions": 41,
+   "broadImpressions": 41,
    "seed": "game of the scene"
   },
   {
@@ -22846,13 +22948,13 @@
    "seed": "deadpan humor"
   },
   {
-   "query": "guess what chicken joke",
+   "query": "work joke of the day",
    "impressions": 40,
    "broadImpressions": 40,
    "seed": "joke structure"
   },
   {
-   "query": "work joke of the day",
+   "query": "guess what chicken joke",
    "impressions": 40,
    "broadImpressions": 40,
    "seed": "joke structure"
@@ -22894,13 +22996,13 @@
    "seed": "is chatgpt funny"
   },
   {
-   "query": "how to test a scientific hypothesis",
+   "query": "how to test iq",
    "impressions": 40,
    "broadImpressions": 40,
    "seed": "how to test jokes"
   },
   {
-   "query": "how to test iq",
+   "query": "how to test a scientific hypothesis",
    "impressions": 40,
    "broadImpressions": 40,
    "seed": "how to test jokes"
@@ -22918,16 +23020,22 @@
    "seed": "hooks for business videos"
   },
   {
+   "query": "how long will it take",
+   "impressions": 40,
+   "broadImpressions": 1126,
+   "seed": "how long does it take to make a business video"
+  },
+  {
    "query": "how long is game",
    "impressions": 40,
    "broadImpressions": 154,
    "seed": "how long does it take to make a business video"
   },
   {
-   "query": "how long will it take",
-   "impressions": 40,
-   "broadImpressions": 1126,
-   "seed": "how long does it take to make a business video"
+   "query": "how to be taller",
+   "impressions": 39,
+   "broadImpressions": 39,
+   "seed": "how to be funny"
   },
   {
    "query": "how to be a pilot",
@@ -22942,21 +23050,15 @@
    "seed": "how to be funny"
   },
   {
-   "query": "how to be taller",
+   "query": "how to be good",
    "impressions": 39,
-   "broadImpressions": 39,
+   "broadImpressions": 194,
    "seed": "how to be funny"
   },
   {
    "query": "how to be a man",
    "impressions": 39,
    "broadImpressions": 39,
-   "seed": "how to be funny"
-  },
-  {
-   "query": "how to be good",
-   "impressions": 39,
-   "broadImpressions": 194,
    "seed": "how to be funny"
   },
   {
@@ -22996,13 +23098,13 @@
    "seed": "best ai writing tool for humor"
   },
   {
-   "query": "best ai for graphic design",
+   "query": "best ai for game development",
    "impressions": 39,
    "broadImpressions": 39,
    "seed": "best ai for humor writing"
   },
   {
-   "query": "best ai for game development",
+   "query": "best ai for graphic design",
    "impressions": 39,
    "broadImpressions": 39,
    "seed": "best ai for humor writing"
@@ -23020,9 +23122,9 @@
    "seed": "sketch comedy"
   },
   {
-   "query": "game of the decade",
+   "query": "game awards game of the year nominees",
    "impressions": 39,
-   "broadImpressions": 92,
+   "broadImpressions": 39,
    "seed": "game of the scene"
   },
   {
@@ -23032,9 +23134,9 @@
    "seed": "game of the scene"
   },
   {
-   "query": "game awards game of the year nominees",
+   "query": "game of the decade",
    "impressions": 39,
-   "broadImpressions": 39,
+   "broadImpressions": 92,
    "seed": "game of the scene"
   },
   {
@@ -23254,13 +23356,13 @@
    "seed": "funny linkedin post"
   },
   {
-   "query": "social media impact rede group",
+   "query": "brick social media blocker",
    "impressions": 36,
    "broadImpressions": 36,
    "seed": "social media content plan"
   },
   {
-   "query": "brick social media blocker",
+   "query": "social media impact rede group",
    "impressions": 36,
    "broadImpressions": 36,
    "seed": "social media content plan"
@@ -23302,12 +23404,6 @@
    "seed": "how to tell a story"
   },
   {
-   "query": "how to tell if something is polar or nonpolar",
-   "impressions": 35,
-   "broadImpressions": 35,
-   "seed": "how to tell a story"
-  },
-  {
    "query": "how to tell if you have the flu",
    "impressions": 35,
    "broadImpressions": 35,
@@ -23315,6 +23411,12 @@
   },
   {
    "query": "how to tell if you have a uti",
+   "impressions": 35,
+   "broadImpressions": 35,
+   "seed": "how to tell a story"
+  },
+  {
+   "query": "how to tell if something is polar or nonpolar",
    "impressions": 35,
    "broadImpressions": 35,
    "seed": "how to tell a story"
@@ -23416,12 +23518,6 @@
    "seed": "coffee shop video ideas"
   },
   {
-   "query": "how to be successful in life",
-   "impressions": 34,
-   "broadImpressions": 34,
-   "seed": "how to be funny"
-  },
-  {
    "query": "how to be strong",
    "impressions": 34,
    "broadImpressions": 34,
@@ -23440,6 +23536,12 @@
    "seed": "how to be funny"
   },
   {
+   "query": "how to be successful in life",
+   "impressions": 34,
+   "broadImpressions": 34,
+   "seed": "how to be funny"
+  },
+  {
    "query": "holiday joke of the day",
    "impressions": 34,
    "broadImpressions": 34,
@@ -23452,15 +23554,15 @@
    "seed": "joke structure"
   },
   {
-   "query": "tiktok watch online",
-   "impressions": 34,
-   "broadImpressions": 107,
-   "seed": "tiktok watch time"
-  },
-  {
    "query": "tiktok watch videos for free",
    "impressions": 34,
    "broadImpressions": 34,
+   "seed": "tiktok watch time"
+  },
+  {
+   "query": "tiktok watch online",
+   "impressions": 34,
+   "broadImpressions": 107,
    "seed": "tiktok watch time"
   },
   {
@@ -23482,13 +23584,13 @@
    "seed": "sketch comedy"
   },
   {
-   "query": "games nominated for game of the year",
+   "query": "tga game of the year",
    "impressions": 34,
    "broadImpressions": 34,
    "seed": "game of the scene"
   },
   {
-   "query": "tga game of the year",
+   "query": "games nominated for game of the year",
    "impressions": 34,
    "broadImpressions": 34,
    "seed": "game of the scene"
@@ -23524,15 +23626,15 @@
    "seed": "funny linkedin post"
   },
   {
-   "query": "coffee shop images",
-   "impressions": 34,
-   "broadImpressions": 34,
-   "seed": "coffee shop video ideas"
-  },
-  {
    "query": "coffee place",
    "impressions": 34,
    "broadImpressions": 135,
+   "seed": "coffee shop video ideas"
+  },
+  {
+   "query": "coffee shop images",
+   "impressions": 34,
+   "broadImpressions": 34,
    "seed": "coffee shop video ideas"
   },
   {
@@ -23650,15 +23752,15 @@
    "seed": "coffee shop video ideas"
   },
   {
-   "query": "nearest coffee shop",
-   "impressions": 33,
-   "broadImpressions": 33,
-   "seed": "coffee shop video ideas"
-  },
-  {
    "query": "coffee shop logo",
    "impressions": 33,
    "broadImpressions": 41,
+   "seed": "coffee shop video ideas"
+  },
+  {
+   "query": "nearest coffee shop",
+   "impressions": 33,
+   "broadImpressions": 33,
    "seed": "coffee shop video ideas"
   },
   {
@@ -23674,13 +23776,13 @@
    "seed": "funny video ideas"
   },
   {
-   "query": "national humor month",
+   "query": "slapstick humor",
    "impressions": 32,
    "broadImpressions": 32,
    "seed": "deadpan humor"
   },
   {
-   "query": "slapstick humor",
+   "query": "national humor month",
    "impressions": 32,
    "broadImpressions": 32,
    "seed": "deadpan humor"
@@ -23746,13 +23848,13 @@
    "seed": "how to know if a joke is funny"
   },
   {
-   "query": "linkedin text formatter free",
+   "query": "linkedin text editor",
    "impressions": 32,
    "broadImpressions": 32,
    "seed": "funny linkedin post"
   },
   {
-   "query": "linkedin text editor",
+   "query": "linkedin text formatter free",
    "impressions": 32,
    "broadImpressions": 32,
    "seed": "funny linkedin post"
@@ -23860,13 +23962,13 @@
    "seed": "hair salon tired of making videos"
   },
   {
-   "query": "how to be creative",
+   "query": "how to be emo",
    "impressions": 30,
    "broadImpressions": 30,
    "seed": "how to be funny"
   },
   {
-   "query": "how to be emo",
+   "query": "how to be creative",
    "impressions": 30,
    "broadImpressions": 30,
    "seed": "how to be funny"
@@ -23920,13 +24022,13 @@
    "seed": "game of the scene"
   },
   {
-   "query": "how to know if you have tonsil stones",
+   "query": "how to know if something is polar or nonpolar",
    "impressions": 30,
    "broadImpressions": 30,
    "seed": "how to know if a joke is funny"
   },
   {
-   "query": "how to know if something is polar or nonpolar",
+   "query": "how to know if you have tonsil stones",
    "impressions": 30,
    "broadImpressions": 30,
    "seed": "how to know if a joke is funny"
@@ -24034,13 +24136,13 @@
    "seed": "humor in social media marketing"
   },
   {
-   "query": "fireplace christmas video",
+   "query": "charlie brown christmas video",
    "impressions": 29,
    "broadImpressions": 29,
    "seed": "christmas video ideas for business"
   },
   {
-   "query": "charlie brown christmas video",
+   "query": "fireplace christmas video",
    "impressions": 29,
    "broadImpressions": 29,
    "seed": "christmas video ideas for business"
@@ -24064,13 +24166,13 @@
    "seed": "funny video ideas"
   },
   {
-   "query": "how to tell liftmaster model",
+   "query": "how to tell if facebook and instagram is linked",
    "impressions": 28,
    "broadImpressions": 28,
    "seed": "how to tell a story"
   },
   {
-   "query": "how to tell if facebook and instagram is linked",
+   "query": "how to tell liftmaster model",
    "impressions": 28,
    "broadImpressions": 28,
    "seed": "how to tell a story"
@@ -24346,13 +24448,13 @@
    "seed": "how to start stand up comedy"
   },
   {
-   "query": "listing meaning",
+   "query": "listing definition",
    "impressions": 25,
    "broadImpressions": 25,
    "seed": "listing video"
   },
   {
-   "query": "listing definition",
+   "query": "listing meaning",
    "impressions": 25,
    "broadImpressions": 25,
    "seed": "listing video"
@@ -24442,13 +24544,13 @@
    "seed": "ai tools for real estate agents"
   },
   {
-   "query": "zillow agent finder",
+   "query": "real estate agents in my area",
    "impressions": 24,
    "broadImpressions": 24,
    "seed": "ai tools for real estate agents"
   },
   {
-   "query": "real estate agents in my area",
+   "query": "zillow agent finder",
    "impressions": 24,
    "broadImpressions": 24,
    "seed": "ai tools for real estate agents"
@@ -24526,13 +24628,13 @@
    "seed": "funny video ideas"
   },
   {
-   "query": "how do you call",
+   "query": "how to tell if you are low on iron",
    "impressions": 23,
    "broadImpressions": 23,
    "seed": "how to tell a story"
   },
   {
-   "query": "how to tell if you are low on iron",
+   "query": "how do you call",
    "impressions": 23,
    "broadImpressions": 23,
    "seed": "how to tell a story"
@@ -24634,13 +24736,13 @@
    "seed": "how to be funny"
   },
   {
-   "query": "how to be like patrick jane",
+   "query": "how to be a werewolf webcomic",
    "impressions": 22,
    "broadImpressions": 22,
    "seed": "how to be funny"
   },
   {
-   "query": "how to be a werewolf webcomic",
+   "query": "how to be like patrick jane",
    "impressions": 22,
    "broadImpressions": 22,
    "seed": "how to be funny"
@@ -24658,13 +24760,13 @@
    "seed": "storytime ideas"
   },
   {
-   "query": "international calling codes",
+   "query": "how to tell your ring size",
    "impressions": 22,
    "broadImpressions": 22,
    "seed": "how to tell a story"
   },
   {
-   "query": "how to tell your ring size",
+   "query": "international calling codes",
    "impressions": 22,
    "broadImpressions": 22,
    "seed": "how to tell a story"
@@ -24718,15 +24820,15 @@
    "seed": "best ai for humor writing"
   },
   {
-   "query": "ai to humanize free",
-   "impressions": 22,
-   "broadImpressions": 22,
-   "seed": "ai to make my joke funnier"
-  },
-  {
    "query": "ai to humanize text",
    "impressions": 22,
    "broadImpressions": 88,
+   "seed": "ai to make my joke funnier"
+  },
+  {
+   "query": "ai to humanize free",
+   "impressions": 22,
+   "broadImpressions": 22,
    "seed": "ai to make my joke funnier"
   },
   {
@@ -24808,13 +24910,13 @@
    "seed": "how to be funny"
   },
   {
-   "query": "how to be tall",
+   "query": "how to be a model",
    "impressions": 21,
    "broadImpressions": 21,
    "seed": "how to be funny"
   },
   {
-   "query": "how to be a model",
+   "query": "how to be tall",
    "impressions": 21,
    "broadImpressions": 21,
    "seed": "how to be funny"
@@ -24892,19 +24994,19 @@
    "seed": "how to fix a joke that bombed"
   },
   {
-   "query": "best ai for design",
-   "impressions": 21,
-   "broadImpressions": 21,
-   "seed": "best ai for humor writing"
-  },
-  {
    "query": "what is the best ai for studying",
    "impressions": 21,
    "broadImpressions": 21,
    "seed": "best ai for humor writing"
   },
   {
-   "query": "ai to svg",
+   "query": "best ai for design",
+   "impressions": 21,
+   "broadImpressions": 21,
+   "seed": "best ai for humor writing"
+  },
+  {
+   "query": "ai to pdf converter",
    "impressions": 21,
    "broadImpressions": 21,
    "seed": "ai to make my joke funnier"
@@ -24916,7 +25018,7 @@
    "seed": "ai to make my joke funnier"
   },
   {
-   "query": "ai to pdf converter",
+   "query": "ai to svg",
    "impressions": 21,
    "broadImpressions": 21,
    "seed": "ai to make my joke funnier"
@@ -24958,9 +25060,9 @@
    "seed": "small business video ideas"
   },
   {
-   "query": "coffee shop jobs",
+   "query": "coffee shop aesthetic",
    "impressions": 21,
-   "broadImpressions": 131,
+   "broadImpressions": 40,
    "seed": "coffee shop video ideas"
   },
   {
@@ -24970,19 +25072,19 @@
    "seed": "coffee shop video ideas"
   },
   {
-   "query": "coffee shop aesthetic",
+   "query": "coffee shop jobs",
    "impressions": 21,
-   "broadImpressions": 40,
+   "broadImpressions": 131,
    "seed": "coffee shop video ideas"
   },
   {
-   "query": "how to be a good listener",
+   "query": "how to be brave",
    "impressions": 20,
    "broadImpressions": 20,
    "seed": "how to be funny"
   },
   {
-   "query": "how to be brave",
+   "query": "how to be a good listener",
    "impressions": 20,
    "broadImpressions": 20,
    "seed": "how to be funny"
@@ -24994,7 +25096,7 @@
    "seed": "how to be funny"
   },
   {
-   "query": "how to tell if molecule is polar or nonpolar",
+   "query": "how to tell if a vector field is conservative",
    "impressions": 20,
    "broadImpressions": 20,
    "seed": "how to tell a story"
@@ -25006,13 +25108,13 @@
    "seed": "how to tell a story"
   },
   {
-   "query": "how to tell if a vector field is conservative",
+   "query": "how to tell if you have carpal tunnel",
    "impressions": 20,
    "broadImpressions": 20,
    "seed": "how to tell a story"
   },
   {
-   "query": "how to tell if you have carpal tunnel",
+   "query": "how to tell if molecule is polar or nonpolar",
    "impressions": 20,
    "broadImpressions": 20,
    "seed": "how to tell a story"
@@ -25054,13 +25156,13 @@
    "seed": "ai tools for real estate agents"
   },
   {
-   "query": "chinese-speaking hackers used ai to breach 80 different us government websites in hours researchers say",
+   "query": "convert ai to human writing",
    "impressions": 20,
    "broadImpressions": 20,
    "seed": "ai to make my joke funnier"
   },
   {
-   "query": "convert ai to human writing",
+   "query": "chinese-speaking hackers used ai to breach 80 different us government websites in hours researchers say",
    "impressions": 20,
    "broadImpressions": 20,
    "seed": "ai to make my joke funnier"
@@ -25114,13 +25216,13 @@
    "seed": "hair salon tired of making videos"
   },
   {
-   "query": "how to be anonymous on google doc",
+   "query": "how to be gay book",
    "impressions": 19,
    "broadImpressions": 19,
    "seed": "how to be funny"
   },
   {
-   "query": "how to be gay book",
+   "query": "how to be anonymous on google doc",
    "impressions": 19,
    "broadImpressions": 19,
    "seed": "how to be funny"
@@ -25138,13 +25240,13 @@
    "seed": "stand up comedy tips"
   },
   {
-   "query": "how to read a wall clock",
+   "query": "how to tell flu from covid",
    "impressions": 19,
    "broadImpressions": 19,
    "seed": "how to tell a story"
   },
   {
-   "query": "how to tell flu from covid",
+   "query": "how to read a wall clock",
    "impressions": 19,
    "broadImpressions": 19,
    "seed": "how to tell a story"
@@ -25198,13 +25300,13 @@
    "seed": "small business video ideas"
   },
   {
-   "query": "christmas video songs",
+   "query": "merry christmas video",
    "impressions": 19,
    "broadImpressions": 19,
    "seed": "christmas video ideas for business"
   },
   {
-   "query": "merry christmas video",
+   "query": "christmas video songs",
    "impressions": 19,
    "broadImpressions": 19,
    "seed": "christmas video ideas for business"
@@ -25234,15 +25336,15 @@
    "seed": "storytime ideas"
   },
   {
-   "query": "new tiktok",
-   "impressions": 18,
-   "broadImpressions": 129,
-   "seed": "funny tiktok ideas"
-  },
-  {
    "query": "youtube tiktok videos",
    "impressions": 18,
    "broadImpressions": 18,
+   "seed": "funny tiktok ideas"
+  },
+  {
+   "query": "new tiktok",
+   "impressions": 18,
+   "broadImpressions": 129,
    "seed": "funny tiktok ideas"
   },
   {
@@ -25360,13 +25462,13 @@
    "seed": "deadpan humor"
   },
   {
-   "query": "how to start a gofundme",
+   "query": "how to start using claude",
    "impressions": 17,
    "broadImpressions": 17,
    "seed": "how to start stand up comedy"
   },
   {
-   "query": "how to start using claude",
+   "query": "how to start a gofundme",
    "impressions": 17,
    "broadImpressions": 17,
    "seed": "how to start stand up comedy"
@@ -25486,6 +25588,12 @@
    "seed": "coffee shop video ideas"
   },
   {
+   "query": "how to be a voice actor",
+   "impressions": 16,
+   "broadImpressions": 16,
+   "seed": "how to be funny"
+  },
+  {
    "query": "how to be worthy of mjolnir in fortnite",
    "impressions": 16,
    "broadImpressions": 16,
@@ -25493,12 +25601,6 @@
   },
   {
    "query": "how to be disciplined",
-   "impressions": 16,
-   "broadImpressions": 16,
-   "seed": "how to be funny"
-  },
-  {
-   "query": "how to be a voice actor",
    "impressions": 16,
    "broadImpressions": 16,
    "seed": "how to be funny"
@@ -25516,25 +25618,25 @@
    "seed": "how to start stand up comedy"
   },
   {
-   "query": "rule of odds photography",
-   "impressions": 16,
-   "broadImpressions": 16,
-   "seed": "rule of three comedy"
-  },
-  {
    "query": "rule of law definition simple",
    "impressions": 16,
    "broadImpressions": 16,
    "seed": "rule of three comedy"
   },
   {
-   "query": "tiktok watch videos free",
+   "query": "rule of odds photography",
+   "impressions": 16,
+   "broadImpressions": 16,
+   "seed": "rule of three comedy"
+  },
+  {
+   "query": "view tiktok story anonymous",
    "impressions": 16,
    "broadImpressions": 16,
    "seed": "tiktok watch time"
   },
   {
-   "query": "view tiktok story anonymous",
+   "query": "tiktok watch videos free",
    "impressions": 16,
    "broadImpressions": 16,
    "seed": "tiktok watch time"
@@ -25570,15 +25672,15 @@
    "seed": "best ai for humor writing"
   },
   {
-   "query": "use ai to create images",
-   "impressions": 16,
-   "broadImpressions": 16,
-   "seed": "ai to make my joke funnier"
-  },
-  {
    "query": "png to ai",
    "impressions": 16,
    "broadImpressions": 29,
+   "seed": "ai to make my joke funnier"
+  },
+  {
+   "query": "use ai to create images",
+   "impressions": 16,
+   "broadImpressions": 16,
    "seed": "ai to make my joke funnier"
   },
   {
@@ -25678,22 +25780,16 @@
    "seed": "hair salon tired of making videos"
   },
   {
-   "query": "how to be a police officer",
-   "impressions": 14,
-   "broadImpressions": 14,
-   "seed": "how to be funny"
-  },
-  {
    "query": "how to be prepared for a tornado",
    "impressions": 14,
    "broadImpressions": 14,
    "seed": "how to be funny"
   },
   {
-   "query": "stand up comedy tours 2025",
+   "query": "how to be a police officer",
    "impressions": 14,
    "broadImpressions": 14,
-   "seed": "stand up comedy tips"
+   "seed": "how to be funny"
   },
   {
    "query": "netflix comedy specials",
@@ -25714,15 +25810,21 @@
    "seed": "stand up comedy tips"
   },
   {
-   "query": "videos de risa 2026",
+   "query": "stand up comedy tours 2025",
    "impressions": 14,
    "broadImpressions": 14,
-   "seed": "funny video ideas"
+   "seed": "stand up comedy tips"
   },
   {
    "query": "video funny",
    "impressions": 14,
    "broadImpressions": 39,
+   "seed": "funny video ideas"
+  },
+  {
+   "query": "videos de risa 2026",
+   "impressions": 14,
+   "broadImpressions": 14,
    "seed": "funny video ideas"
   },
   {
@@ -25822,13 +25924,13 @@
    "seed": "christmas video ideas for business"
   },
   {
-   "query": "magnetic hooks for cruise cabin",
+   "query": "gutter hooks for outdoor lights",
    "impressions": 14,
    "broadImpressions": 14,
    "seed": "hooks for business videos"
   },
   {
-   "query": "gutter hooks for outdoor lights",
+   "query": "magnetic hooks for cruise cabin",
    "impressions": 14,
    "broadImpressions": 14,
    "seed": "hooks for business videos"
@@ -26044,13 +26146,13 @@
    "seed": "coffee shop video ideas"
   },
   {
-   "query": "youtube comedy stand up comedy specials",
+   "query": "old comedian",
    "impressions": 11,
    "broadImpressions": 11,
    "seed": "stand up comedy tips"
   },
   {
-   "query": "old comedian",
+   "query": "youtube comedy stand up comedy specials",
    "impressions": 11,
    "broadImpressions": 11,
    "seed": "stand up comedy tips"
@@ -26170,13 +26272,19 @@
    "seed": "coffee shop video ideas"
   },
   {
+   "query": "nail technician courses",
+   "impressions": 11,
+   "broadImpressions": 11,
+   "seed": "nail tech shadowbanned"
+  },
+  {
    "query": "how to be good at math",
    "impressions": 10,
    "broadImpressions": 10,
    "seed": "how to be funny"
   },
   {
-   "query": "upcoming stand up comedy events",
+   "query": "full stand up comedy specials",
    "impressions": 10,
    "broadImpressions": 10,
    "seed": "stand up comedy tips"
@@ -26188,7 +26296,7 @@
    "seed": "stand up comedy tips"
   },
   {
-   "query": "full stand up comedy specials",
+   "query": "upcoming stand up comedy events",
    "impressions": 10,
    "broadImpressions": 10,
    "seed": "stand up comedy tips"
@@ -26276,6 +26384,12 @@
    "impressions": 10,
    "broadImpressions": 10,
    "seed": "hooks for business videos"
+  },
+  {
+   "query": "nail courses",
+   "impressions": 10,
+   "broadImpressions": 10,
+   "seed": "nail tech shadowbanned"
   },
   {
    "query": "how to be a furry",
@@ -26398,13 +26512,13 @@
    "seed": "funny content ideas for small business"
   },
   {
-   "query": "simple how to video ideas",
+   "query": "video ideas to do at home",
    "impressions": 8,
    "broadImpressions": 8,
    "seed": "low budget video ideas"
   },
   {
-   "query": "video ideas to do at home",
+   "query": "simple how to video ideas",
    "impressions": 8,
    "broadImpressions": 8,
    "seed": "low budget video ideas"
@@ -26572,15 +26686,15 @@
    "seed": "funny linkedin post"
   },
   {
-   "query": "funding for small business",
-   "impressions": 5,
-   "broadImpressions": 71,
-   "seed": "funny content ideas for small business"
-  },
-  {
    "query": "best crm software for small business",
    "impressions": 5,
    "broadImpressions": 5,
+   "seed": "funny content ideas for small business"
+  },
+  {
+   "query": "funding for small business",
+   "impressions": 5,
+   "broadImpressions": 71,
    "seed": "funny content ideas for small business"
   },
   {
@@ -26608,13 +26722,13 @@
    "seed": "stand up comedy tips"
   },
   {
-   "query": "funny tiktok videos compilation",
+   "query": "tik tok funny video",
    "impressions": 4,
    "broadImpressions": 4,
    "seed": "funny tiktok ideas"
   },
   {
-   "query": "tik tok funny video",
+   "query": "funny tiktok videos compilation",
    "impressions": 4,
    "broadImpressions": 4,
    "seed": "funny tiktok ideas"
@@ -26638,13 +26752,13 @@
    "seed": "how to get more views on tiktok"
   },
   {
-   "query": "tiktok watch free videos",
+   "query": "tiktok watch videos online free",
    "impressions": 4,
    "broadImpressions": 4,
    "seed": "tiktok watch time"
   },
   {
-   "query": "tiktok watch videos online free",
+   "query": "tiktok watch free videos",
    "impressions": 4,
    "broadImpressions": 4,
    "seed": "tiktok watch time"
@@ -26800,13 +26914,13 @@
    "seed": "open mic tips"
   },
   {
-   "query": "xxx funny video",
+   "query": "funnyvideo",
    "impressions": 2,
    "broadImpressions": 2,
    "seed": "funny video ideas"
   },
   {
-   "query": "funnyvideo",
+   "query": "xxx funny video",
    "impressions": 2,
    "broadImpressions": 2,
    "seed": "funny video ideas"
@@ -26830,13 +26944,13 @@
    "seed": "how to fix a joke that bombed"
   },
   {
-   "query": "what is the best ai for students",
+   "query": "best ai for studying free",
    "impressions": 2,
    "broadImpressions": 2,
    "seed": "best ai for humor writing"
   },
   {
-   "query": "best ai for studying free",
+   "query": "what is the best ai for students",
    "impressions": 2,
    "broadImpressions": 2,
    "seed": "best ai for humor writing"
