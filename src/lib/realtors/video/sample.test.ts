@@ -1,19 +1,19 @@
-import { describe, expect, it } from 'vitest'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 import { DETAILS_MAX, CHIP_MAX, FACT_FIELDS, cleanFacts } from './facts'
 import { SAMPLE_DETAILS, SAMPLE_FACTS, SAMPLE_LINK, isSampleUrl } from './sample'
 
-describe('the sample listing', () => {
-  it('knows its own link, however it is spelled', () => {
-    expect(isSampleUrl(SAMPLE_LINK)).toBe(true)
-    expect(isSampleUrl(SAMPLE_LINK.replace('www.', '').replace(/\/$/, '') + '?utm=x')).toBe(true)
-    expect(isSampleUrl('https://www.zillow.com/homedetails/1-Other-St/1_zpid/')).toBe(false)
-    expect(isSampleUrl(null)).toBe(false)
-    expect(isSampleUrl('not a link')).toBe(false)
-  })
-  it('fits the fact sheet as it is stored', () => {
-    expect(cleanFacts(SAMPLE_FACTS)).toEqual(SAMPLE_FACTS)
-    for (const f of FACT_FIELDS) expect(SAMPLE_FACTS[f.key].length).toBeLessThanOrEqual(f.max)
-    expect(SAMPLE_DETAILS.length).toBeLessThanOrEqual(DETAILS_MAX)
-    for (const d of SAMPLE_DETAILS) expect(d.length).toBeLessThanOrEqual(CHIP_MAX)
-  })
+test('the sample listing knows its own link, however it is spelled', () => {
+  assert.equal(isSampleUrl(SAMPLE_LINK), true)
+  assert.equal(isSampleUrl(SAMPLE_LINK.replace('www.', '').replace(/\/$/, '') + '?utm=x'), true)
+  assert.equal(isSampleUrl('https://www.zillow.com/homedetails/1-Other-St/1_zpid/'), false)
+  assert.equal(isSampleUrl(null), false)
+  assert.equal(isSampleUrl('not a link'), false)
+})
+
+test('the sample listing fits the fact sheet as it is stored', () => {
+  assert.deepEqual(cleanFacts(SAMPLE_FACTS), SAMPLE_FACTS)
+  for (const f of FACT_FIELDS) assert.ok(SAMPLE_FACTS[f.key].length <= f.max, `${f.key} is longer than ${f.max}`)
+  assert.ok(SAMPLE_DETAILS.length <= DETAILS_MAX)
+  for (const d of SAMPLE_DETAILS) assert.ok(d.length <= CHIP_MAX, `"${d}" is longer than ${CHIP_MAX}`)
 })
