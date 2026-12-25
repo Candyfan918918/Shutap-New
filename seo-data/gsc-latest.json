@@ -1,14 +1,14 @@
 {
  "property": "sc-domain:shutap.com",
- "startDate": "2026-11-24",
- "endDate": "2026-12-22",
- "pulledAt": "2026-12-24T20:41:22.524Z",
+ "startDate": "2026-11-25",
+ "endDate": "2026-12-23",
+ "pulledAt": "2026-12-25T20:36:25.932Z",
  "striking": [
   {
    "query": "funniest person in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 129,
+   "impressions": 141,
    "ctr": 0,
    "position": 11
   },
@@ -16,15 +16,15 @@
    "query": "shutap",
    "page": "https://shutap.com/",
    "clicks": 3,
-   "impressions": 118,
-   "ctr": 0.0254,
-   "position": 6
+   "impressions": 120,
+   "ctr": 0.025,
+   "position": 5.9
   },
   {
    "query": "funniest presidents",
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 0,
-   "impressions": 93,
+   "impressions": 94,
    "ctr": 0,
    "position": 8.4
   },
@@ -32,7 +32,7 @@
    "query": "funniest people in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 89,
+   "impressions": 93,
    "ctr": 0,
    "position": 9.8
   },
@@ -40,57 +40,57 @@
    "query": "funny pov ideas",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 1,
-   "impressions": 79,
-   "ctr": 0.0127,
-   "position": 6.1
+   "impressions": 80,
+   "ctr": 0.0125,
+   "position": 6
   },
   {
    "query": "funniest us president",
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 1,
-   "impressions": 73,
-   "ctr": 0.0137,
-   "position": 6
+   "impressions": 75,
+   "ctr": 0.0133,
+   "position": 6.2
   },
   {
    "query": "pov ideas",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 63,
+   "impressions": 71,
    "ctr": 0,
-   "position": 8.5
+   "position": 8.3
   },
   {
    "query": "shutap",
    "page": "https://shutap.com/about",
    "clicks": 0,
-   "impressions": 55,
+   "impressions": 56,
    "ctr": 0,
-   "position": 6.9
-  },
-  {
-   "query": "funny pov",
-   "page": "https://shutap.com/guides/funny-pov-ideas",
-   "clicks": 0,
-   "impressions": 50,
-   "ctr": 0,
-   "position": 8.2
+   "position": 6.8
   },
   {
    "query": "shat ap",
    "page": "https://shutap.com/",
    "clicks": 0,
-   "impressions": 50,
+   "impressions": 55,
    "ctr": 0,
    "position": 8
   },
   {
-   "query": "who was the funniest president",
-   "page": "https://shutap.com/funniest/us-president",
+   "query": "who is the funniest person in the world",
+   "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 50,
+   "impressions": 53,
    "ctr": 0,
-   "position": 7.4
+   "position": 12.6
+  },
+  {
+   "query": "funny pov",
+   "page": "https://shutap.com/guides/funny-pov-ideas",
+   "clicks": 0,
+   "impressions": 52,
+   "ctr": 0,
+   "position": 8.2
   },
   {
    "query": "funniest president",
@@ -101,50 +101,50 @@
    "position": 7.7
   },
   {
-   "query": "who is the funniest person in the world",
+   "query": "who was the funniest president",
+   "page": "https://shutap.com/funniest/us-president",
+   "clicks": 0,
+   "impressions": 48,
+   "ctr": 0,
+   "position": 7.4
+  },
+  {
+   "query": "funniest people",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
    "impressions": 47,
    "ctr": 0,
-   "position": 12.6
-  },
-  {
-   "query": "shutap",
-   "page": "https://shutap.com/smallbusiness",
-   "clicks": 0,
-   "impressions": 46,
-   "ctr": 0,
-   "position": 7.1
+   "position": 10.3
   },
   {
    "query": "witscript",
    "page": "https://shutap.com/guides/shutap-vs-witscript",
    "clicks": 1,
-   "impressions": 42,
-   "ctr": 0.0238,
+   "impressions": 45,
+   "ctr": 0.0222,
+   "position": 7.2
+  },
+  {
+   "query": "shutap",
+   "page": "https://shutap.com/smallbusiness",
+   "clicks": 0,
+   "impressions": 45,
+   "ctr": 0,
    "position": 7.2
   },
   {
    "query": "funniest us presidents",
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 0,
-   "impressions": 42,
+   "impressions": 40,
    "ctr": 0,
-   "position": 6.6
-  },
-  {
-   "query": "funniest people",
-   "page": "https://shutap.com/funniest",
-   "clicks": 0,
-   "impressions": 41,
-   "ctr": 0,
-   "position": 10.3
+   "position": 6.8
   },
   {
    "query": "whos the funniest person in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 34,
+   "impressions": 37,
    "ctr": 0,
    "position": 9.6
   },
@@ -152,31 +152,31 @@
    "query": "shutap",
    "page": "https://shutap.com/faq",
    "clicks": 0,
-   "impressions": 33,
+   "impressions": 32,
    "ctr": 0,
-   "position": 9.5
+   "position": 9.6
   },
   {
    "query": "funniest people of all time",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 22,
+   "impressions": 25,
    "ctr": 0,
-   "position": 16.5
+   "position": 15.8
   },
   {
    "query": "funniest person",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 22,
+   "impressions": 23,
    "ctr": 0,
-   "position": 10.6
+   "position": 11
   },
   {
    "query": "pov ideas funny",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 21,
+   "impressions": 22,
    "ctr": 0,
    "position": 6.1
   },
@@ -184,7 +184,7 @@
    "query": "pov funny",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 18,
+   "impressions": 20,
    "ctr": 0,
    "position": 7.8
   },
@@ -195,6 +195,14 @@
    "impressions": 17,
    "ctr": 0,
    "position": 8.3
+  },
+  {
+   "query": "who are the funniest people in the world",
+   "page": "https://shutap.com/funniest",
+   "clicks": 0,
+   "impressions": 17,
+   "ctr": 0,
+   "position": 9.1
   },
   {
    "query": "funniest president ever",
@@ -216,9 +224,17 @@
    "query": "funny people in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 14,
+   "impressions": 15,
    "ctr": 0,
-   "position": 9.8
+   "position": 9.7
+  },
+  {
+   "query": "funniest person on earth",
+   "page": "https://shutap.com/funniest",
+   "clicks": 0,
+   "impressions": 13,
+   "ctr": 0,
+   "position": 11.2
   },
   {
    "query": "funny povs",
@@ -226,7 +242,7 @@
    "clicks": 0,
    "impressions": 13,
    "ctr": 0,
-   "position": 6.5
+   "position": 6.9
   },
   {
    "query": "worlds funniest person",
@@ -237,44 +253,44 @@
    "position": 10.4
   },
   {
-   "query": "funniest person on earth",
-   "page": "https://shutap.com/funniest",
-   "clicks": 0,
-   "impressions": 12,
-   "ctr": 0,
-   "position": 11.2
-  },
-  {
-   "query": "who are the funniest people in the world",
-   "page": "https://shutap.com/funniest",
-   "clicks": 0,
-   "impressions": 12,
-   "ctr": 0,
-   "position": 9
-  },
-  {
    "query": "funniest people on earth",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 11,
+   "impressions": 12,
    "ctr": 0,
-   "position": 12.6
+   "position": 12.5
   },
   {
    "query": "the funniest people on earth",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 11,
+   "impressions": 12,
    "ctr": 0,
-   "position": 12.4
+   "position": 12.1
   },
   {
    "query": "the funniest person in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
+   "impressions": 12,
+   "ctr": 0,
+   "position": 11.4
+  },
+  {
+   "query": "good pov ideas",
+   "page": "https://shutap.com/guides/funny-pov-ideas",
+   "clicks": 0,
    "impressions": 11,
    "ctr": 0,
-   "position": 11.5
+   "position": 7.8
+  },
+  {
+   "query": "shut up ai",
+   "page": "https://shutap.com/ai-disclosure",
+   "clicks": 0,
+   "impressions": 11,
+   "ctr": 0,
+   "position": 7.9
   },
   {
    "query": "funny presidents",
@@ -301,20 +317,12 @@
    "position": 9.6
   },
   {
-   "query": "shut up ai",
-   "page": "https://shutap.com/ai-disclosure",
+   "query": "pov ideas for tiktok",
+   "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
    "impressions": 9,
    "ctr": 0,
-   "position": 8.1
-  },
-  {
-   "query": "shutap",
-   "page": "https://shutap.com/trust",
-   "clicks": 0,
-   "impressions": 9,
-   "ctr": 0,
-   "position": 5.3
+   "position": 8.2
   },
   {
    "query": "small business stock footage",
@@ -333,6 +341,22 @@
    "position": 10.3
   },
   {
+   "query": "shutap",
+   "page": "https://shutap.com/trust",
+   "clicks": 0,
+   "impressions": 8,
+   "ctr": 0,
+   "position": 5.9
+  },
+  {
+   "query": "top 20 funniest person in the world",
+   "page": "https://shutap.com/funniest",
+   "clicks": 0,
+   "impressions": 8,
+   "ctr": 0,
+   "position": 8.8
+  },
+  {
    "query": "funniest people in history",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
@@ -341,12 +365,20 @@
    "position": 18.4
   },
   {
-   "query": "good pov ideas",
+   "query": "funniest presidents of all time",
+   "page": "https://shutap.com/funniest/us-president",
+   "clicks": 0,
+   "impressions": 7,
+   "ctr": 0,
+   "position": 6
+  },
+  {
+   "query": "funny pov captions",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
    "impressions": 7,
    "ctr": 0,
-   "position": 7.7
+   "position": 7.3
   },
   {
    "query": "how to turn a story into a bit",
@@ -365,12 +397,12 @@
    "position": 7.3
   },
   {
-   "query": "top 20 funniest person in the world",
-   "page": "https://shutap.com/funniest",
+   "query": "thanksgiving toasts funny",
+   "page": "https://shutap.com/guides/funny-thanksgiving-toast",
    "clicks": 0,
    "impressions": 7,
    "ctr": 0,
-   "position": 9
+   "position": 10.1
   },
   {
    "query": "business compilations",
@@ -389,28 +421,20 @@
    "position": 12.2
   },
   {
-   "query": "funniest presidents of all time",
-   "page": "https://shutap.com/funniest/us-president",
-   "clicks": 0,
-   "impressions": 6,
-   "ctr": 0,
-   "position": 5.3
-  },
-  {
-   "query": "funny pov captions",
-   "page": "https://shutap.com/guides/funny-pov-ideas",
-   "clicks": 0,
-   "impressions": 6,
-   "ctr": 0,
-   "position": 7
-  },
-  {
    "query": "hilarious people",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
    "impressions": 6,
    "ctr": 0,
    "position": 10.5
+  },
+  {
+   "query": "what is laughable composer",
+   "page": "https://shutap.com/funniest/composer",
+   "clicks": 0,
+   "impressions": 6,
+   "ctr": 0,
+   "position": 6.5
   },
   {
    "query": "funny persons",
@@ -437,12 +461,36 @@
    "position": 10
   },
   {
+   "query": "pov video ideas",
+   "page": "https://shutap.com/guides/funny-pov-ideas",
+   "clicks": 0,
+   "impressions": 5,
+   "ctr": 0,
+   "position": 9.4
+  },
+  {
+   "query": "shatap",
+   "page": "https://shutap.com/",
+   "clicks": 0,
+   "impressions": 5,
+   "ctr": 0,
+   "position": 8.6
+  },
+  {
    "query": "shutap",
    "page": "https://shutap.com/contact",
    "clicks": 0,
    "impressions": 5,
    "ctr": 0,
    "position": 13
+  },
+  {
+   "query": "the funniest people",
+   "page": "https://shutap.com/funniest",
+   "clicks": 0,
+   "impressions": 5,
+   "ctr": 0,
+   "position": 9
   },
   {
    "query": "the funniest person on earth",
@@ -461,12 +509,12 @@
    "position": 7.2
   },
   {
-   "query": "what is laughable composer",
-   "page": "https://shutap.com/funniest/composer",
+   "query": "what is lean comedy",
+   "page": "https://shutap.com/guides/clean-comedy",
    "clicks": 0,
    "impressions": 5,
    "ctr": 0,
-   "position": 6.6
+   "position": 9.6
   },
   {
    "query": "what is silly president",
@@ -475,6 +523,22 @@
    "impressions": 5,
    "ctr": 0,
    "position": 9
+  },
+  {
+   "query": "where to buy thankful toast",
+   "page": "https://shutap.com/toasts/thanksgiving",
+   "clicks": 0,
+   "impressions": 5,
+   "ctr": 0,
+   "position": 10
+  },
+  {
+   "query": "who is the funniest",
+   "page": "https://shutap.com/funniest",
+   "clicks": 0,
+   "impressions": 5,
+   "ctr": 0,
+   "position": 9.2
   },
   {
    "query": "world's funniest people",
@@ -493,12 +557,28 @@
    "position": 9
   },
   {
+   "query": "best pov lines",
+   "page": "https://shutap.com/guides/funny-pov-ideas",
+   "clicks": 0,
+   "impressions": 4,
+   "ctr": 0,
+   "position": 9
+  },
+  {
    "query": "give me a pov idea",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
    "impressions": 4,
    "ctr": 0,
    "position": 8.3
+  },
+  {
+   "query": "give me pov ideas",
+   "page": "https://shutap.com/guides/funny-pov-ideas",
+   "clicks": 0,
+   "impressions": 4,
+   "ctr": 0,
+   "position": 7.8
   },
   {
    "query": "humorous trainer review",
@@ -509,6 +589,22 @@
    "position": 6.8
   },
   {
+   "query": "ishut up app",
+   "page": "https://shutap.com/",
+   "clicks": 0,
+   "impressions": 4,
+   "ctr": 0,
+   "position": 7.5
+  },
+  {
+   "query": "most funny person in the world",
+   "page": "https://shutap.com/funniest",
+   "clicks": 0,
+   "impressions": 4,
+   "ctr": 0,
+   "position": 9.8
+  },
+  {
    "query": "pov caption ideas",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
@@ -517,20 +613,20 @@
    "position": 8
   },
   {
-   "query": "the funniest people",
-   "page": "https://shutap.com/funniest",
+   "query": "pov funny captions",
+   "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
    "impressions": 4,
    "ctr": 0,
    "position": 7.8
   },
   {
-   "query": "what is lean comedy",
+   "query": "what is clean comic",
    "page": "https://shutap.com/guides/clean-comedy",
    "clicks": 0,
    "impressions": 4,
    "ctr": 0,
-   "position": 9.8
+   "position": 10.5
   },
   {
    "query": "who is most funniest person in the world",
@@ -581,12 +677,12 @@
    "position": 7.7
   },
   {
-   "query": "give me pov ideas",
+   "query": "give me some pov ideas",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
    "impressions": 3,
    "ctr": 0,
-   "position": 8.3
+   "position": 5.7
   },
   {
    "query": "good povs ideas",
@@ -613,6 +709,14 @@
    "position": 9
   },
   {
+   "query": "how to dry rumor",
+   "page": "https://shutap.com/guides/dry-humor",
+   "clicks": 0,
+   "impressions": 3,
+   "ctr": 0,
+   "position": 10.3
+  },
+  {
    "query": "joke bit online",
    "page": "https://shutap.com/bits",
    "clicks": 0,
@@ -627,30 +731,6 @@
    "impressions": 3,
    "ctr": 0,
    "position": 9.7
-  },
-  {
-   "query": "pov funny captions",
-   "page": "https://shutap.com/guides/funny-pov-ideas",
-   "clicks": 0,
-   "impressions": 3,
-   "ctr": 0,
-   "position": 7.3
-  },
-  {
-   "query": "pov ideas for tiktok",
-   "page": "https://shutap.com/guides/funny-pov-ideas",
-   "clicks": 0,
-   "impressions": 3,
-   "ctr": 0,
-   "position": 8
-  },
-  {
-   "query": "pov video ideas",
-   "page": "https://shutap.com/guides/funny-pov-ideas",
-   "clicks": 0,
-   "impressions": 3,
-   "ctr": 0,
-   "position": 9.3
   },
   {
    "query": "povs ideas",
@@ -669,14 +749,6 @@
    "position": 10.3
   },
   {
-   "query": "shatap",
-   "page": "https://shutap.com/",
-   "clicks": 0,
-   "impressions": 3,
-   "ctr": 0,
-   "position": 8.7
-  },
-  {
    "query": "the funniest person",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
@@ -691,6 +763,14 @@
    "impressions": 3,
    "ctr": 0,
    "position": 10
+  },
+  {
+   "query": "top 10 funniest people in the world",
+   "page": "https://shutap.com/funniest",
+   "clicks": 0,
+   "impressions": 3,
+   "ctr": 0,
+   "position": 8.7
   },
   {
    "query": "what is clean comics",
@@ -709,14 +789,6 @@
    "position": 6.3
   },
   {
-   "query": "where to buy thankful toast",
-   "page": "https://shutap.com/toasts/thanksgiving",
-   "clicks": 0,
-   "impressions": 3,
-   "ctr": 0,
-   "position": 11
-  },
-  {
    "query": "who was the funniest us president",
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 0,
@@ -731,108 +803,36 @@
    "impressions": 3,
    "ctr": 0,
    "position": 10.3
-  },
-  {
-   "query": "шот ап",
-   "page": "https://shutap.com/",
-   "clicks": 0,
-   "impressions": 3,
-   "ctr": 0,
-   "position": 7
-  },
-  {
-   "query": "ai comedy writing and punch-up assistant",
-   "page": "https://shutap.com/guides/ai-joke-generators-compared",
-   "clicks": 0,
-   "impressions": 2,
-   "ctr": 0,
-   "position": 9.5
-  },
-  {
-   "query": "best pov lines",
-   "page": "https://shutap.com/guides/funny-pov-ideas",
-   "clicks": 0,
-   "impressions": 2,
-   "ctr": 0,
-   "position": 9
-  },
-  {
-   "query": "customer customer tiktok profile",
-   "page": "https://shutap.com/guides/how-to-get-customers-from-tiktok",
-   "clicks": 0,
-   "impressions": 2,
-   "ctr": 0,
-   "position": 10.5
-  },
-  {
-   "query": "do comedians use teleprompters",
-   "page": "https://shutap.com/guides/comedy-teleprompter",
-   "clicks": 0,
-   "impressions": 2,
-   "ctr": 0,
-   "position": 10
-  },
-  {
-   "query": "funny popular people",
-   "page": "https://shutap.com/funniest",
-   "clicks": 0,
-   "impressions": 2,
-   "ctr": 0,
-   "position": 8.5
-  },
-  {
-   "query": "funny pov captions for tiktok",
-   "page": "https://shutap.com/guides/funny-pov-ideas",
-   "clicks": 0,
-   "impressions": 2,
-   "ctr": 0,
-   "position": 9.5
-  },
-  {
-   "query": "funny povs to do",
-   "page": "https://shutap.com/guides/funny-pov-ideas",
-   "clicks": 0,
-   "impressions": 2,
-   "ctr": 0,
-   "position": 6
-  },
-  {
-   "query": "hilarious dealer",
-   "page": "https://shutap.com/funniest/car-dealership",
-   "clicks": 0,
-   "impressions": 2,
-   "ctr": 0,
-   "position": 9.5
   }
  ],
  "pages": [
   {
    "page": "https://shutap.com/",
    "clicks": 10,
-   "impressions": 370,
-   "ctr": 0.027,
+   "impressions": 391,
+   "ctr": 0.0256,
    "position": 7.2
   },
   {
    "page": "https://shutap.com/guides/funny-pov-ideas",
-   "clicks": 6,
-   "impressions": 901,
-   "ctr": 0.0067,
-   "position": 6.6
+   "clicks": 8,
+   "impressions": 978,
+   "ctr": 0.0082,
+   "position": 6.7
   },
   {
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 3,
-   "impressions": 850,
+   "impressions": 855,
    "ctr": 0.0035,
-   "position": 7
+   "position": 7.1
   },
   {
    "page": "https://shutap.com/guides/ai-joke-generators-compared",
    "clicks": 2,
-   "impressions": 250,
+   "impressions": 249,
    "ctr": 0.008,
-   "position": 11.7
+   "position": 11.3
   },
   {
    "page": "https://shutap.com/guides/humorous-speech-ideas-for-toastmasters",
@@ -844,9 +844,9 @@
   {
    "page": "https://shutap.com/guides/shutap-vs-witscript",
    "clicks": 2,
-   "impressions": 65,
-   "ctr": 0.0308,
-   "position": 7.6
+   "impressions": 67,
+   "ctr": 0.0299,
+   "position": 7.5
   },
   {
    "page": "https://shutap.com/ai-joke-generator",
@@ -858,16 +858,16 @@
   {
    "page": "https://shutap.com/bits",
    "clicks": 1,
-   "impressions": 27,
-   "ctr": 0.037,
-   "position": 15.9
+   "impressions": 31,
+   "ctr": 0.0323,
+   "position": 14.5
   },
   {
    "page": "https://shutap.com/funniest",
    "clicks": 1,
-   "impressions": 785,
-   "ctr": 0.0013,
-   "position": 10.8
+   "impressions": 870,
+   "ctr": 0.0011,
+   "position": 10.7
   },
   {
    "page": "https://shutap.com/funniest/astronaut",
@@ -879,16 +879,16 @@
   {
    "page": "https://shutap.com/guides/best-ai-writing-tool-for-humor",
    "clicks": 1,
-   "impressions": 119,
-   "ctr": 0.0084,
-   "position": 14.3
+   "impressions": 129,
+   "ctr": 0.0078,
+   "position": 13.9
   },
   {
    "page": "https://shutap.com/guides/comedy-teleprompter",
    "clicks": 1,
-   "impressions": 47,
-   "ctr": 0.0213,
-   "position": 7
+   "impressions": 53,
+   "ctr": 0.0189,
+   "position": 6.9
   },
   {
    "page": "https://shutap.com/guides/funny-baby-shower-speech",
@@ -900,8 +900,8 @@
   {
    "page": "https://shutap.com/guides/gallows-humor",
    "clicks": 1,
-   "impressions": 32,
-   "ctr": 0.0313,
+   "impressions": 34,
+   "ctr": 0.0294,
    "position": 8.8
   },
   {
@@ -914,9 +914,9 @@
   {
    "page": "https://shutap.com/guides/how-to-write-comedy-tags",
    "clicks": 1,
-   "impressions": 130,
-   "ctr": 0.0077,
-   "position": 7.4
+   "impressions": 144,
+   "ctr": 0.0069,
+   "position": 7.5
   },
   {
    "page": "https://shutap.com/guides/why-are-my-real-estate-videos-not-getting-views",
@@ -928,8 +928,8 @@
   {
    "page": "https://shutap.com/smallbusiness",
    "clicks": 1,
-   "impressions": 76,
-   "ctr": 0.0132,
+   "impressions": 75,
+   "ctr": 0.0133,
    "position": 6.9
   },
   {
@@ -942,21 +942,21 @@
   {
    "page": "https://shutap.com/about",
    "clicks": 0,
-   "impressions": 74,
+   "impressions": 75,
    "ctr": 0,
-   "position": 6.7
+   "position": 6.5
   },
   {
    "page": "https://shutap.com/ai-disclosure",
    "clicks": 0,
-   "impressions": 23,
+   "impressions": 25,
    "ctr": 0,
-   "position": 7.9
+   "position": 7.8
   },
   {
    "page": "https://shutap.com/business",
    "clicks": 0,
-   "impressions": 63,
+   "impressions": 66,
    "ctr": 0,
    "position": 6.3
   },
@@ -970,16 +970,16 @@
   {
    "page": "https://shutap.com/faq",
    "clicks": 0,
-   "impressions": 47,
+   "impressions": 46,
    "ctr": 0,
-   "position": 9.9
+   "position": 10.1
   },
   {
    "page": "https://shutap.com/funniest/author",
    "clicks": 0,
-   "impressions": 39,
+   "impressions": 41,
    "ctr": 0,
-   "position": 9.3
+   "position": 9.1
   },
   {
    "page": "https://shutap.com/funniest/bar-owner",
@@ -993,14 +993,21 @@
    "clicks": 0,
    "impressions": 25,
    "ctr": 0,
-   "position": 3.9
+   "position": 3.5
+  },
+  {
+   "page": "https://shutap.com/funniest/boutique-owner",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 8
   },
   {
    "page": "https://shutap.com/funniest/british-prime-minister",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 4,
    "ctr": 0,
-   "position": 9
+   "position": 8
   },
   {
    "page": "https://shutap.com/funniest/car-dealership",
@@ -1010,11 +1017,18 @@
    "position": 6.5
   },
   {
-   "page": "https://shutap.com/funniest/chinese-philosopher",
+   "page": "https://shutap.com/funniest/chef",
    "clicks": 0,
    "impressions": 1,
    "ctr": 0,
-   "position": 7
+   "position": 11
+  },
+  {
+   "page": "https://shutap.com/funniest/chinese-philosopher",
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 13.5
   },
   {
    "page": "https://shutap.com/funniest/christmas-speech",
@@ -1033,9 +1047,9 @@
   {
    "page": "https://shutap.com/funniest/composer",
    "clicks": 0,
-   "impressions": 25,
+   "impressions": 30,
    "ctr": 0,
-   "position": 7.4
+   "position": 7.3
   },
   {
    "page": "https://shutap.com/funniest/crowd-work-comedian",
@@ -1117,9 +1131,9 @@
   {
    "page": "https://shutap.com/funniest/philosopher",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 4,
    "ctr": 0,
-   "position": 6.3
+   "position": 7
   },
   {
    "page": "https://shutap.com/funniest/poet",
@@ -1131,9 +1145,9 @@
   {
    "page": "https://shutap.com/funniest/pope",
    "clicks": 0,
-   "impressions": 6,
+   "impressions": 8,
    "ctr": 0,
-   "position": 9
+   "position": 7.9
   },
   {
    "page": "https://shutap.com/funniest/real-estate-listing",
@@ -1145,23 +1159,23 @@
   {
    "page": "https://shutap.com/funniest/real-estate-tiktok",
    "clicks": 0,
-   "impressions": 2,
+   "impressions": 3,
    "ctr": 0,
-   "position": 28.5
+   "position": 20
   },
   {
    "page": "https://shutap.com/funniest/roast-comedian",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 2,
    "ctr": 0,
-   "position": 44.7
+   "position": 9.5
   },
   {
    "page": "https://shutap.com/funniest/saint",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 5,
    "ctr": 0,
-   "position": 6.7
+   "position": 7.6
   },
   {
    "page": "https://shutap.com/funniest/salon-owner",
@@ -1173,16 +1187,16 @@
   {
    "page": "https://shutap.com/funniest/small-business-tiktok",
    "clicks": 0,
-   "impressions": 4,
+   "impressions": 5,
    "ctr": 0,
-   "position": 10.5
+   "position": 10.4
   },
   {
    "page": "https://shutap.com/funniest/storytelling-comedian",
    "clicks": 0,
-   "impressions": 9,
+   "impressions": 10,
    "ctr": 0,
-   "position": 9
+   "position": 9.1
   },
   {
    "page": "https://shutap.com/funniest/supreme-court-justice",
@@ -1208,37 +1222,37 @@
   {
    "page": "https://shutap.com/guides",
    "clicks": 0,
-   "impressions": 227,
+   "impressions": 231,
    "ctr": 0,
-   "position": 8.6
+   "position": 8.5
   },
   {
    "page": "https://shutap.com/guides/ai-comedy-writing-tools",
    "clicks": 0,
    "impressions": 25,
    "ctr": 0,
-   "position": 32
+   "position": 32.3
   },
   {
    "page": "https://shutap.com/guides/ai-joke-tools-compared",
    "clicks": 0,
-   "impressions": 51,
+   "impressions": 50,
    "ctr": 0,
-   "position": 14.4
+   "position": 13.3
   },
   {
    "page": "https://shutap.com/guides/ai-roast-tools-compared",
    "clicks": 0,
-   "impressions": 40,
+   "impressions": 42,
    "ctr": 0,
-   "position": 20.8
+   "position": 20.1
   },
   {
    "page": "https://shutap.com/guides/ai-to-make-a-joke-funnier",
    "clicks": 0,
-   "impressions": 122,
+   "impressions": 119,
    "ctr": 0,
-   "position": 11.2
+   "position": 11.3
   },
   {
    "page": "https://shutap.com/guides/ai-tools-for-real-estate-agents",
@@ -1257,37 +1271,37 @@
   {
    "page": "https://shutap.com/guides/best-video-app-for-realtors",
    "clicks": 0,
-   "impressions": 9,
+   "impressions": 17,
    "ctr": 0,
-   "position": 42.1
+   "position": 28.8
   },
   {
    "page": "https://shutap.com/guides/best-video-software-for-small-business",
    "clicks": 0,
-   "impressions": 2,
+   "impressions": 8,
    "ctr": 0,
-   "position": 7
+   "position": 17.1
   },
   {
    "page": "https://shutap.com/guides/callback-humor",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 4,
    "ctr": 0,
-   "position": 7
+   "position": 6.3
   },
   {
    "page": "https://shutap.com/guides/christmas-video-ideas-for-business",
    "clicks": 0,
-   "impressions": 13,
+   "impressions": 14,
    "ctr": 0,
-   "position": 13.5
+   "position": 12.8
   },
   {
    "page": "https://shutap.com/guides/clean-comedy",
    "clicks": 0,
-   "impressions": 22,
+   "impressions": 27,
    "ctr": 0,
-   "position": 9.1
+   "position": 9
   },
   {
    "page": "https://shutap.com/guides/comedy-notebook",
@@ -1313,9 +1327,9 @@
   {
    "page": "https://shutap.com/guides/dry-humor",
    "clicks": 0,
-   "impressions": 30,
+   "impressions": 37,
    "ctr": 0,
-   "position": 9.4
+   "position": 9.2
   },
   {
    "page": "https://shutap.com/guides/funny-best-man-speech",
@@ -1327,9 +1341,9 @@
   {
    "page": "https://shutap.com/guides/funny-bingo-caller-lines",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 4,
    "ctr": 0,
-   "position": 10.3
+   "position": 8
   },
   {
    "page": "https://shutap.com/guides/funny-captions",
@@ -1348,9 +1362,9 @@
   {
    "page": "https://shutap.com/guides/funny-content-ideas-for-small-business",
    "clicks": 0,
-   "impressions": 4,
+   "impressions": 5,
    "ctr": 0,
-   "position": 9.8
+   "position": 9.6
   },
   {
    "page": "https://shutap.com/guides/funny-email-sign-offs",
@@ -1362,9 +1376,9 @@
   {
    "page": "https://shutap.com/guides/funny-for-business",
    "clicks": 0,
-   "impressions": 43,
+   "impressions": 39,
    "ctr": 0,
-   "position": 5.1
+   "position": 5.5
   },
   {
    "page": "https://shutap.com/guides/funny-graduation-speech",
@@ -1383,9 +1397,9 @@
   {
    "page": "https://shutap.com/guides/funny-podcast-intro-ideas",
    "clicks": 0,
-   "impressions": 8,
+   "impressions": 9,
    "ctr": 0,
-   "position": 5.1
+   "position": 5.6
   },
   {
    "page": "https://shutap.com/guides/funny-presentations-and-slides",
@@ -1404,9 +1418,9 @@
   {
    "page": "https://shutap.com/guides/funny-thanksgiving-toast",
    "clicks": 0,
-   "impressions": 23,
+   "impressions": 30,
    "ctr": 0,
-   "position": 45.6
+   "position": 37.3
   },
   {
    "page": "https://shutap.com/guides/funny-under-contract-and-sold-post-ideas",
@@ -1425,9 +1439,9 @@
   {
    "page": "https://shutap.com/guides/funny-wedding-ceremony-script",
    "clicks": 0,
-   "impressions": 11,
+   "impressions": 12,
    "ctr": 0,
-   "position": 32.8
+   "position": 30.7
   },
   {
    "page": "https://shutap.com/guides/how-long-should-a-tiktok-bit-be",
@@ -1453,9 +1467,9 @@
   {
    "page": "https://shutap.com/guides/how-to-edit-business-videos-on-your-phone",
    "clicks": 0,
-   "impressions": 22,
+   "impressions": 23,
    "ctr": 0,
-   "position": 5
+   "position": 4.9
   },
   {
    "page": "https://shutap.com/guides/how-to-fix-a-joke-that-bombed",
@@ -1479,18 +1493,25 @@
    "position": 8
   },
   {
+   "page": "https://shutap.com/guides/how-to-make-a-story-funnier",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 10
+  },
+  {
    "page": "https://shutap.com/guides/how-to-make-funny-listing-videos",
    "clicks": 0,
-   "impressions": 7,
+   "impressions": 5,
    "ctr": 0,
-   "position": 8.9
+   "position": 8.8
   },
   {
    "page": "https://shutap.com/guides/how-to-punch-up-a-joke",
    "clicks": 0,
    "impressions": 40,
    "ctr": 0,
-   "position": 8.9
+   "position": 8.1
   },
   {
    "page": "https://shutap.com/guides/how-to-remember-your-lines-on-camera",
@@ -1502,37 +1523,37 @@
   {
    "page": "https://shutap.com/guides/how-to-tell-a-funny-story",
    "clicks": 0,
-   "impressions": 2,
+   "impressions": 4,
    "ctr": 0,
-   "position": 6
+   "position": 7.5
   },
   {
    "page": "https://shutap.com/guides/how-to-turn-a-bit-into-a-sketch",
    "clicks": 0,
-   "impressions": 16,
+   "impressions": 20,
    "ctr": 0,
-   "position": 11.1
+   "position": 10.9
   },
   {
    "page": "https://shutap.com/guides/how-to-turn-a-story-into-a-bit",
    "clicks": 0,
-   "impressions": 20,
+   "impressions": 24,
    "ctr": 0,
-   "position": 13.7
+   "position": 12
   },
   {
    "page": "https://shutap.com/guides/how-to-write-a-funny-listing-description",
    "clicks": 0,
-   "impressions": 2,
+   "impressions": 1,
    "ctr": 0,
-   "position": 11.5
+   "position": 11
   },
   {
    "page": "https://shutap.com/guides/how-to-write-a-setup",
    "clicks": 0,
-   "impressions": 11,
+   "impressions": 12,
    "ctr": 0,
-   "position": 13
+   "position": 12
   },
   {
    "page": "https://shutap.com/guides/how-to-write-a-skit",
@@ -1570,11 +1591,18 @@
    "position": 69.5
   },
   {
-   "page": "https://shutap.com/guides/office-holiday-party-speech-for-managers",
+   "page": "https://shutap.com/guides/maid-of-honor-speech-examples",
    "clicks": 0,
-   "impressions": 6,
+   "impressions": 1,
    "ctr": 0,
    "position": 5
+  },
+  {
+   "page": "https://shutap.com/guides/office-holiday-party-speech-for-managers",
+   "clicks": 0,
+   "impressions": 7,
+   "ctr": 0,
+   "position": 5.9
   },
   {
    "page": "https://shutap.com/guides/real-estate-voiceover-script",
@@ -1593,23 +1621,23 @@
   {
    "page": "https://shutap.com/guides/roast-battle",
    "clicks": 0,
-   "impressions": 10,
+   "impressions": 13,
    "ctr": 0,
-   "position": 6.7
+   "position": 5.7
   },
   {
    "page": "https://shutap.com/guides/rule-of-three",
    "clicks": 0,
-   "impressions": 31,
+   "impressions": 34,
    "ctr": 0,
-   "position": 19.5
+   "position": 18.2
   },
   {
    "page": "https://shutap.com/guides/self-deprecating-humor",
    "clicks": 0,
-   "impressions": 21,
+   "impressions": 20,
    "ctr": 0,
-   "position": 16.9
+   "position": 17.3
   },
   {
    "page": "https://shutap.com/guides/sense-of-humor",
@@ -1619,25 +1647,32 @@
    "position": 10
   },
   {
+   "page": "https://shutap.com/guides/shutap-vs-canva",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 1
+  },
+  {
    "page": "https://shutap.com/guides/shutap-vs-chatgpt-for-jokes",
    "clicks": 0,
-   "impressions": 20,
+   "impressions": 21,
    "ctr": 0,
-   "position": 5.3
+   "position": 5.5
   },
   {
    "page": "https://shutap.com/guides/shutap-vs-claude-for-jokes",
    "clicks": 0,
-   "impressions": 41,
+   "impressions": 46,
    "ctr": 0,
-   "position": 6.8
+   "position": 6.9
   },
   {
    "page": "https://shutap.com/guides/slapstick-comedy",
    "clicks": 0,
-   "impressions": 14,
+   "impressions": 19,
    "ctr": 0,
-   "position": 7.4
+   "position": 7.8
   },
   {
    "page": "https://shutap.com/guides/small-business-video-ideas",
@@ -1649,9 +1684,9 @@
   {
    "page": "https://shutap.com/guides/stand-up-comedy",
    "clicks": 0,
-   "impressions": 8,
+   "impressions": 7,
    "ctr": 0,
-   "position": 14.8
+   "position": 15.9
   },
   {
    "page": "https://shutap.com/guides/topic/ai-writing-partner",
@@ -1670,9 +1705,9 @@
   {
    "page": "https://shutap.com/guides/topic/shutap-vs-other-tools",
    "clicks": 0,
-   "impressions": 9,
+   "impressions": 13,
    "ctr": 0,
-   "position": 5.8
+   "position": 5.5
   },
   {
    "page": "https://shutap.com/guides/topic/small-business",
@@ -1693,7 +1728,7 @@
    "clicks": 0,
    "impressions": 10,
    "ctr": 0,
-   "position": 9.2
+   "position": 9.3
   },
   {
    "page": "https://shutap.com/guides/topic/using-shutap",
@@ -1712,16 +1747,16 @@
   {
    "page": "https://shutap.com/guides/types-of-comedy",
    "clicks": 0,
-   "impressions": 32,
+   "impressions": 33,
    "ctr": 0,
-   "position": 11
+   "position": 10.8
   },
   {
    "page": "https://shutap.com/guides/types-of-humor",
    "clicks": 0,
-   "impressions": 112,
+   "impressions": 109,
    "ctr": 0,
-   "position": 12.2
+   "position": 12.6
   },
   {
    "page": "https://shutap.com/guides/what-is-a-joke",
@@ -1740,16 +1775,16 @@
   {
    "page": "https://shutap.com/guides/witscript-alternative",
    "clicks": 0,
-   "impressions": 15,
+   "impressions": 13,
    "ctr": 0,
-   "position": 6.7
+   "position": 6.3
   },
   {
    "page": "https://shutap.com/how-it-works",
    "clicks": 0,
-   "impressions": 75,
+   "impressions": 78,
    "ctr": 0,
-   "position": 4.7
+   "position": 4.5
   },
   {
    "page": "https://shutap.com/pricing",
@@ -1789,9 +1824,9 @@
   {
    "page": "https://shutap.com/toasts",
    "clicks": 0,
-   "impressions": 13,
+   "impressions": 14,
    "ctr": 0,
-   "position": 13.7
+   "position": 13.4
   },
   {
    "page": "https://shutap.com/toasts/best-man",
@@ -1803,30 +1838,30 @@
   {
    "page": "https://shutap.com/toasts/new-years",
    "clicks": 0,
-   "impressions": 17,
+   "impressions": 19,
    "ctr": 0,
-   "position": 58.8
+   "position": 53
   },
   {
    "page": "https://shutap.com/toasts/office-holiday-party",
    "clicks": 0,
-   "impressions": 19,
+   "impressions": 21,
    "ctr": 0,
-   "position": 23.5
+   "position": 22.1
   },
   {
    "page": "https://shutap.com/toasts/thanksgiving",
    "clicks": 0,
-   "impressions": 30,
+   "impressions": 31,
    "ctr": 0,
-   "position": 30.4
+   "position": 29.1
   },
   {
    "page": "https://shutap.com/trust",
    "clicks": 0,
-   "impressions": 10,
+   "impressions": 9,
    "ctr": 0,
-   "position": 5.4
+   "position": 5.9
   }
  ],
  "queryPage": [
@@ -1834,32 +1869,32 @@
    "query": "shutap",
    "page": "https://shutap.com/",
    "clicks": 3,
-   "impressions": 118,
-   "ctr": 0.0254,
-   "position": 6
+   "impressions": 120,
+   "ctr": 0.025,
+   "position": 5.9
   },
   {
    "query": "funniest us president",
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 1,
-   "impressions": 73,
-   "ctr": 0.0137,
-   "position": 6
+   "impressions": 75,
+   "ctr": 0.0133,
+   "position": 6.2
   },
   {
    "query": "funny pov ideas",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 1,
-   "impressions": 79,
-   "ctr": 0.0127,
-   "position": 6.1
+   "impressions": 80,
+   "ctr": 0.0125,
+   "position": 6
   },
   {
    "query": "witscript",
    "page": "https://shutap.com/guides/shutap-vs-witscript",
    "clicks": 1,
-   "impressions": 42,
-   "ctr": 0.0238,
+   "impressions": 45,
+   "ctr": 0.0222,
    "position": 7.2
   },
   {
@@ -1938,7 +1973,7 @@
    "query": "best pov lines",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 2,
+   "impressions": 4,
    "ctr": 0,
    "position": 9
   },
@@ -2122,7 +2157,7 @@
    "query": "funniest people",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 41,
+   "impressions": 47,
    "ctr": 0,
    "position": 10.3
   },
@@ -2146,7 +2181,7 @@
    "query": "funniest people in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 89,
+   "impressions": 93,
    "ctr": 0,
    "position": 9.8
   },
@@ -2154,17 +2189,17 @@
    "query": "funniest people of all time",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 22,
+   "impressions": 25,
    "ctr": 0,
-   "position": 16.5
+   "position": 15.8
   },
   {
    "query": "funniest people on earth",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 11,
+   "impressions": 12,
    "ctr": 0,
-   "position": 12.6
+   "position": 12.5
   },
   {
    "query": "funniest people on the internet",
@@ -2178,15 +2213,15 @@
    "query": "funniest person",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 22,
+   "impressions": 23,
    "ctr": 0,
-   "position": 10.6
+   "position": 11
   },
   {
    "query": "funniest person in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 129,
+   "impressions": 141,
    "ctr": 0,
    "position": 11
   },
@@ -2194,17 +2229,9 @@
    "query": "funniest person on earth",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 12,
+   "impressions": 13,
    "ctr": 0,
    "position": 11.2
-  },
-  {
-   "query": "funniest pov memes",
-   "page": "https://shutap.com/guides/funny-pov-ideas",
-   "clicks": 0,
-   "impressions": 1,
-   "ctr": 0,
-   "position": 2
   },
   {
    "query": "funniest povs",
@@ -2234,7 +2261,7 @@
    "query": "funniest presidents",
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 0,
-   "impressions": 93,
+   "impressions": 94,
    "ctr": 0,
    "position": 8.4
   },
@@ -2242,17 +2269,17 @@
    "query": "funniest presidents of all time",
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 0,
-   "impressions": 6,
+   "impressions": 7,
    "ctr": 0,
-   "position": 5.3
+   "position": 6
   },
   {
    "query": "funniest us presidents",
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 0,
-   "impressions": 42,
+   "impressions": 40,
    "ctr": 0,
-   "position": 6.6
+   "position": 6.8
   },
   {
    "query": "funny business videos",
@@ -2290,9 +2317,9 @@
    "query": "funny people in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 14,
+   "impressions": 15,
    "ctr": 0,
-   "position": 9.8
+   "position": 9.7
   },
   {
    "query": "funny peoples",
@@ -2322,7 +2349,7 @@
    "query": "funny pov",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 50,
+   "impressions": 52,
    "ctr": 0,
    "position": 8.2
   },
@@ -2330,9 +2357,9 @@
    "query": "funny pov captions",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 6,
+   "impressions": 7,
    "ctr": 0,
-   "position": 7
+   "position": 7.3
   },
   {
    "query": "funny pov captions for tiktok",
@@ -2367,12 +2394,20 @@
    "position": 2
   },
   {
+   "query": "funny pov's",
+   "page": "https://shutap.com/guides/funny-pov-ideas",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 8
+  },
+  {
    "query": "funny povs",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
    "impressions": 13,
    "ctr": 0,
-   "position": 6.5
+   "position": 6.9
   },
   {
    "query": "funny povs memes",
@@ -2463,6 +2498,14 @@
    "position": 5.5
   },
   {
+   "query": "gallows humor examples",
+   "page": "https://shutap.com/guides/gallows-humor",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 9
+  },
+  {
    "query": "george busy",
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 0,
@@ -2498,17 +2541,17 @@
    "query": "give me pov ideas",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 4,
    "ctr": 0,
-   "position": 8.3
+   "position": 7.8
   },
   {
    "query": "give me some pov ideas",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 1,
+   "impressions": 3,
    "ctr": 0,
-   "position": 7
+   "position": 5.7
   },
   {
    "query": "good pov",
@@ -2522,9 +2565,9 @@
    "query": "good pov ideas",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 7,
+   "impressions": 11,
    "ctr": 0,
-   "position": 7.7
+   "position": 7.8
   },
   {
    "query": "good povs",
@@ -2591,6 +2634,14 @@
    "position": 5
   },
   {
+   "query": "hilarious anyone",
+   "page": "https://shutap.com/funniest",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 6
+  },
+  {
    "query": "hilarious dealer",
    "page": "https://shutap.com/funniest/car-dealership",
    "clicks": 0,
@@ -2655,6 +2706,22 @@
    "position": 18
   },
   {
+   "query": "how to agree slapstick",
+   "page": "https://shutap.com/guides/slapstick-comedy",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 10
+  },
+  {
+   "query": "how to argue slapstick",
+   "page": "https://shutap.com/guides/slapstick-comedy",
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 8
+  },
+  {
    "query": "how to beam humour",
    "page": "https://shutap.com/guides",
    "clicks": 0,
@@ -2698,9 +2765,9 @@
    "query": "how to dry rumor",
    "page": "https://shutap.com/guides/dry-humor",
    "clicks": 0,
-   "impressions": 2,
+   "impressions": 3,
    "ctr": 0,
-   "position": 10.5
+   "position": 10.3
   },
   {
    "query": "how to dry slapstick",
@@ -2874,9 +2941,9 @@
    "query": "how to joke tag",
    "page": "https://shutap.com/guides/how-to-write-comedy-tags",
    "clicks": 0,
-   "impressions": 7,
+   "impressions": 8,
    "ctr": 0,
-   "position": 4.4
+   "position": 4.5
   },
   {
    "query": "how to joke ton",
@@ -2906,9 +2973,9 @@
    "query": "how to label joke",
    "page": "https://shutap.com/guides/how-to-write-comedy-tags",
    "clicks": 0,
-   "impressions": 1,
+   "impressions": 2,
    "ctr": 0,
-   "position": 2
+   "position": 3.5
   },
   {
    "query": "how to laugh teletype",
@@ -2925,6 +2992,14 @@
    "impressions": 1,
    "ctr": 0,
    "position": 52
+  },
+  {
+   "query": "how to notice slapstick",
+   "page": "https://shutap.com/guides/slapstick-comedy",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 9
   },
   {
    "query": "how to observe slapstick",
@@ -2981,6 +3056,14 @@
    "impressions": 1,
    "ctr": 0,
    "position": 7
+  },
+  {
+   "query": "how to resolve slapstick",
+   "page": "https://shutap.com/guides/slapstick-comedy",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 9
   },
   {
    "query": "how to roast ai",
@@ -3047,6 +3130,14 @@
    "position": 9
   },
   {
+   "query": "how to squash in-joke",
+   "page": "https://shutap.com/guides/how-to-punch-up-a-joke",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 10
+  },
+  {
    "query": "how to tap humour",
    "page": "https://shutap.com/guides",
    "clicks": 0,
@@ -3111,20 +3202,20 @@
    "position": 1
   },
   {
-   "query": "in italiano",
-   "page": "https://shutap.com/",
+   "query": "ideas for running a holiday sale at a video production company",
+   "page": "https://shutap.com/guides/christmas-video-ideas-for-business",
    "clicks": 0,
    "impressions": 1,
    "ctr": 0,
-   "position": 1
+   "position": 3
   },
   {
    "query": "ishut up app",
    "page": "https://shutap.com/",
    "clicks": 0,
-   "impressions": 1,
+   "impressions": 4,
    "ctr": 0,
-   "position": 10
+   "position": 7.5
   },
   {
    "query": "john st. helen",
@@ -3173,6 +3264,14 @@
    "impressions": 2,
    "ctr": 0,
    "position": 10
+  },
+  {
+   "query": "laughable composer",
+   "page": "https://shutap.com/funniest/composer",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 6
   },
   {
    "query": "listing wiz",
@@ -3234,9 +3333,9 @@
    "query": "most funny person in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 2,
+   "impressions": 4,
    "ctr": 0,
-   "position": 10.5
+   "position": 9.8
   },
   {
    "query": "new year's toasts",
@@ -3306,7 +3405,7 @@
    "query": "pov funny",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 18,
+   "impressions": 20,
    "ctr": 0,
    "position": 7.8
   },
@@ -3314,17 +3413,17 @@
    "query": "pov funny captions",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 4,
    "ctr": 0,
-   "position": 7.3
+   "position": 7.8
   },
   {
    "query": "pov funny content",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 1,
+   "impressions": 2,
    "ctr": 0,
-   "position": 9
+   "position": 8.5
   },
   {
    "query": "pov idea",
@@ -3338,23 +3437,23 @@
    "query": "pov ideas",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 63,
+   "impressions": 71,
    "ctr": 0,
-   "position": 8.5
+   "position": 8.3
   },
   {
    "query": "pov ideas for tiktok",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 9,
    "ctr": 0,
-   "position": 8
+   "position": 8.2
   },
   {
    "query": "pov ideas funny",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 21,
+   "impressions": 22,
    "ctr": 0,
    "position": 6.1
   },
@@ -3386,9 +3485,9 @@
    "query": "pov video ideas",
    "page": "https://shutap.com/guides/funny-pov-ideas",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 5,
    "ctr": 0,
-   "position": 9.3
+   "position": 9.4
   },
   {
    "query": "pov video storytelling tips",
@@ -3442,9 +3541,9 @@
    "query": "real estate video app",
    "page": "https://shutap.com/guides/best-video-app-for-realtors",
    "clicks": 0,
-   "impressions": 5,
+   "impressions": 6,
    "ctr": 0,
-   "position": 64.6
+   "position": 63.5
   },
   {
    "query": "realestatecontent.ai reviews",
@@ -3461,14 +3560,6 @@
    "impressions": 1,
    "ctr": 0,
    "position": 8
-  },
-  {
-   "query": "roast comedians",
-   "page": "https://shutap.com/funniest/roast-comedian",
-   "clicks": 0,
-   "impressions": 1,
-   "ctr": 0,
-   "position": 39
   },
   {
    "query": "rost ai",
@@ -3498,7 +3589,7 @@
    "query": "shat ap",
    "page": "https://shutap.com/",
    "clicks": 0,
-   "impressions": 50,
+   "impressions": 55,
    "ctr": 0,
    "position": 8
   },
@@ -3522,9 +3613,9 @@
    "query": "shatap",
    "page": "https://shutap.com/",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 5,
    "ctr": 0,
-   "position": 8.7
+   "position": 8.6
   },
   {
    "query": "shatap",
@@ -3583,12 +3674,28 @@
    "position": 8
   },
   {
+   "query": "shut bit online",
+   "page": "https://shutap.com/bits",
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 2.5
+  },
+  {
    "query": "shut caper online",
    "page": "https://shutap.com/",
    "clicks": 0,
    "impressions": 1,
    "ctr": 0,
    "position": 10
+  },
+  {
+   "query": "shut humour online",
+   "page": "https://shutap.com/bits",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 8
   },
   {
    "query": "shut papa online",
@@ -3634,9 +3741,9 @@
    "query": "shut tip online",
    "page": "https://shutap.com/",
    "clicks": 0,
-   "impressions": 1,
+   "impressions": 2,
    "ctr": 0,
-   "position": 8
+   "position": 6
   },
   {
    "query": "shut tp",
@@ -3658,9 +3765,9 @@
    "query": "shut up ai",
    "page": "https://shutap.com/ai-disclosure",
    "clicks": 0,
-   "impressions": 9,
+   "impressions": 11,
    "ctr": 0,
-   "position": 8.1
+   "position": 7.9
   },
   {
    "query": "shut up app",
@@ -3669,6 +3776,22 @@
    "impressions": 2,
    "ctr": 0,
    "position": 8
+  },
+  {
+   "query": "shut up company",
+   "page": "https://shutap.com/",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 10
+  },
+  {
+   "query": "shut up videos",
+   "page": "https://shutap.com/",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 6
   },
   {
    "query": "shut up, ai.",
@@ -3714,9 +3837,9 @@
    "query": "shutap",
    "page": "https://shutap.com/about",
    "clicks": 0,
-   "impressions": 55,
+   "impressions": 56,
    "ctr": 0,
-   "position": 6.9
+   "position": 6.8
   },
   {
    "query": "shutap",
@@ -3730,7 +3853,7 @@
    "query": "shutap",
    "page": "https://shutap.com/business",
    "clicks": 0,
-   "impressions": 46,
+   "impressions": 45,
    "ctr": 0,
    "position": 4.8
   },
@@ -3746,15 +3869,15 @@
    "query": "shutap",
    "page": "https://shutap.com/faq",
    "clicks": 0,
-   "impressions": 33,
+   "impressions": 32,
    "ctr": 0,
-   "position": 9.5
+   "position": 9.6
   },
   {
    "query": "shutap",
    "page": "https://shutap.com/guides",
    "clicks": 0,
-   "impressions": 6,
+   "impressions": 9,
    "ctr": 0,
    "position": 1.3
   },
@@ -3762,9 +3885,9 @@
    "query": "shutap",
    "page": "https://shutap.com/guides/funny-for-business",
    "clicks": 0,
-   "impressions": 18,
+   "impressions": 14,
    "ctr": 0,
-   "position": 1.7
+   "position": 1.6
   },
   {
    "query": "shutap",
@@ -3778,15 +3901,23 @@
    "query": "shutap",
    "page": "https://shutap.com/guides/how-to-edit-business-videos-on-your-phone",
    "clicks": 0,
-   "impressions": 7,
+   "impressions": 8,
    "ctr": 0,
-   "position": 1.4
+   "position": 1.5
+  },
+  {
+   "query": "shutap",
+   "page": "https://shutap.com/guides/shutap-vs-canva",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 1
   },
   {
    "query": "shutap",
    "page": "https://shutap.com/guides/shutap-vs-claude-for-jokes",
    "clicks": 0,
-   "impressions": 4,
+   "impressions": 3,
    "ctr": 0,
    "position": 1
   },
@@ -3810,17 +3941,17 @@
    "query": "shutap",
    "page": "https://shutap.com/how-it-works",
    "clicks": 0,
-   "impressions": 59,
+   "impressions": 61,
    "ctr": 0,
-   "position": 4.4
+   "position": 4.2
   },
   {
    "query": "shutap",
    "page": "https://shutap.com/smallbusiness",
    "clicks": 0,
-   "impressions": 46,
+   "impressions": 45,
    "ctr": 0,
-   "position": 7.1
+   "position": 7.2
   },
   {
    "query": "shutap",
@@ -3834,9 +3965,9 @@
    "query": "shutap",
    "page": "https://shutap.com/trust",
    "clicks": 0,
-   "impressions": 9,
+   "impressions": 8,
    "ctr": 0,
-   "position": 5.3
+   "position": 5.9
   },
   {
    "query": "shutapp",
@@ -4047,6 +4178,14 @@
    "position": 11
   },
   {
+   "query": "taker pov caption",
+   "page": "https://shutap.com/guides/funny-pov-ideas",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 8
+  },
+  {
    "query": "thanksgiving cheers",
    "page": "https://shutap.com/toasts/thanksgiving",
    "clicks": 0,
@@ -4106,9 +4245,9 @@
    "query": "thanksgiving toast funny",
    "page": "https://shutap.com/toasts/thanksgiving",
    "clicks": 0,
-   "impressions": 2,
+   "impressions": 1,
    "ctr": 0,
-   "position": 21.5
+   "position": 28
   },
   {
    "query": "thanksgiving toasts",
@@ -4127,6 +4266,22 @@
    "position": 26.5
   },
   {
+   "query": "thanksgiving toasts funny",
+   "page": "https://shutap.com/guides/funny-thanksgiving-toast",
+   "clicks": 0,
+   "impressions": 7,
+   "ctr": 0,
+   "position": 10.1
+  },
+  {
+   "query": "thanksgiving toasts funny",
+   "page": "https://shutap.com/toasts/thanksgiving",
+   "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 12
+  },
+  {
    "query": "the bentist office",
    "page": "https://shutap.com/funniest/dentist",
    "clicks": 0,
@@ -4138,9 +4293,9 @@
    "query": "the funniest people",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 4,
+   "impressions": 5,
    "ctr": 0,
-   "position": 7.8
+   "position": 9
   },
   {
    "query": "the funniest people in the world",
@@ -4154,9 +4309,9 @@
    "query": "the funniest people on earth",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 11,
+   "impressions": 12,
    "ctr": 0,
-   "position": 12.4
+   "position": 12.1
   },
   {
    "query": "the funniest person",
@@ -4170,9 +4325,9 @@
    "query": "the funniest person in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 11,
+   "impressions": 12,
    "ctr": 0,
-   "position": 11.5
+   "position": 11.4
   },
   {
    "query": "the funniest person on earth",
@@ -4218,9 +4373,9 @@
    "query": "toast my year",
    "page": "https://shutap.com/toasts/new-years",
    "clicks": 0,
-   "impressions": 1,
+   "impressions": 2,
    "ctr": 0,
-   "position": 11
+   "position": 6
   },
   {
    "query": "toast to new year",
@@ -4247,20 +4402,28 @@
    "position": 77
   },
   {
+   "query": "today's pov",
+   "page": "https://shutap.com/guides/funny-pov-ideas",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 22
+  },
+  {
    "query": "top 10 funniest people in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 2,
+   "impressions": 3,
    "ctr": 0,
-   "position": 9
+   "position": 8.7
   },
   {
    "query": "top 20 funniest person in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 7,
+   "impressions": 8,
    "ctr": 0,
-   "position": 9
+   "position": 8.8
   },
   {
    "query": "trump jokes",
@@ -4319,6 +4482,14 @@
    "position": 11
   },
   {
+   "query": "very funny people",
+   "page": "https://shutap.com/funniest",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 28
+  },
+  {
    "query": "views low on tiktok",
    "page": "https://shutap.com/guides/why-are-my-tiktok-views-low",
    "clicks": 0,
@@ -4338,7 +4509,7 @@
    "query": "what is a tag in comedy",
    "page": "https://shutap.com/guides/how-to-write-comedy-tags",
    "clicks": 0,
-   "impressions": 1,
+   "impressions": 2,
    "ctr": 0,
    "position": 10
   },
@@ -4346,7 +4517,7 @@
    "query": "what is clean comic",
    "page": "https://shutap.com/guides/clean-comedy",
    "clicks": 0,
-   "impressions": 2,
+   "impressions": 4,
    "ctr": 0,
    "position": 10.5
   },
@@ -4362,12 +4533,20 @@
    "query": "what is clean satire",
    "page": "https://shutap.com/guides/clean-comedy",
    "clicks": 0,
-   "impressions": 1,
+   "impressions": 2,
    "ctr": 0,
-   "position": 9
+   "position": 7
   },
   {
    "query": "what is clear comedy",
+   "page": "https://shutap.com/guides/clean-comedy",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 7
+  },
+  {
+   "query": "what is clear humor",
    "page": "https://shutap.com/guides/clean-comedy",
    "clicks": 0,
    "impressions": 1,
@@ -4397,6 +4576,14 @@
    "impressions": 1,
    "ctr": 0,
    "position": 10
+  },
+  {
+   "query": "what is funny composer",
+   "page": "https://shutap.com/funniest/composer",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 8
   },
   {
    "query": "what is funny saint",
@@ -4431,20 +4618,36 @@
    "position": 6.3
   },
   {
+   "query": "what is hollow humor",
+   "page": "https://shutap.com/guides/gallows-humor",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 8
+  },
+  {
    "query": "what is laughable composer",
    "page": "https://shutap.com/funniest/composer",
    "clicks": 0,
-   "impressions": 5,
+   "impressions": 6,
    "ctr": 0,
-   "position": 6.6
+   "position": 6.5
+  },
+  {
+   "query": "what is laughable saint",
+   "page": "https://shutap.com/funniest/saint",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 7
   },
   {
    "query": "what is lean comedy",
    "page": "https://shutap.com/guides/clean-comedy",
    "clicks": 0,
-   "impressions": 4,
+   "impressions": 5,
    "ctr": 0,
-   "position": 9.8
+   "position": 9.6
   },
   {
    "query": "what is lean humor",
@@ -4495,6 +4698,30 @@
    "position": 11
   },
   {
+   "query": "what is witty ceremony",
+   "page": "https://shutap.com/guides/funny-wedding-ceremony-script",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 7
+  },
+  {
+   "query": "what is witty composer",
+   "page": "https://shutap.com/funniest/composer",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 7
+  },
+  {
+   "query": "what's a tag in comedy",
+   "page": "https://shutap.com/guides/how-to-write-comedy-tags",
+   "clicks": 0,
+   "impressions": 1,
+   "ctr": 0,
+   "position": 9
+  },
+  {
    "query": "whats a tag in comedy",
    "page": "https://shutap.com/guides/how-to-write-comedy-tags",
    "clicks": 0,
@@ -4506,17 +4733,17 @@
    "query": "where to buy thankful toast",
    "page": "https://shutap.com/toasts/thanksgiving",
    "clicks": 0,
-   "impressions": 3,
+   "impressions": 5,
    "ctr": 0,
-   "position": 11
+   "position": 10
   },
   {
    "query": "who are the funniest people in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 12,
+   "impressions": 17,
    "ctr": 0,
-   "position": 9
+   "position": 9.1
   },
   {
    "query": "who is funniest",
@@ -4546,9 +4773,9 @@
    "query": "who is the funniest",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 1,
+   "impressions": 5,
    "ctr": 0,
-   "position": 11
+   "position": 9.2
   },
   {
    "query": "who is the funniest",
@@ -4562,7 +4789,7 @@
    "query": "who is the funniest person in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 47,
+   "impressions": 53,
    "ctr": 0,
    "position": 12.6
   },
@@ -4570,9 +4797,17 @@
    "query": "who is the funniest president ever",
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 0,
+   "impressions": 2,
+   "ctr": 0,
+   "position": 5
+  },
+  {
+   "query": "who is the funniest?",
+   "page": "https://shutap.com/funniest",
+   "clicks": 0,
    "impressions": 1,
    "ctr": 0,
-   "position": 9
+   "position": 6
   },
   {
    "query": "who is the goofiest person in the world",
@@ -4586,7 +4821,7 @@
    "query": "who was the funniest president",
    "page": "https://shutap.com/funniest/us-president",
    "clicks": 0,
-   "impressions": 50,
+   "impressions": 48,
    "ctr": 0,
    "position": 7.4
   },
@@ -4618,7 +4853,7 @@
    "query": "whos the funniest person in the world",
    "page": "https://shutap.com/funniest",
    "clicks": 0,
-   "impressions": 34,
+   "impressions": 37,
    "ctr": 0,
    "position": 9.6
   },
@@ -4634,9 +4869,9 @@
    "query": "witscript ai",
    "page": "https://shutap.com/guides/shutap-vs-witscript",
    "clicks": 0,
-   "impressions": 2,
+   "impressions": 1,
    "ctr": 0,
-   "position": 11.5
+   "position": 15
   },
   {
    "query": "world's funniest people",
